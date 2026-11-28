@@ -70,7 +70,7 @@ Nach zwei bis drei Partien soll die Stufe angepasst werden ("Zu leicht oder zu s
 `tests/e2e/stufen-staerke.cjs`: alle Stufen spielen mit der echten Engine im Chromium gegeneinander und
 gegen einen Zufallsspieler (jeder Zug gleichverteilt aus allen legalen Zügen). Je Paarung 12 Partien, je 6 mit
 jeder Farbe, höchstens 120 Halbzüge, danach Wertung nach Material (Unterschied mindestens 3 Bauerneinheiten,
-sonst Remis). Die Rohdaten stehen in `tests/stufen-messung.json`. Messung vom 18.11.2026, 168 Partien in 7,6 Minuten.
+sonst Remis). Messung vom 18.11.2026, 168 Partien in 7,6 Minuten (die Rohdatei `tests/stufen-messung.json` wurde inzwischen mit einer Messung der Version 2 überschrieben).
 
 Ergebnis (Punkte aus 12 Partien, Sieg 1, Remis 0,5):
 

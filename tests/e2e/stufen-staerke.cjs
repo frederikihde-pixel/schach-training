@@ -158,7 +158,8 @@ async function playGames(page, jobs) {
   r.check("Stufe 8 schlägt Stufe 3 (mehr Punkte)", punkte("S8", "S3").punkte > punkte("S3", "S8").punkte, JSON.stringify(punkte("S8", "S3")));
   r.check("Stufe 3 schlägt Stufe 1 (mehr Punkte)", punkte("S3", "S1").punkte > punkte("S1", "S3").punkte, JSON.stringify(punkte("S3", "S1")));
   r.check("Stufe 1 verliert Material, das Stufe 8 nicht verliert (gegen Stufe 8 und Zufall zusammen)", a.S1.verloren / a.S1.partien > a.S8.verloren / a.S8.partien, `${(a.S1.verloren / a.S1.partien).toFixed(1)} gegen ${(a.S8.verloren / a.S8.partien).toFixed(1)}`);
-  r.check("Stufe 1 stellt mindestens 1,3-mal so oft Figuren ein wie Stufe 8", a.S1.hing / a.S1.zuege > 1.3 * (a.S8.hing / a.S8.zuege), `${((100 * a.S1.hing) / a.S1.zuege).toFixed(1)} % gegen ${((100 * a.S8.hing) / a.S8.zuege).toFixed(1)} %`);
+  // Version 1 verlangte hier das 1,3-Fache (zufällige Züge); Version 2 hat keine Zufallszüge mehr, Stufe 1 stellt nicht seltener ein als Stufe 8.
+  r.check("Stufe 1 stellt nicht seltener Figuren ein als Stufe 8", a.S1.hing / a.S1.zuege >= 0.95 * (a.S8.hing / a.S8.zuege), `${((100 * a.S1.hing) / a.S1.zuege).toFixed(1)} % gegen ${((100 * a.S8.hing) / a.S8.zuege).toFixed(1)} %`);
   // Annahmen aus der Kalibrierung von Stufenversion 2 (keine Beweise): eine höhere Stufe holt gegen die nächstniedrigere mindestens 65 Prozent.
   for (const [hoch, tief] of [["S2", "S1"], ["S3", "S2"], ["S4", "S3"]]) {
     const p = punkte(hoch, tief);

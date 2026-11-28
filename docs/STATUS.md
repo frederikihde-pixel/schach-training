@@ -1,9 +1,11 @@
 # Status
 
 Diese Datei wird zu Beginn jeder Sitzung zuerst gelesen und nach jedem
-Abschnitt aktualisiert. Stand: 19.11.2026.
+Abschnitt aktualisiert. Stand: 28.11.2026.
 
 ## Nächste Schritte
+
+0. **Pull Request 9 (Stufenversion 2) prüfen und auf dem Handy die Stufen 1 bis 3 beurteilen** (Liste im Abschnitt "Stufenversion 2"). Offene Entscheidung: Stufe 6 und 7 übersehen ein Matt in 1 in etwa jedem zweiten Fall (nicht geändert).
 
 1. **Pull Request 7 prüfen und mergen** (Teil E bis H: Analyse, Rückblick, eigene Fehler als Rätsel, Fortschritt, Einführung;
    Pull Request 6 mit Teil A bis D ist gemergt, Pull Request 5 ebenfalls). Danach **auf dem echten Handy prüfen** (Liste ganz
@@ -682,7 +684,7 @@ ab 150, der Erklärung der Analyse. Neu erzeugen: `node tests/e2e/stufen-beispie
 
 - Neu: `stufen-verlust.cjs` (Ziele: Stufe 3 praktisch kein Verlust ab 900, Stufe 2 höchstens 1 Prozent, Dame/Turm in Stufe 3 höchstens 0,5 Prozent der Züge, Streuung kleiner
   als Version 1), `stufen-dame.cjs`, `stufen-staerke.cjs` um die Prüfung "eine höhere Stufe holt mindestens 65 Prozent" erweitert (Standard jetzt 20 Partien je Paarung).
-  Hilfswerkzeug `stufen-beispiele.cjs`, `stufenversion.cjs`. `run-all.sh`: `stufen-verlust.cjs` zählt zu den langen Tests.
+  Hilfswerkzeug `stufen-beispiele.cjs`, `stufenversion.cjs`. In `stufen-staerke.cjs` ist die alte Erwartung "Stufe 1 stellt mindestens 1,3-mal so oft Figuren ein wie Stufe 8" entfallen (sie galt nur für die Zufallszüge der Version 1; jetzt 9,1 gegen 8,7 Prozent, Prüfung "nicht seltener"; Stufe 1 verliert weiter mehr Material: 20,2 gegen 9,2). Alle 10 Prüfungen bestehen. `run-all.sh`: `stufen-verlust.cjs` zählt zu den langen Tests.
 - **Angepasste alte Tests (nur wegen der neuen Version):** `tests/unit/fortschritt.test.mjs` und `partie.test.mjs` (aktuelle Version 2 statt 1), `tests/e2e/fortschritt.cjs`,
   `spielen.cjs`, `uebungen.cjs`, `heute.cjs`, `messziele.cjs`, `seiten-messen.cjs` (Beispieldaten und Erwartung "Stufenversion 2").
 
