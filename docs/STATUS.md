@@ -612,6 +612,35 @@ die Startseite stehen in `docs/HEUTE.md`.
 - Alte Lesezeichen und Home-Bildschirm-Verknüpfung: Führen sie auf die richtige neue Seite?
 - Datensicherung: Sicherung aus der alten Version importieren (Speicherformat 7 ergänzt nur neue Felder).
 
+## Stufenversion 2: gleichmäßiger Computergegner (Stufen 1 bis 3, in Arbeit)
+
+Problem: Stufe 1 bis 3 spielen "ungleichmäßig": meist sehr gut, dazwischen ein Zug, den kein Mensch auf dem Niveau macht. Ursache in
+`js/stufen.js` (`waehleZug`): ein ganz zufälliger Zug (30 / 8 / 6 Prozent), der alles andere überstimmt, ein Matt in 1 nur mit fester Chance,
+und eine Auswahl nach Rang statt nach Fehlergröße. Plan: Zugwahl nach Fehlergröße mit Obergrenze, "Sehkraft"-Ebene, Eröffnung aus den
+3 besten Zügen (Stufenversion 2). Stufen 4 bis 8 bleiben, sofern unauffällig.
+
+### Abschnitt 1: Ausgangsmessung Version 1 (fertig)
+
+- Neues Messskript `tests/e2e/stufen-verlust.cjs` (`node tests/e2e/stufen-verlust.cjs <Version> <Partien je Stufe> <Stufen>`): die Stufen 1 bis 3
+  spielen mit der echten Engine je 30 Partien gegen Stufe 4 (je 15 mit jeder Farbe, höchstens 100 Halbzüge); jeder Zug der gemessenen Stufe wird
+  danach mit `js/analyse.js` bewertet (volle Stärke, 300 ms je Stellung, Verlust gedeckelt wie in `docs/ANALYSE.md`). Ergebnisse:
+  `tests/stufen-verlust.json` (Schlüssel `v1`, später `v2`). Für Version 1 dient die unveränderte Kopie `tests/legacy/stufen-v1.js`.
+  "Figur ungedeckt" heißt: Nach dem eigenen Zug steht eine neue Figur ab Springer ungedeckt im Angriff (Klammer: davon Dame oder Turm).
+- **Ausgangswert Version 1** (Messung dauerte 10 Minuten, 90 Partien):
+
+| Stufe | Züge | Ø Verlust | Median | Streuung | Patzer (ab 300) | absurd (ab 900) | perfekt (unter 10) | Figur ungedeckt (Dame/Turm) | Matt in 1 verpasst | Punkte gegen Stufe 4 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 784 | 75,1 | 2 | 142,7 | 7,0 % | 0,4 % | 52,9 % | 82 (29) | 0 von 0 | 0 von 30 |
+| 2 | 1272 | 74,9 | 3 | 153,4 | 7,5 % | 0,6 % | 53,6 % | 95 (32) | 0 von 1 | 6,5 von 30 |
+| 3 | 1274 | 71,3 | 6 | 164,5 | 6,4 % | 0,9 % | 52,1 % | 92 (31) | 0 von 8 | 14,5 von 30 |
+
+- **Was das zeigt:** Gut die Hälfte aller Züge ist perfekt (Median 2 bis 6 Centipawn), aber 6 bis 8 Prozent sind Patzer, und Dame oder Turm
+  werden in rund jedem 40. Zug ungedeckt hingestellt. Das ist das Muster "meistens gut, dann ein Ausreißer". Außerdem unterscheiden sich die
+  drei Stufen in der **Zugqualität kaum** (Mittel 71 bis 75); sie unterscheiden sich nur dadurch, wie oft die Ausreißer die Partie entscheiden.
+  Matt in 1 kam in den Messpartien kaum vor (Stichprobe zu klein; Stufe 1 ging oft schon vorher verloren).
+- Grenzen der Messung: nur Partien gegen Stufe 4 (ein deutlich stärkerer Gegner, Stufe 1 verliert immer), die Bewertung mit 300 ms ist selbst
+  ungenau (kleine Fehler schwanken), 30 Partien je Stufe sind eine kleine Stichprobe.
+
 ## Phase 3 — Eigene Partien analysieren (Chess.com)
 
 Die **Analyse eigener Partien ist fertig** (Teil E bis G, siehe oben; sie nimmt PGN und Farbe des Spielers und ist nicht an die
