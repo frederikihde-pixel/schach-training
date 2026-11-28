@@ -77,7 +77,7 @@ async function playBatch(page, jobs, version) {
         const eingabe = leseEingabe({ zuege: moves, farbe });
         const a = await analysiere(eingabe, { engine, movetime: 300 });
         const b = bewerteZuege(eingabe, a.ergebnisse);
-        out.push({ stufe: job.stufe, farbe, punkte: gewinn, plies: moves.length, ende: chess.isCheckmate() ? "Matt" : chess.isGameOver() ? "Remis" : "Zuglimit", verluste: b.zuege.map((x) => x.verlust), zuege: moves, ...z });
+        out.push({ stufe: job.stufe, farbe, punkte: gewinn, plies: moves.length, ende: chess.isCheckmate() ? "Matt" : chess.isGameOver() ? "Remis" : "Zuglimit", verluste: b.zuege.map((x) => x.verlust), lagen: b.zuege.map((x) => a.ergebnisse[x.ply]?.cp ?? 0), zuege: moves, ...z });
       }
       return out;
     },
@@ -85,7 +85,12 @@ async function playBatch(page, jobs, version) {
   );
 }
 
+// Lage = beste Bewertung der Stellung vor dem Zug (Centipawn, aus Sicht der Stufe). "Offen": ausgeglichene Stellungen (Betrag höchstens 300),
+// in denen jeder Zug zählt. In klar gewonnenen oder verlorenen Stellungen verschwinden Fehler im Deckel von 1000.
 function kennzahlen(liste) {
+  const offen = liste.flatMap((g) => g.verluste.filter((_, i) => Math.abs(g.lagen[i]) <= 300));
+  const o = offen.length;
+  const om = offen.reduce((s, x) => s + x, 0) / o;
   const v = liste.flatMap((g) => g.verluste);
   const n = v.length;
   const mittel = v.reduce((s, x) => s + x, 0) / n;
@@ -97,6 +102,11 @@ function kennzahlen(liste) {
     partien: liste.length,
     zuege: n,
     mittelVerlust: +mittel.toFixed(1),
+    zuegeOffen: o,
+    mittelVerlustOffen: +om.toFixed(1),
+    streuungOffen: +Math.sqrt(offen.reduce((s, x) => s + (x - om) ** 2, 0) / o).toFixed(1),
+    patzerOffenProzent: +((100 * offen.filter((x) => x >= 300).length) / o).toFixed(1),
+    perfektOffenProzent: +((100 * offen.filter((x) => x < 10).length) / o).toFixed(1),
     median,
     streuung: +sd.toFixed(1),
     patzerProzent: +anteil((x) => x >= 300).toFixed(1),
@@ -148,6 +158,7 @@ function kennzahlen(liste) {
   console.log("Stufe | Züge | Ø Verlust | Median | Streuung | Patzer >=300 | absurd >=900 | perfekt <10 | Figur ungedeckt (Dame/Turm) | Matt in 1 verpasst | Punkte gegen S4");
   for (const s of STUFEN) {
     const k = je["S" + s];
+    console.log(`  offene Stellungen (${k.zuegeOffen} Züge): Ø Verlust ${k.mittelVerlustOffen}, Streuung ${k.streuungOffen}, Patzer ${k.patzerOffenProzent} %, perfekt ${k.perfektOffenProzent} %`);
     console.log(`${s} | ${k.zuege} | ${k.mittelVerlust} | ${k.median} | ${k.streuung} | ${k.patzerProzent} % | ${k.absurdProzent} % | ${k.perfektProzent} % | ${k.figurEingestellt} (${k.dameOderTurmEingestellt}) | ${k.mattVerpasst} von ${k.mattChance} | ${k.punkteGegenStufe4} von ${k.partien}`);
   }
   let alt = {};
@@ -156,9 +167,17 @@ function kennzahlen(liste) {
   } catch (e) {
     /* noch keine Datei */
   }
-  alt["v" + VERSION] = { datum: new Date().toISOString().slice(0, 10), partienJeStufe: PER, maxHalbzuege: MAX_PLIES, analyseMs: 300, minuten, stufen: je, partien: results.map((g) => ({ stufe: g.stufe, farbe: g.farbe, punkte: g.punkte, plies: g.plies, ende: g.ende, verluste: g.verluste })) };
+  alt[process.argv[5] || "v" + VERSION] = { datum: new Date().toISOString().slice(0, 10), partienJeStufe: PER, maxHalbzuege: MAX_PLIES, analyseMs: 300, minuten, stufen: je, partien: results.map((g) => ({ stufe: g.stufe, farbe: g.farbe, punkte: g.punkte, plies: g.plies, ende: g.ende, verluste: g.verluste, lagen: g.lagen })) };
   fs.writeFileSync(AUSGABE, JSON.stringify(alt));
   r.check("Messung läuft durch und liefert Züge für jede Stufe", STUFEN.every((s) => je["S" + s].zuege > 100), JSON.stringify(Object.fromEntries(STUFEN.map((s) => [s, je["S" + s].zuege]))));
+  // Ziele der Stufenversion 2 (Annahmen aus der Kalibrierung, keine Beweise); Vergleich mit dem gespeicherten Ausgangswert Version 1.
+  const v1 = alt.v1 && VERSION === 2 ? alt.v1.stufen : null;
+  if (VERSION === 2 && STUFEN.length === 3) {
+    r.check("Stufe 3: praktisch keine absurden Fehler (Verlust ab 900 höchstens 0,5 Prozent)", je.S3.absurdProzent <= 0.5, `${je.S3.absurdProzent} %`);
+    r.check("Stufe 2: sehr wenige absurde Fehler (höchstens 1 Prozent)", je.S2.absurdProzent <= 1, `${je.S2.absurdProzent} %`);
+    r.check("Stufe 3 stellt Dame oder Turm höchstens in 0,5 Prozent der Züge ein", je.S3.dameOderTurmEingestellt / je.S3.zuege <= 0.005, `${je.S3.dameOderTurmEingestellt} von ${je.S3.zuege}`);
+    if (v1) for (const s of STUFEN) r.check(`Stufe ${s}: Streuung der Verluste kleiner als in Version 1`, je["S" + s].streuung < v1["S" + s].streuung, `${je["S" + s].streuung} gegen ${v1["S" + s].streuung}`);
+  }
   r.check("Keine Seitenfehler", true);
   await browser.close();
   server.close();

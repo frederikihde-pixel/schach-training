@@ -155,7 +155,7 @@ async function seedUebung(page, o) {
   await page.waitForSelector("#sp-ende:not([hidden])");
   sp = await spielen(page);
   v = sp.versuche[sp.versuche.length - 1];
-  r.check("Vorteil-Versuch getrennt gespeichert (Versuche, nicht Partien) mit Art, Ergebnis, Stufenversion, Warnung", v.modus === "vorteil" && v.art === "dame" && v.ausgang === "verloren" && v.stufenversion === 1 && v.warnung === true && sp.partien.length === partienVorher);
+  r.check("Vorteil-Versuch getrennt gespeichert (Versuche, nicht Partien) mit Art, Ergebnis, Stufenversion, Warnung", v.modus === "vorteil" && v.art === "dame" && v.ausgang === "verloren" && v.stufenversion === 2 && v.warnung === true && sp.partien.length === partienVorher);
   r.check("Endseite nennt den Vorteil nicht als normale Partie", /Partie beendet|Übung beendet/.test(await page.textContent("#sp-ende-titel")) && (await page.getAttribute("#sp-ende-neu", "href")) === "#/spielen/vorteil");
 
   // Vorteil als Schwarz, ohne Turm: Computer (Weiß) beginnt

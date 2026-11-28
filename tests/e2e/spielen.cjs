@@ -123,7 +123,7 @@ async function seed(page, opts) {
   const sp1 = await spielen(page);
   const p1 = sp1.partien[sp1.partien.length - 1];
   r.check("Aufgeben: Endseite, Partie gespeichert als verloren, laufende Partie gelöscht", /aufgegeben/.test(await page.textContent("#sp-ende-text")) && p1.ausgang === "verloren" && p1.grund === "Aufgabe" && sp1.aktiv === null);
-  r.check("Gespeicherte Partie: Datum, Modus, Farbe, Stufe, Stufenversion, Ergebnis, PGN, Warnung aus", p1.datum && p1.modus === "partie" && p1.farbe === "w" && p1.stufe === 1 && p1.stufenversion === 1 && p1.ergebnis === "0-1" && /1\. e4/.test(p1.pgn) && p1.warnung === false);
+  r.check("Gespeicherte Partie: Datum, Modus, Farbe, Stufe, Stufenversion, Ergebnis, PGN, Warnung aus", p1.datum && p1.modus === "partie" && p1.farbe === "w" && p1.stufe === 1 && p1.stufenversion === 2 && p1.ergebnis === "0-1" && /1\. e4/.test(p1.pgn) && p1.warnung === false);
   r.check("Endseite: Knöpfe Im Brett ansehen, PGN kopieren, Neue Partie", (await page.isVisible("#sp-ende-ansehen")) && (await page.isVisible("#sp-ende-pgn")) && (await page.isVisible("#sp-ende-neu")));
 
   // --- Als Schwarz: Computer beginnt ---

@@ -2,25 +2,35 @@
 // Jede gespeicherte Partie merkt sich die Version, damit Ergebnisse vergleichbar bleiben.
 // Wer hier etwas ändert, muss STUFENVERSION erhöhen und docs/STUFEN.md anpassen.
 // Reine Logik ohne DOM; die Engine wird von außen übergeben (js/engine.js).
+//
+// Version 2 (Stufen 1 bis 3): gleichmäßige Fehler statt "meistens perfekt, dann absurd" (Version 1 siehe tests/legacy/stufen-v1.js).
 
-import { parseUciMove } from "./engine.js";
+import { Chess } from "../vendor/chess.js/chess.js";
+import { parseUciMove, scoreToCp, uciMove } from "./engine.js";
+import { gefaehrdeteFiguren, WERT } from "./material.js";
 
-export const STUFENVERSION = 1;
+export const STUFENVERSION = 2;
 
-// art "fehler": unterhalb des Minimums von UCI_Elo (1320). Skill Level, feste Suchtiefe über die
-//   Knotenzahl (geräteunabhängig), MultiPV-Kandidaten und eine eigene Fehlerquote.
-//   gewichte: Gewicht je Rang der Kandidatenliste (Rang 1 = Engine-Bestzug).
-//   zufall: Anteil der Züge, die ganz zufällig aus allen legalen Zügen gewählt werden.
-//   matt1: Chance, ein gefundenes Matt in 1 auch zu spielen (sonst wird normal gewählt, Stufe 1 übersieht es oft).
+// art "fehler": unterhalb des Minimums von UCI_Elo (1320). Die Engine spielt mit voller Stärke bei kleiner fester Suche
+//   (Knotenzahl, geräteunabhängig) und liefert `multipv` Kandidaten mit Bewertung. Der Verlust eines Kandidaten ist der
+//   Abstand zum besten Zug in Centipawn (gedeckelt bei +/- 1000, Matt zählt 1000).
+//   mittel: Mittelwert der Fehlergröße; je Zug wird ein Ziel-Verlust exponentiell gezogen und der Kandidat gewählt, dessen
+//           Verlust am nächsten liegt.
+//   grenze: feste Obergrenze des Verlusts; kein Zug mit größerem Verlust wird gespielt (außer es gibt keinen anderen).
+//   sehen:  Wahrscheinlichkeit je Zug, dass der Computer "hinsieht": Dann scheiden Züge aus, die eine Figur ab Springer
+//           kostenlos einstellen, ein freies Schlagen und ein Matt in 1 werden gespielt.
+//   sehenGross: Wahrscheinlichkeit je Zug, dass Züge ausscheiden, die eine Dame oder einen Turm kostenlos einstellen (auch
+//           in klar gewonnenen Stellungen, in denen die Bewertung im Deckel von 1000 steht und der Verlust nicht mehr sichtbar ist).
+//   eroeffnung: so viele Halbzüge lang wird aus den drei besten Zügen gewählt.
 // art "elo": UCI_LimitStrength und UCI_Elo.
 // art "voll": keine Begrenzung.
 // minMs: kürzeste angezeigte Bedenkzeit ("Computer denkt"), damit der Zug nicht blitzartig kommt.
 // richtwert: grobe Schätzung der Chess.com-Wertung, gegen die diese Stufe etwa spielt. NICHT gemessen.
 export const STUFEN = Object.freeze(
   [
-    { nr: 1, art: "fehler", skill: 0, nodes: 150, multipv: 8, gewichte: [2, 2, 2, 2, 2, 2, 2, 2], zufall: 0.3, matt1: 0.35, minMs: 500, richtwert: 200 },
-    { nr: 2, art: "fehler", skill: 2, nodes: 800, multipv: 5, gewichte: [8, 4, 3, 2, 1], zufall: 0.08, matt1: 0.75, minMs: 700, richtwert: 400 },
-    { nr: 3, art: "fehler", skill: 5, nodes: 1000, multipv: 4, gewichte: [11, 5, 3, 1], zufall: 0.06, matt1: 0.9, minMs: 900, richtwert: 650 },
+    { nr: 1, art: "fehler", nodes: 8000, multipv: 10, mittel: 300, grenze: 700, sehen: 0.4, sehenGross: 0.6, eroeffnung: 6, minMs: 500, richtwert: 250 },
+    { nr: 2, art: "fehler", nodes: 12000, multipv: 10, mittel: 240, grenze: 450, sehen: 0.65, sehenGross: 0.95, eroeffnung: 6, minMs: 700, richtwert: 400 },
+    { nr: 3, art: "fehler", nodes: 15000, multipv: 10, mittel: 180, grenze: 300, sehen: 0.8, sehenGross: 1, eroeffnung: 6, minMs: 900, richtwert: 600 },
     { nr: 4, art: "elo", elo: 1320, movetime: 150, minMs: 1100, richtwert: 900 },
     { nr: 5, art: "elo", elo: 1500, movetime: 200, minMs: 1300, richtwert: 1150 },
     { nr: 6, art: "elo", elo: 1800, movetime: 300, minMs: 1500, richtwert: 1450 },
@@ -30,6 +40,8 @@ export const STUFEN = Object.freeze(
 );
 
 export const GRUNDMATT_STUFE = 8;
+export const CAP = 1000;
+const EROEFFNUNG_GEWICHTE = [5, 3, 2];
 
 export function stufe(nr) {
   const s = STUFEN.find((x) => x.nr === nr);
@@ -61,40 +73,115 @@ export function startStufe(wertung) {
   return best;
 }
 
+// Stellung aus Startstellung ("startpos" oder FEN) und Zügen (UCI).
+export function stellungVon(fen, moves = []) {
+  const chess = fen && fen !== "startpos" ? new Chess(fen) : new Chess();
+  for (const z of moves) {
+    const p = parseUciMove(z);
+    chess.move({ from: p.from, to: p.to, promotion: p.promotion });
+  }
+  return chess;
+}
+
+// Halbzüge seit Beginn einer Partie (aus Zugnummer und Farbe am Zug).
+export function halbzug(chess) {
+  return (chess.moveNumber() - 1) * 2 + (chess.turn() === "b" ? 1 : 0);
+}
+
+// Exponentiell verteilter Ziel-Verlust mit Mittelwert `mittel`, begrenzt auf `grenze`.
+export function zielVerlust(s, rng) {
+  return Math.min(s.grenze, -s.mittel * Math.log(1 - rng()));
+}
+
+// Kandidaten aus dem Suchergebnis: [{ zug, verlust, score }] in Rangfolge der Engine (nur legale Züge, ohne Doppelte).
+export function kandidatenVon(ergebnis, legal) {
+  const seen = new Set();
+  const lines = ergebnis.lines.filter((l) => l.pv[0] && legal.includes(l.pv[0]) && !seen.has(l.pv[0]) && seen.add(l.pv[0]));
+  if (!lines.length) return [];
+  const top = Math.max(...lines.map((l) => scoreToCp(l.score, CAP)));
+  return lines.map((l) => ({ zug: l.pv[0], verlust: Math.max(0, top - scoreToCp(l.score, CAP)) }));
+}
+
+// Eigene ungedeckte Figuren (ab Springer) nach dem Zug, die vorher nicht ungedeckt waren (oder die gezogene Figur selbst).
+function neuUngedeckt(chess, verbose, farbe, vorher) {
+  const c = new Chess(chess.fen());
+  c.move({ from: verbose.from, to: verbose.to, promotion: verbose.promotion });
+  if (c.isGameOver()) return [];
+  return gefaehrdeteFiguren(c, farbe, { ohneBauern: true })
+    .filter((f) => f.grund === "ungedeckt")
+    .filter((f) => !vorher.has(f.square) || f.square === verbose.to);
+}
+
 // Wählt aus dem Suchergebnis den Zug. rng liefert Zahlen in [0, 1).
-// ergebnis: { best, lines: [{ pv: [...] }] } wie js/engine.js; legal: alle legalen Züge als UCI-Text.
-export function waehleZug(s, ergebnis, legal, rng = Math.random) {
+// ergebnis: { best, lines: [{ pv: [...], score }] } wie js/engine.js; legal: alle legalen Züge als UCI-Text.
+// kontext (nur Fehlerstufen): { chess } die Stellung vor dem Zug (chess.js); ohne sie entfällt die Sehkraft-Ebene.
+export function waehleZug(s, ergebnis, legal, rng = Math.random, kontext = {}) {
   if (!legal.length) return null;
   if (s.art !== "fehler") return ergebnis.best || legal[0];
   if (legal.length === 1) return legal[0];
-  // Matt in 1 steht bei kleiner Suche nicht immer auf Rang 1 (Matt in 2 kann davor stehen): alle Kandidaten prüfen.
-  const matt = ergebnis.lines.find((l) => l.score.type === "mate" && l.score.value === 1 && l.pv[0] && legal.includes(l.pv[0]));
-  if (matt && rng() < s.matt1) return matt.pv[0];
-  if (rng() < s.zufall) return legal[Math.floor(rng() * legal.length)];
-  const kandidaten = ergebnis.lines.map((l) => l.pv[0]).filter((m) => m && legal.includes(m));
-  if (!kandidaten.length) return ergebnis.best || legal[0];
-  const gewichte = kandidaten.map((_, i) => s.gewichte[Math.min(i, s.gewichte.length - 1)]);
-  let rest = rng() * gewichte.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < kandidaten.length; i++) {
-    rest -= gewichte[i];
-    if (rest < 0) return kandidaten[i];
+  const kand = kandidatenVon(ergebnis, legal);
+  if (!kand.length) return ergebnis.best && legal.includes(ergebnis.best) ? ergebnis.best : legal[0];
+  const { chess } = kontext;
+  const erlaubt = kand.filter((k) => k.verlust <= s.grenze);
+  const pool0 = erlaubt.length ? erlaubt : [kand[0]];
+
+  // Eröffnung: aus den drei besten Zügen der Engine (nur innerhalb der Grenze).
+  if (chess && halbzug(chess) < s.eroeffnung) {
+    const drei = pool0.slice(0, 3);
+    let rest = rng() * drei.reduce((a, _, i) => a + EROEFFNUNG_GEWICHTE[i], 0);
+    for (let i = 0; i < drei.length; i++) {
+      rest -= EROEFFNUNG_GEWICHTE[i];
+      if (rest < 0) return drei[i].zug;
+    }
+    return drei[0].zug;
   }
-  return kandidaten[0];
+
+  let pool = pool0;
+  const sieht = chess ? rng() < s.sehen : false;
+  const siehtGross = chess ? rng() < s.sehenGross : false;
+  if (sieht || siehtGross) {
+    const verbose = new Map(chess.moves({ verbose: true }).map((m) => [uciMove(m), m]));
+    const farbe = chess.turn();
+    const vorher = new Set(gefaehrdeteFiguren(chess, farbe, { ohneBauern: true }).filter((f) => f.grund === "ungedeckt").map((f) => f.square));
+    const neu = (k) => neuUngedeckt(chess, verbose.get(k.zug), farbe, vorher);
+    if (siehtGross) {
+      const ohneGross = pool.filter((k) => !neu(k).some((f) => f.type === "q" || f.type === "r"));
+      if (ohneGross.length) pool = ohneGross;
+    }
+    if (sieht) {
+      // Matt in 1 wird gespielt.
+      const matt = legal.find((z) => verbose.get(z)?.san.endsWith("#"));
+      if (matt) return matt;
+      // Züge, die eine Figur ab Springer kostenlos einstellen, scheiden aus (außer es gäbe sonst keinen Zug).
+      const sicher = pool.filter((k) => neu(k).length === 0);
+      if (sicher.length) pool = sicher;
+      // Eine freie gegnerische Figur (ab Springer, ungedeckt) wird genommen, wenn der Zug sicher ist.
+      const gegner = farbe === "w" ? "b" : "w";
+      const frei = new Set(gefaehrdeteFiguren(chess, gegner, { ohneBauern: true }).filter((f) => f.grund === "ungedeckt").map((f) => f.square));
+      const nehmen = sicher.filter((k) => verbose.get(k.zug).captured && frei.has(verbose.get(k.zug).to));
+      if (nehmen.length) return nehmen.sort((a, b) => WERT[verbose.get(b.zug).captured] - WERT[verbose.get(a.zug).captured] || a.verlust - b.verlust)[0].zug;
+    }
+  }
+  const ziel = zielVerlust(s, rng);
+  let beste = pool[0];
+  for (const k of pool) if (Math.abs(k.verlust - ziel) < Math.abs(beste.verlust - ziel)) beste = k;
+  return beste.zug;
 }
 
 // Stellt die Engine für die Stufe ein und holt den Zug der Stufe.
-// pos: { fen, moves, legal }  -> { zug (UCI), engineBest, rang }
+// pos: { fen, moves, legal }  -> { zug (UCI), engineBest, parsed }
 export async function spieleZug(engine, nr, pos, rng = Math.random) {
   const s = stufe(nr);
   await engine.setOptions({
     UCI_LimitStrength: s.art === "elo",
     ...(s.art === "elo" ? { UCI_Elo: s.elo } : {}),
-    "Skill Level": s.art === "fehler" ? s.skill : 20,
+    "Skill Level": 20,
   });
   const such = { fen: pos.fen, moves: pos.moves || [] };
   const ergebnis = await engine.search(
     s.art === "fehler" ? { ...such, nodes: s.nodes, multipv: Math.min(s.multipv, pos.legal.length) } : { ...such, movetime: s.movetime, multipv: 1 },
   );
-  const zug = waehleZug(s, ergebnis, pos.legal, rng);
+  const chess = s.art === "fehler" ? stellungVon(pos.fen, pos.moves || []) : null;
+  const zug = waehleZug(s, ergebnis, pos.legal, rng, { chess });
   return { zug, engineBest: ergebnis.best, parsed: parseUciMove(zug) };
 }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { STUFEN, STUFENVERSION, stufe, startStufe, waehleZug, spieleZug, ungefaehreStaerke, stufenName } from "../../js/stufen.js";
+import { STUFEN, STUFENVERSION, stufe, startStufe, waehleZug, spieleZug, ungefaehreStaerke, stufenName, zielVerlust, kandidatenVon, halbzug } from "../../js/stufen.js";
 import { gefaehrdeteFiguren, wertSumme } from "../../js/material.js";
 import { Chess } from "../../vendor/chess.js/chess.js";
 
@@ -15,8 +15,8 @@ function mulberry(seed) {
   };
 }
 
-test("Stufenversion 1, genau 8 Stufen, nummeriert, unveränderlich", () => {
-  assert.equal(STUFENVERSION, 1);
+test("Stufenversion 2, genau 8 Stufen, nummeriert, unveränderlich", () => {
+  assert.equal(STUFENVERSION, 2);
   assert.deepEqual(STUFEN.map((s) => s.nr), [1, 2, 3, 4, 5, 6, 7, 8]);
   assert.ok(Object.isFrozen(STUFEN) && Object.isFrozen(STUFEN[0]));
   assert.throws(() => stufe(9), RangeError);
@@ -33,11 +33,18 @@ test("Stufen 1 bis 3 sind Fehlerstufen, ab 4 UCI_Elo im Bereich der Engine (1320
   assert.deepEqual(elos, [...elos].sort((a, b) => a - b));
 });
 
-test("Fehlerquote sinkt von Stufe 1 zu 3 (mehr Zufall und flachere Gewichte bei Stufe 1)", () => {
-  assert.ok(stufe(1).zufall > stufe(2).zufall && stufe(2).zufall > stufe(3).zufall);
-  assert.ok(stufe(1).matt1 < stufe(2).matt1 && stufe(2).matt1 < stufe(3).matt1);
-  const anteil = (s) => s.gewichte[0] / s.gewichte.reduce((a, b) => a + b, 0);
-  assert.ok(anteil(stufe(1)) < anteil(stufe(2)) && anteil(stufe(2)) < anteil(stufe(3)));
+test("Fehlerstufen: kleinerer Fehler, niedrigere Grenze und mehr Sehkraft von Stufe 1 zu 3; kein Zufallszug, keine Matt-Chance mehr", () => {
+  assert.ok(stufe(1).mittel > stufe(2).mittel && stufe(2).mittel > stufe(3).mittel);
+  assert.ok(stufe(1).grenze > stufe(2).grenze && stufe(2).grenze > stufe(3).grenze);
+  assert.ok(stufe(1).sehen < stufe(2).sehen && stufe(2).sehen < stufe(3).sehen);
+  for (const nr of [1, 2, 3]) {
+    const f = stufe(nr);
+    assert.ok(f.multipv >= 8 && f.nodes > 0 && f.eroeffnung === 6);
+    assert.ok(f.grenze < 1000 && f.mittel < f.grenze);
+    assert.equal(f.zufall, undefined);
+    assert.equal(f.matt1, undefined);
+    assert.equal(f.gewichte, undefined);
+  }
 });
 
 test("Bedenkzeit steigt mit der Stufe und liegt zwischen 0,5 und 2 Sekunden", () => {
@@ -76,40 +83,139 @@ test("waehleZug: Elo- und Vollstufen nehmen den Engine-Bestzug", () => {
   for (const nr of [4, 5, 6, 7, 8]) assert.equal(waehleZug(stufe(nr), ergebnis, legal, mulberry(1)), "e2e4");
 });
 
-test("waehleZug: Fehlerstufen wählen auch schlechtere Züge; Stufe 1 den Bestzug seltener als Stufe 3", () => {
+const kontextStart = () => ({ chess: new Chess() });
+const mitte = () => {
+  const c = new Chess();
+  for (const z of ["c2c3", "a7a6", "f2f3", "h7h6", "c3c4", "b7b6"]) c.move({ from: z.slice(0, 2), to: z.slice(2, 4) });
+  return c;
+};
+
+test("Zielverlust: exponentiell verteilt, nie über der Grenze, Mittel nahe dem Stufenwert", () => {
+  const rng = mulberry(11);
+  for (const nr of [1, 2, 3]) {
+    const s = stufe(nr);
+    let sum = 0;
+    for (let i = 0; i < 5000; i++) {
+      const t = zielVerlust(s, rng);
+      assert.ok(t >= 0 && t <= s.grenze);
+      sum += t;
+    }
+    const m = sum / 5000;
+    assert.ok(m > 0.6 * s.mittel && m <= s.mittel * 1.05, `Stufe ${nr}: ${m}`);
+  }
+});
+
+test("Kandidaten: Verlust gegen den besten Zug, nur legale Züge, ohne Doppelte, Matt zählt 1000", () => {
+  const e = { best: "a", lines: [{ pv: ["a"], score: { type: "cp", value: 40 } }, { pv: ["b"], score: { type: "cp", value: -60 } }, { pv: ["b"], score: { type: "cp", value: -90 } }, { pv: ["x"], score: { type: "cp", value: 0 } }, { pv: ["c"], score: { type: "mate", value: -2 } }] };
+  assert.deepEqual(kandidatenVon(e, ["a", "b", "c"]), [{ zug: "a", verlust: 0 }, { zug: "b", verlust: 100 }, { zug: "c", verlust: 1040 }]);
+});
+
+// Eine Stellung mit klarer Rangfolge: Bestzug, kleine Fehler, grober Fehler (Verlust 700).
+const e1 = {
+  best: "e2e4",
+  lines: [
+    { pv: ["e2e4"], score: { type: "cp", value: 30 } },
+    { pv: ["d2d4"], score: { type: "cp", value: 10 } },
+    { pv: ["a2a3"], score: { type: "cp", value: -60 } },
+    { pv: ["h2h4"], score: { type: "cp", value: -150 } },
+    { pv: ["b1c3"], score: { type: "cp", value: -250 } },
+    { pv: ["g1h3"], score: { type: "cp", value: -670 } },
+  ],
+};
+const l1 = ["e2e4", "d2d4", "a2a3", "h2h4", "b1c3", "g1h3", "g2g4"];
+
+test("waehleZug: nie ein Zug über der Grenze der Stufe; sonst auch schlechtere Züge; Stufe 1 schwächer als Stufe 3", () => {
   const rng = mulberry(42);
-  const haeufigkeit = (nr) => {
+  const verlust = { e2e4: 0, d2d4: 20, a2a3: 90, h2h4: 180, b1c3: 280, g1h3: 700 };
+  const mess = (nr) => {
+    let sum = 0;
     let best = 0;
     const seen = new Set();
     for (let i = 0; i < 4000; i++) {
-      const z = waehleZug(stufe(nr), ergebnis, legal, rng);
+      const z = waehleZug(stufe(nr), e1, l1, rng, { chess: mitte() });
+      assert.ok(verlust[z] <= stufe(nr).grenze, `Stufe ${nr} spielte ${z} (Verlust ${verlust[z]}) über der Grenze`);
+      sum += verlust[z];
       seen.add(z);
       if (z === "e2e4") best++;
     }
-    return { best: best / 4000, vielfalt: seen.size };
+    return { mittel: sum / 4000, best: best / 4000, vielfalt: seen.size };
   };
-  const a = haeufigkeit(1);
-  const c = haeufigkeit(3);
-  assert.ok(a.best < c.best, `Stufe 1 ${a.best} gegen Stufe 3 ${c.best}`);
-  assert.ok(a.best < 0.3, `Stufe 1 spielt den Bestzug zu oft: ${a.best}`);
-  assert.ok(c.best > 0.45, `Stufe 3 spielt den Bestzug zu selten: ${c.best}`);
-  assert.ok(a.vielfalt >= 5, "Stufe 1 spielt auch zufällige Züge aus allen legalen");
-  assert.ok(legal.includes("b1c3"));
+  const a = mess(1);
+  const b = mess(2);
+  const c = mess(3);
+  assert.ok(a.mittel > b.mittel && b.mittel > c.mittel, `${a.mittel} ${b.mittel} ${c.mittel}`);
+  assert.ok(a.best < c.best, "Stufe 1 spielt den Bestzug seltener als Stufe 3");
+  assert.ok(a.vielfalt >= 4, "Stufe 1 spielt verschiedene Züge");
+  assert.ok(c.vielfalt >= 2);
 });
 
-test("waehleZug: gefundenes Matt in 1 wird nach der Matt-Chance gespielt, auch wenn es nicht auf Rang 1 steht", () => {
-  const e = { best: "x", lines: [{ pv: ["d2d4"], score: { type: "mate", value: 2 } }, { pv: ["h5f7"], score: { type: "mate", value: 1 } }] };
-  const l = ["d2d4", "h5f7", "a2a3"];
+test("waehleZug: Eröffnung (erste 6 Halbzüge) nur aus den drei besten Zügen", () => {
+  const rng = mulberry(5);
+  const gesehen = new Set();
+  for (let i = 0; i < 2000; i++) gesehen.add(waehleZug(stufe(1), e1, l1, rng, kontextStart()));
+  assert.ok([...gesehen].every((z) => ["e2e4", "d2d4", "a2a3"].includes(z)), [...gesehen].join());
+  assert.ok(gesehen.size >= 2);
+  assert.equal(halbzug(new Chess()), 0);
+  assert.equal(halbzug(mitte()), 6);
+});
+
+// Matt in 1 für Weiß: Dame h5 und Läufer c4 gegen f7.
+const mattChess = () => new Chess("r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4");
+test("waehleZug: sieht der Computer hin, spielt er das Matt in 1 (auch ohne Rang 1); sonst nie durch Zufall nötig", () => {
+  const e = { best: "x", lines: [{ pv: ["a2a3"], score: { type: "cp", value: 300 } }, { pv: ["h5f7"], score: { type: "mate", value: 1 } }] };
+  const l = ["a2a3", "h5f7", "d2d3"];
   const rng = mulberry(7);
-  const rate = (nr) => {
+  for (const nr of [1, 2, 3]) {
     let n = 0;
-    for (let i = 0; i < 3000; i++) if (waehleZug(stufe(nr), e, l, rng) === "h5f7") n++;
-    return n / 3000;
-  };
-  assert.ok(rate(1) < rate(2) && rate(2) < rate(3));
-  assert.ok(rate(3) > 0.85);
-  assert.ok(rate(1) < 0.75);
+    let sieht = 0;
+    for (let i = 0; i < 3000; i++) if (waehleZug(stufe(nr), e, l, rng, { chess: mattChess() }) === "h5f7") n++;
+    sieht = n / 3000;
+    assert.ok(sieht > stufe(nr).sehen - 0.08, `Stufe ${nr}: ${sieht}`);
+  }
   assert.equal(waehleZug(stufe(8), e, l, rng), "x");
+});
+
+// Weiß könnte die Dame nach h5 stellen (der Springer f6 schlägt sie, nichts deckt sie). Die Engine-Suche (zu klein) bewertet das mit -600.
+const dameChess = () => new Chess("r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 4 4");
+const eDame = { best: "d2d3", lines: [{ pv: ["d2d3"], score: { type: "cp", value: 50 } }, { pv: ["d1h5"], score: { type: "cp", value: -550 } }] };
+const lDame = ["d2d3", "d1h5", "g1f3"];
+
+test("waehleZug: Wer hinsieht, stellt die Dame nie ein; wer nicht hinsieht, tut es manchmal, wenn der Fehler zulässig ist", () => {
+  const rng = mulberry(21);
+  const zaehle = (s) => {
+    let n = 0;
+    for (let i = 0; i < 2000; i++) if (waehleZug(s, eDame, lDame, rng, { chess: dameChess() }) === "d1h5") n++;
+    return n;
+  };
+  const offen = { ...stufe(1), mittel: 600, grenze: 1000, eroeffnung: 0 };
+  assert.equal(zaehle({ ...offen, sehen: 1 }), 0);
+  assert.ok(zaehle({ ...offen, sehen: 0 }) > 100);
+  // Mit der echten Grenze von Stufe 3 (200) ist der Fehler ohnehin ausgeschlossen, auch ohne Hinsehen.
+  assert.equal(zaehle({ ...stufe(3), sehen: 0, eroeffnung: 0 }), 0);
+});
+
+test("waehleZug: sehenGross schließt Dame-Einsteller auch ohne allgemeines Hinsehen aus; Stufe 3 immer, Stufe 1 nicht immer", () => {
+  assert.equal(stufe(3).sehenGross, 1);
+  assert.ok(stufe(1).sehenGross < stufe(2).sehenGross && stufe(2).sehenGross < stufe(3).sehenGross);
+  const rng = mulberry(33);
+  const offen = { ...stufe(1), mittel: 600, grenze: 1000, eroeffnung: 0, sehen: 0 };
+  const zaehle = (s) => {
+    let n = 0;
+    for (let i = 0; i < 2000; i++) if (waehleZug(s, eDame, lDame, rng, { chess: dameChess() }) === "d1h5") n++;
+    return n;
+  };
+  assert.equal(zaehle({ ...offen, sehenGross: 1 }), 0);
+  assert.ok(zaehle({ ...offen, sehenGross: 0 }) > 100);
+});
+
+test("waehleZug: freie Figur wird von sehenden Stufen genommen", () => {
+  // Schwarzer Springer d4 steht ungedeckt und wird vom Läufer c4... hier: Weiß nimmt mit Sf3xd4 den ungedeckten Springer.
+  const c = new Chess("rnbqkb1r/pppp1ppp/5n2/8/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4");
+  const e = { best: "d2d3", lines: [{ pv: ["d2d3"], score: { type: "cp", value: 0 } }, { pv: ["f3d4"], score: { type: "cp", value: -20 } }] };
+  const l = ["d2d3", "f3d4"];
+  const rng = mulberry(4);
+  const s = { ...stufe(3), sehen: 1, eroeffnung: 0 };
+  for (let i = 0; i < 50; i++) assert.equal(waehleZug(s, e, l, rng, { chess: c }), "f3d4");
 });
 
 test("waehleZug: nur ein legaler Zug oder keiner", () => {
@@ -129,8 +235,8 @@ test("spieleZug stellt die Engine passend ein", async () => {
   calls.length = 0;
   await spieleZug(engine, 1, { fen: "startpos", moves: [], legal }, mulberry(1));
   assert.equal(calls[0][1].UCI_LimitStrength, false);
-  assert.equal(calls[0][1]["Skill Level"], 0);
-  assert.equal(calls[1][1].nodes, 150);
+  assert.equal(calls[0][1]["Skill Level"], 20, "Version 2: volle Engine-Stärke, die Fehler macht die eigene Zugwahl");
+  assert.equal(calls[1][1].nodes, stufe(1).nodes);
   assert.equal(calls[1][1].multipv, 6, "nie mehr Kandidaten als legale Züge");
   calls.length = 0;
   await spieleZug(engine, 8, { fen: "startpos", moves: [], legal }, mulberry(1));
