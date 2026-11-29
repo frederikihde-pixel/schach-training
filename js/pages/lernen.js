@@ -1,7 +1,8 @@
 // Seite "Lernen": drei Karten (Eröffnung, Mittelspiel, Endspiel) unter dem Rätsel-Training, und die Bereichsseiten mit der
 // Liste der Schritte. Rechenlogik in js/lernpfad.js; die Lektionen-Liste steht in data/lektionen/index.json.
 import { store } from "../storage.js";
-import { BEREICHE, bereichTitel, schritteFuer, schrittStatus, naechsterSchrittImBereich, kartenStand } from "../lernpfad.js";
+import { BEREICHE, bereichTitel, schritteFuer, schrittStatus, naechsterSchrittImBereich, kartenStand, bereichStandZeile, themenImBereich, themenTreffer } from "../lernpfad.js";
+import { themeLabel } from "../themes.js";
 
 const $ = (id) => document.getElementById(id);
 const INDEX_URL = "data/lektionen/index.json";
@@ -142,4 +143,37 @@ export async function ladeLektion(id) {
     );
   }
   return lektionen.get(id);
+}
+
+// ---------- Abschnitt "Lernen" auf der Seite Fortschritt ----------
+
+function zeichneFortschritt() {
+  const liste = $("fl-liste");
+  if (!liste) return;
+  const state = store.get();
+  liste.replaceChildren();
+  for (const b of BEREICHE) {
+    const li = document.createElement("li");
+    li.className = "fl-zeile";
+    const name = document.createElement("strong");
+    name.textContent = b.titel;
+    const text = document.createElement("span");
+    text.textContent = bereichStandZeile(state, b.id, indexListe);
+    li.append(name, text);
+    liste.append(li);
+  }
+  const je = themenTreffer(state, themenImBereich("mittelspiel", indexListe)).je;
+  const themen = $("fl-themen");
+  themen.replaceChildren();
+  $("fl-themen-leer").hidden = je.length > 0;
+  for (const t of je) {
+    const li = document.createElement("li");
+    li.textContent = `${themeLabel(t.tag)}: ${t.ok} von ${t.n} richtig`;
+    themen.append(li);
+  }
+}
+
+export function onShowLernenFortschritt() {
+  zeichneFortschritt();
+  ladeLektionenIndex().then(zeichneFortschritt);
 }

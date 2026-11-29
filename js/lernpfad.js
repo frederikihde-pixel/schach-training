@@ -4,6 +4,7 @@
 // jeden Schritt öffnen, "empfohlen" ist nur der erste, der noch nicht erledigt ist.
 
 import { istGesehen, uebungStand, sicherheitLetzte } from "./lernen.js";
+import { MIN_ATTEMPTS } from "./stats.js";
 
 // Reihenfolge der Karten auf der Seite Lernen.
 export const BEREICHE = [
@@ -84,4 +85,38 @@ export function kartenStand(state, schritte) {
   if (!status.some((x) => x.begonnen)) return "Noch nicht begonnen";
   const n = status.filter((x) => x.erledigt).length;
   return `${n} von ${status.length} Schritten erledigt`;
+}
+
+// ---------- Stand für die Seite Fortschritt (eine Zeile je Bereich) ----------
+
+const prozent = (x) => `${Math.round(x * 100)} Prozent`;
+
+// Trefferquote der Rätsel zu diesen Themen (aus taktik.themen): nur Themen mit mindestens MIN_ATTEMPTS Versuchen zählen.
+// Ergebnis: { n, ok, quote (oder null), je: [{ tag, n, ok }] }
+export function themenTreffer(state, themen) {
+  const je = [];
+  for (const tag of themen) {
+    const t = state.taktik.themen[tag];
+    if (t && t.n >= MIN_ATTEMPTS) je.push({ tag, n: t.n, ok: t.ok });
+  }
+  const n = je.reduce((a, x) => a + x.n, 0);
+  const ok = je.reduce((a, x) => a + x.ok, 0);
+  return { n, ok, quote: n ? ok / n : null, je };
+}
+
+// Die Themen der Lektionen eines Bereichs (aus dem Index).
+export const themenImBereich = (bereich, index = []) => [...new Set(index.filter((l) => l.bereich === bereich && l.thema).map((l) => l.thema))];
+
+// Eine Zeile zum Stand eines Bereichs. Mittelspiel: Schritte, Trefferquote der themenbezogenen Rätsel (ab 5 Versuchen je Thema) und
+// die letzten Durchgänge des Sicherheits-Checks. Andere Bereiche: Schritte.
+export function bereichStandZeile(state, bereich, index = []) {
+  const schritte = schritteFuer(bereich, index);
+  const teile = [`${kartenStand(state, schritte)}.`];
+  if (bereich === "mittelspiel") {
+    const t = themenTreffer(state, themenImBereich("mittelspiel", index));
+    teile.push(t.quote === null ? `Themen-Rätsel: noch zu wenig Daten (ab ${MIN_ATTEMPTS} Rätseln je Thema).` : `Themen-Rätsel: ${prozent(t.quote)} richtig (${t.ok} von ${t.n}).`);
+    const letzte = sicherheitLetzte(state, 3);
+    teile.push(letzte.length ? `Sicherheits-Check zuletzt: ${letzte.map((x) => x.richtig).join(", ")} von ${letzte[letzte.length - 1].von}.` : "Sicherheits-Check: noch nicht gemacht.");
+  }
+  return teile.join(" ");
 }

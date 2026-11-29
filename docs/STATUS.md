@@ -161,6 +161,16 @@ Einführung) folgt nach dem "weiter".
   künstlichen fälligen Karten die Stellung "x"; kam so eine Karte als erstes Rätsel, brach die Sitzung sofort ab und der Test schlug unregelmäßig fehl. Die Karten
   haben jetzt eine gültige Stellung.
 
+### Abschnitt 7: Fortschritt, Abschnitt "Lernen" (fertig, keine neue Seite)
+
+- Auf `#/fortschritt` steht zwischen Taktik und Partien der Abschnitt **Lernen** mit einer Zeile je Bereich (`js/lernpfad.js`: `bereichStandZeile`). Eröffnung und Endspiel: "Noch
+  nicht begonnen." oder "x von y Schritten erledigt." **Mittelspiel** zusätzlich: Trefferquote der themenbezogenen Rätsel (nur Themen der Lektionen mit mindestens 5 Versuchen,
+  zusammengerechnet; sonst "noch zu wenig Daten") und die letzten drei Ergebnisse des Sicherheits-Checks ("5, 8, 7 von 10", ältestes zuerst). Eingeklappt darunter:
+  "Themen im Mittelspiel anzeigen" (je Thema "Gabel: 5 von 8 richtig").
+- Die Trefferquote kommt aus den Zählern der Taktik (`taktik.themen`), also aus allen gespielten Rätseln des Themas, nicht nur aus der Übung im Lernpfad (die zählt separat
+  für "Übung: 7 von 10" auf der Bereichsseite). Das ist so gewollt: Die Quote soll zeigen, wie sicher ein Thema sitzt.
+- Getestet: 3 weitere Logik-Tests in `lernpfad.test.mjs`, `tests/e2e/fortschritt-lernen.cjs` (10 Prüfungen). Keine alten Tests geändert.
+
 ## Phase 1 — Ein Brett, auf dem ich beide Seiten spielen kann
 
 **Fertig:**

@@ -1435,3 +1435,14 @@ details.optionen > summary {
   opacity: 1;
   cursor: default;
 }
+
+.fl-zeile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+}
+
+.fl-zeile span {
+  color: var(--text-muted);
+}

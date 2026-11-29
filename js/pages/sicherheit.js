@@ -41,7 +41,7 @@ function zeige(view) {
 function zuletztText() {
   const letzte = sicherheitLetzte(store.get(), 3);
   if (!letzte.length) return "Noch kein Durchgang gemacht.";
-  return `Letzte Durchgänge: ${letzte.map((x) => `${x.richtig} von ${x.von}`).reverse().join(", ")}.`;
+  return `Letzte Durchgänge: ${letzte.map((x) => `${x.richtig} von ${x.von}`).join(", ")}.`;
 }
 
 export function onShowSicherheit() {

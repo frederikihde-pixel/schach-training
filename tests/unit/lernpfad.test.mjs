@@ -98,3 +98,32 @@ test("Stand der Karte: 'Noch nicht begonnen' oder 'x von y Schritten erledigt'",
   markiereGesehen(d, "matt-in-1");
   assert.equal(kartenStand(d, schritte), "1 von 6 Schritten erledigt");
 });
+
+import { themenTreffer, bereichStandZeile, themenImBereich } from "../../js/lernpfad.js";
+
+test("Trefferquote der Themen-Rätsel zählt nur Themen mit mindestens 5 Versuchen", () => {
+  const d = neu();
+  d.taktik.themen = { fork: { n: 8, ok: 5, ms: 1 }, pin: { n: 4, ok: 4, ms: 1 }, mateIn1: { n: 10, ok: 9, ms: 1 } };
+  const t = themenTreffer(d, ["fork", "pin", "mateIn1", "skewer"]);
+  assert.deepEqual([t.n, t.ok], [18, 14]);
+  assert.deepEqual(t.je.map((x) => x.tag), ["fork", "mateIn1"], "pin hat nur 4 Versuche");
+  assert.equal(themenTreffer(d, ["pin"]).quote, null);
+});
+
+test("Themen im Bereich: die Themen der Lektionen, ohne Doppelte und ohne leere", () => {
+  assert.deepEqual(themenImBereich("mittelspiel", INDEX), ["mateIn1", "fork", "skewer"]);
+  assert.deepEqual(themenImBereich("eroeffnung", INDEX), []);
+});
+
+test("Zeile zum Stand: Mittelspiel mit Trefferquote und Sicherheits-Check, andere Bereiche nur mit Schritten", () => {
+  const d = neu();
+  assert.equal(bereichStandZeile(d, "mittelspiel", INDEX), "Noch nicht begonnen. Themen-Rätsel: noch zu wenig Daten (ab 5 Rätseln je Thema). Sicherheits-Check: noch nicht gemacht.");
+  assert.equal(bereichStandZeile(d, "eroeffnung", INDEX), "Noch nicht begonnen.");
+  d.taktik.themen = { fork: { n: 8, ok: 5, ms: 1 } };
+  markiereGesehen(d, "gabel");
+  registriereSicherheit(d, 5, 10);
+  registriereSicherheit(d, 8, 10);
+  registriereSicherheit(d, 7, 10);
+  const z = bereichStandZeile(d, "mittelspiel", INDEX);
+  assert.match(z, /^2 von 6 Schritten erledigt\. Themen-Rätsel: 63 Prozent richtig \(5 von 8\)\. Sicherheits-Check zuletzt: 5, 8, 7 von 10\.$/);
+});
