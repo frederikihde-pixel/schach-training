@@ -1,0 +1,51 @@
+# Lektionen: Format und maschinelle Prüfung
+
+Lektionen liegen als JSON-Dateien unter `data/lektionen/` (nicht im Code). `data/lektionen/index.json` listet sie in der Reihenfolge der
+Schrittliste: `{ "version": 1, "lektionen": [{ "id", "datei", "bereich", "titel" }] }`. Eine Datei je Lektion.
+
+## Eine Lektion
+
+| Feld | Bedeutung |
+| --- | --- |
+| `id` | kurz, nur a-z, 0-9 und "-"; der Lernstand speichert sie |
+| `bereich` | `eroeffnung`, `mittelspiel` oder `endspiel` |
+| `titel` | z. B. "Gabel" |
+| `thema` | Lichess-Thema für die Verknüpfung mit den Rätseln (z. B. `fork`), sonst `null` |
+| `uebung` | `true`, wenn es eine Übung gibt (Knopf "Üben"); sonst nur die Lektion |
+| `uebungsart` | nur bei eigener Übung (z. B. Grundmatt): dann wird `uebung` nicht aus den Rätselzahlen abgeleitet |
+| `bildschirme` | höchstens 5, in dieser Reihenfolge, jede Art höchstens einmal |
+| `beispiele` | Stellungen für die Bildschirme "beispiel" und "aufgabe" |
+
+Bildschirme: `idee` (`text`: 2 bis 3 kurze Sätze), `beispiel` (`beispiel`: Nummer; "Zug zeigen" spielt den Zug ab, die markierten Felder werden
+hervorgehoben), `aufgabe` (`beispiel`, `aufgabe`: Aufgabentext; "Du bist dran", der Nutzer findet den Zug selbst), `merksatz` (`text`: genau ein Satz),
+`ende` (`uebung`: wie in der Lektion; Knöpfe "Üben" oder "Später").
+
+Beispiel: `fen`, `zug` (UCI, z. B. `e6c7`), `behauptung`, `markiert` (Felder), `erklaerung`, bei einer Aufgabe zusätzlich `richtig` (alle guten Züge).
+
+## Behauptungen (werden aus der Stellung berechnet)
+
+| `art` | Zusatzfelder | geprüft wird |
+| --- | --- | --- |
+| `matt_in_1` | | Der Zug setzt matt. |
+| `matt_in_2` | | Nach dem Zug (kein Matt) gibt es gegen jede Antwort ein Matt im nächsten Zug. |
+| `ungedeckt` | `feld` | Gegnerische Figur (kein König) auf `feld`: angegriffen, ungedeckt, der Zug schlägt sie. |
+| `gabel` | `ziele` (mindestens 2) | Die gezogene Figur greift alle `ziele` an; jedes Ziel ist König, ungedeckt oder mehr wert als die Figur; die Figur ist nicht umsonst zu schlagen. |
+| `fesselung` | `angreifer`, `gefesselt`, `dahinter` | Läufer, Turm oder Dame auf einer Linie; genau eine Figur dazwischen; dahinter der König oder eine wertvollere Figur. |
+| `spiess` | `angreifer`, `vorne`, `hinten` | Wie Fesselung, aber die vordere Figur ist mehr wert als die hintere. |
+| `abzugsangriff` | `angreifer`, `ziel` | Die gezogene Figur stand zwischen Läufer, Turm oder Dame und dem Ziel; nach dem Zug greift diese Figur das Ziel an (vorher nicht). |
+
+`markiert` muss genau die betroffenen Felder enthalten (zum Beispiel bei der Gabel: Feld der gezogenen Figur und alle Ziele).
+Figurenwerte: Bauer 1, Springer und Läufer 3, Turm 5, Dame 9.
+
+## Prüfung: `tools/pruefe_lektionen.mjs`
+
+Läuft in `tests/run-all.sh` und mit `node --test` (`tests/unit/lektionen-pruefung.test.mjs`). Aufruf: `node tools/pruefe_lektionen.mjs [--ohne-engine] [--tiefe=14] [--vorschlag]`.
+
+1. Aufbau: höchstens 5 Bildschirme, Reihenfolge, Idee 2 bis 3 Sätze, Merksatz ein Satz, Sätze höchstens 18 Wörter, keine Emojis, `index.json` passt.
+2. Je Beispiel: Stellung gültig, Zug legal (chess.js), Behauptung stimmt, markierte Felder stimmen.
+3. Stockfish (Tiefe 14, `vendor/stockfish/` in Node, `tools/uci-node.mjs`): Der gezeigte Zug ist höchstens 50 Centipawn schlechter als der beste
+   (Bewertung auf plus/minus 1000 gedeckelt, Matt zählt 1000). Bei einer Aufgabe muss `richtig` genau die Züge enthalten, die höchstens 50 Centipawn
+   schlechter sind als der beste.
+4. Übung nur bei genug Rätseln: `uebung` ist `true`, wenn es zum `thema` mindestens 150 Rätsel in den Bändern 400 bis 900 gibt.
+
+Fällt ein Beispiel durch, wird es korrigiert oder ersetzt (nie die Prüfung gelockert). Der Prüfbericht nennt je Beispiel den Grund.

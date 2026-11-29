@@ -1,0 +1,146 @@
+#!/usr/bin/env node
+// Maschinelle Prüfung aller Lektionen in data/lektionen/ (Pflicht, läuft in tests/run-all.sh).
+//
+// Je Lektion: Aufbau (höchstens 5 Bildschirme, Reihenfolge, kurze Sätze, keine Emojis), und je Beispiel:
+//   1. Stellung gültig, Zug legal (chess.js)
+//   2. die Behauptung stimmt (Gabel, Fesselung, Matt in 1 usw. werden aus der Stellung berechnet)
+//   3. die markierten Felder sind genau die betroffenen Figuren
+//   4. Stockfish (vendor/stockfish, in Node): der gezeigte Zug ist höchstens 50 Centipawn schlechter als der beste;
+//      bei einer Aufgabe sind genau die Züge als richtig eingetragen, die höchstens 50 Centipawn schlechter sind.
+// Dazu: Ob eine Lektion eine Übung hat, folgt aus den Rätseln (mindestens 150 in den Bändern 400 bis 900).
+//
+// Aufruf: node tools/pruefe_lektionen.mjs [--ohne-engine] [--tiefe=14] [--ordner=data/lektionen] [--vorschlag]
+//   --vorschlag: schreibt für jedes Beispiel die Züge, die die Engine als richtig ansieht (Hilfe beim Schreiben der Lektionen).
+// Ausgang: 0 = alles bestanden, 1 = mindestens ein Fehler.
+
+import fs from "node:fs";
+import path from "node:path";
+import { pruefeAufbau, pruefeBeispieleOhneEngine, legaleZuege } from "./lektionen-lib.mjs";
+
+const WURZEL = path.resolve(import.meta.dirname, "..");
+export const TOLERANZ_CP = 50;
+export const MIN_RAETSEL_FUER_UEBUNG = 150;
+export const UEBUNGS_BAENDER = [400, 500, 600, 700, 800, 900];
+
+export function ladeLektionen(ordner) {
+  if (!fs.existsSync(ordner)) return { lektionen: [], index: null };
+  const indexPfad = path.join(ordner, "index.json");
+  const index = fs.existsSync(indexPfad) ? JSON.parse(fs.readFileSync(indexPfad, "utf8")) : null;
+  const dateien = fs.readdirSync(ordner).filter((d) => d.endsWith(".json") && d !== "index.json").sort();
+  const lektionen = [];
+  for (const d of dateien) {
+    const inhalt = JSON.parse(fs.readFileSync(path.join(ordner, d), "utf8"));
+    if (inhalt && Array.isArray(inhalt.bildschirme)) lektionen.push({ datei: d, ...inhalt });
+  }
+  return { lektionen, index };
+}
+
+// Zahl der Rätsel je Thema in den leichten Bändern.
+export function zaehleThemen(baender = UEBUNGS_BAENDER) {
+  const zaehler = {};
+  for (const b of baender) {
+    const pfad = path.join(WURZEL, "data/puzzles", `band-${b}.json`);
+    if (!fs.existsSync(pfad)) continue;
+    for (const r of JSON.parse(fs.readFileSync(pfad, "utf8")).raetsel) for (const t of r[4]) zaehler[t] = (zaehler[t] || 0) + 1;
+  }
+  return zaehler;
+}
+
+function pruefeUebungsFlag(l, zaehler) {
+  if (l.uebungsart) return []; // eigene Übung (Grundmatt, Entwicklung): nicht aus Themenrätseln abgeleitet
+  const n = l.thema ? zaehler[l.thema] || 0 : 0;
+  const soll = n >= MIN_RAETSEL_FUER_UEBUNG;
+  if (l.uebung === soll) return [];
+  return [`"uebung" ist ${l.uebung}, aber es gibt ${n} Rätsel zum Thema "${l.thema}" in den Bändern ${UEBUNGS_BAENDER[0]} bis ${UEBUNGS_BAENDER.at(-1)} (Mindestzahl ${MIN_RAETSEL_FUER_UEBUNG}): Soll ${soll}.`];
+}
+
+export function pruefeIndex(index, lektionen) {
+  if (!index) return lektionen.length ? ["index.json fehlt."] : [];
+  const fehler = [];
+  const ids = new Set(lektionen.map((l) => l.id));
+  const gelistet = new Set();
+  for (const e of index.lektionen || []) {
+    gelistet.add(e.id);
+    const l = lektionen.find((x) => x.id === e.id);
+    if (!l) fehler.push(`index.json nennt "${e.id}", aber es gibt keine Lektion mit dieser id.`);
+    else if (l.datei !== e.datei || l.bereich !== e.bereich || l.titel !== e.titel) fehler.push(`index.json passt nicht zur Lektion "${e.id}" (Datei, Bereich oder Titel).`);
+  }
+  for (const id of ids) if (!gelistet.has(id)) fehler.push(`Lektion "${id}" fehlt in index.json.`);
+  if (ids.size !== lektionen.length) fehler.push("Zwei Lektionen haben dieselbe id.");
+  return fehler;
+}
+
+// Engine-Prüfung eines Beispiels. eng = Objekt aus tools/uci-node.mjs. Gibt Fehlertexte und die Züge nahe am besten zurück.
+export async function pruefeMitEngine(eng, ex, { tiefe = 14 } = {}) {
+  const legale = legaleZuege(ex.fen);
+  const multipv = Math.min(legale.length, 40);
+  const linien = await eng.analysiere(ex.fen, { tiefe, multipv });
+  const fehler = [];
+  if (!linien.length) return { fehler: ["Die Engine hat keine Bewertung geliefert."], gut: [] };
+  const beste = linien[0].cp;
+  const gut = linien.filter((x) => x.cp >= beste - TOLERANZ_CP).map((x) => x.zug).sort();
+  const meine = linien.find((x) => x.zug === ex.zug);
+  if (!meine) fehler.push(`Die Engine zählt ${ex.zug} nicht zu den besten ${multipv} Zügen.`);
+  else if (beste - meine.cp > TOLERANZ_CP) fehler.push(`Der Zug ${ex.zug} ist ${beste - meine.cp} Centipawn schlechter als der beste (${linien[0].zug}, erlaubt ${TOLERANZ_CP}).`);
+  if (Array.isArray(ex.richtig)) {
+    const lueckenhaft = linien.length === multipv && legale.length > multipv && linien[linien.length - 1].cp >= beste - TOLERANZ_CP;
+    if (lueckenhaft) fehler.push("Zu viele gleich gute Züge, um die Liste der richtigen Züge zu prüfen.");
+    else if ([...ex.richtig].sort().join(" ") !== gut.join(" ")) fehler.push(`Die Liste "richtig" (${[...ex.richtig].sort().join(" ")}) stimmt nicht mit den guten Zügen der Engine überein (${gut.join(" ")}).`);
+    if (!ex.richtig.includes(ex.zug)) fehler.push('Der gezeigte Zug steht nicht in "richtig".');
+  }
+  return { fehler, gut, beste: linien[0] };
+}
+
+// Prüft alles. Gibt { lektionen, beispiele, bestanden, durchgefallen, berichte } zurück.
+export async function pruefeAlles({ ordner = path.join(WURZEL, "data/lektionen"), mitEngine = true, tiefe = 14, vorschlag = false, log = () => {} } = {}) {
+  const { lektionen, index } = ladeLektionen(ordner);
+  const zaehler = zaehleThemen();
+  const berichte = [];
+  let beispiele = 0;
+  let durchgefallen = 0;
+  for (const f of pruefeIndex(index, lektionen)) berichte.push({ lektion: "(index.json)", fehler: [f] });
+  let eng = null;
+  // Die Engine startet erst, wenn ein Beispiel sie wirklich braucht.
+  const engine = async () => {
+    if (!mitEngine) return null;
+    if (!eng) eng = (await import("./uci-node.mjs")).starteEngine();
+    return eng;
+  };
+  try {
+    for (const l of lektionen) {
+      const fehlerLektion = [...pruefeAufbau(l), ...pruefeUebungsFlag(l, zaehler)];
+      if (fehlerLektion.length) berichte.push({ lektion: l.id, fehler: fehlerLektion });
+      if (fehlerLektion.some((t) => /fen|Stellung/.test(t))) continue; // ungültige Stellung: Beispiele nicht weiter prüfen
+      const einzel = pruefeBeispieleOhneEngine(l);
+      for (const { index: i, fehler } of einzel) {
+        beispiele += 1;
+        const ex = l.beispiele[i];
+        const alle = [...fehler];
+        if (mitEngine && alle.length === 0) {
+          const r = await pruefeMitEngine(await engine(), ex, { tiefe });
+          alle.push(...r.fehler);
+          if (vorschlag) log(`  ${l.id} Beispiel ${i}: gute Züge laut Engine: ${r.gut.join(" ")} (bester ${r.beste && r.beste.zug}, Bewertung ${r.beste && r.beste.cp})`);
+        }
+        if (alle.length) {
+          durchgefallen += 1;
+          berichte.push({ lektion: l.id, beispiel: i, fehler: alle });
+        }
+      }
+    }
+  } finally {
+    if (eng) await eng.schliessen();
+  }
+  return { lektionen: lektionen.length, beispiele, bestanden: beispiele - durchgefallen, durchgefallen, berichte, mitEngine: !!mitEngine };
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const wert = (n) => (args.find((a) => a.startsWith(`--${n}=`)) || "").split("=")[1];
+  const ordner = wert("ordner") ? path.resolve(wert("ordner")) : path.join(WURZEL, "data/lektionen");
+  const erg = await pruefeAlles({ ordner, mitEngine: !args.includes("--ohne-engine"), tiefe: Number(wert("tiefe")) || 14, vorschlag: args.includes("--vorschlag"), log: console.log });
+  for (const b of erg.berichte) for (const f of b.fehler) console.log(`FEHLER ${b.lektion}${b.beispiel !== undefined ? ` Beispiel ${b.beispiel}` : ""}: ${f}`);
+  console.log(`Lektionen: ${erg.lektionen}, Beispiele: ${erg.beispiele}, bestanden: ${erg.bestanden}, durchgefallen: ${erg.durchgefallen}${erg.mitEngine ? "" : " (ohne Engine)"}`);
+  process.exit(erg.berichte.length ? 1 : 0);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) main();

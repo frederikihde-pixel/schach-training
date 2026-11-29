@@ -57,6 +57,20 @@ Einführung) folgt nach dem "weiter".
 - **Anpassungen an alten Tests** (nur Zahl der Version): `tests/unit/storage.test.mjs` (Migration 6 auf 7 prüft die aktuelle Version),
   `tests/e2e/daten.cjs`, `tests/e2e/pruefsets.cjs`, `tests/e2e/storage.cjs` (Version 8 statt 7).
 
+### Abschnitt 2: Lektionen-Format und Prüfwerkzeug (fertig)
+
+- Format: `docs/LEKTIONEN.md` (Dateien unter `data/lektionen/`, `index.json`, höchstens 5 Bildschirme: Idee, Beispiel, Aufgabe, Merksatz, Ende).
+  Noch keine Lektion geschrieben (Abschnitt 4); der Ordner `data/lektionen/` ist angelegt.
+- `tools/lektionen-lib.mjs`: berechnet die Behauptungen aus der Stellung (Matt in 1, Matt in 2, ungedeckte Figur, Gabel, Fesselung, Spieß,
+  Abzugsangriff) und prüft Aufbau, Satzlänge (höchstens 18 Wörter) und markierte Felder. `tools/uci-node.mjs`: dieselbe Stockfish-Datei wie die App,
+  als Kindprozess in Node. `tools/pruefe_lektionen.mjs`: Gesamtprüfung inklusive Engine (gezeigter Zug höchstens 50 Centipawn schlechter als der beste;
+  bei Aufgaben muss `richtig` genau die guten Züge enthalten) und der Regel "Übung nur bei mindestens 150 Rätseln in den Bändern 400 bis 900". Läuft in
+  `tests/run-all.sh`.
+- Gefunden beim Testen: Eine Gabel "Springer gegen König und Turm" mit sonst leerem Brett ist nach der Engine nur Remis (Turm gegen Springer getauscht);
+  die Engine-Prüfung zeigt solche Beispiele an. Für die Lektionen werden deshalb Stellungen gewählt, in denen die Gabel Material gewinnt.
+- Getestet: 16 Logik-Tests `lektionen-pruefung.test.mjs` (jede Behauptung richtig und falsch, Aufbau-Regeln, Engine mit gutem und schlechtem Zug,
+  Liste der richtigen Züge, Gesamtlauf, Übungs-Flag, Index).
+
 ## Phase 1 — Ein Brett, auf dem ich beide Seiten spielen kann
 
 **Fertig:**
