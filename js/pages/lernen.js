@@ -8,6 +8,9 @@ const INDEX_URL = "data/lektionen/index.json";
 
 let indexPromise = null;
 let indexListe = [];
+let indexFertig = false;
+
+export const lektionenIndexGeladen = () => indexFertig;
 
 // Liste der Lektionen (ohne Inhalt). Ohne lesbare Datei bleibt die Liste leer; die Seite funktioniert dann trotzdem.
 export function ladeLektionenIndex() {
@@ -18,6 +21,7 @@ export function ladeLektionenIndex() {
     })
     .then((j) => {
       indexListe = Array.isArray(j.lektionen) ? j.lektionen : [];
+      indexFertig = true;
       return indexListe;
     })
     .catch(() => {
@@ -50,7 +54,7 @@ export function onShowLernenKarten() {
 
 let aktuellerBereich = null;
 
-function fuehreSchrittAus(s) {
+export function fuehreSchrittAus(s) {
   if (s.art === "lektion") location.hash = `#/lernen/lektion/${s.lektionId}`;
   else if (s.art === "grundmatt") location.hash = "#/lernen/endspiel/grundmatt";
   else if (s.art === "sicherheit") location.hash = "#/lernen/mittelspiel/sicherheit";

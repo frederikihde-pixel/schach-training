@@ -146,6 +146,21 @@ Einführung) folgt nach dem "weiter".
   Durchgang, Neuladen, eigene Partie, echte Daten).
 - **Anpassungen an Tests:** `lernpfad.test.mjs`, `lernen.cjs` und `lektionen.cjs` erwarten den Sicherheits-Check als ersten Schritt im Mittelspiel.
 
+### Abschnitt 6: Heute schlägt den nächsten Lernschritt vor (fertig)
+
+- Regel f in `js/heute.js` und `docs/HEUTE.md`: Ist nichts fällig (Fälle a bis e treffen nicht zu) und ein Lernschritt offen, heißt der Hauptknopf
+  "Weiter mit: <Schritt>" (zum Beispiel "Weiter mit: Gabel, Lektion"), mit dem Satz "Heute ist nichts fällig. Du kannst mit dem nächsten Lernschritt weitermachen."
+  Sind alle Schritte erledigt, bleibt es bei "Sitzung starten". **Alle anderen Regeln sind unverändert** (0, a, b, c, d, e in derselben Reihenfolge). Die Rätsel-Sitzung
+  bleibt als Nebenzeile "Sitzung starten" erreichbar (nach "Partie spielen"), wenn der Hauptknopf ein Lernschritt ist.
+- Der Lernschritt kommt aus dem Lernpfad: erster nicht erledigter Schritt, Reihenfolge Mittelspiel, Endspiel, Eröffnung. Ein Tipp öffnet ihn (Lektion, Sicherheits-Check,
+  Grundmatt-Seite) oder startet die Themen-Übung. Beim ersten Öffnen der App wartet Heute kurz auf die Lektionen-Liste (lokale Datei), damit der Knopf nicht springt.
+- Getestet: `heute.test.mjs` (jetzt 16 Tests: Lernschritt statt Sitzung, Reihenfolge der Schritte, alles gelernt, andere Fälle gehen vor, Nebenzeilen),
+  `tests/e2e/heute.cjs` (33 Prüfungen), `messziele.cjs` (50): **von Heute bis zu einer Lektion ein Tipp** (Grenze 2).
+- **Anpassungen an alten Tests:** `heute.test.mjs` und `heute.cjs` (Fall f: "Sitzung starten" gilt nur noch, wenn alles gelernt ist; ein Lernschritt ist sonst der Hauptknopf);
+  `messziele.cjs` (die Rätsel-Sitzung wird über den Reiter Lernen und "Rätsel-Sitzung" gestartet, zwei Tipps). **Zufall im Test beseitigt:** In `heute.cjs` hatten die
+  künstlichen fälligen Karten die Stellung "x"; kam so eine Karte als erstes Rätsel, brach die Sitzung sofort ab und der Test schlug unregelmäßig fehl. Die Karten
+  haben jetzt eine gültige Stellung.
+
 ## Phase 1 — Ein Brett, auf dem ich beide Seiten spielen kann
 
 **Fertig:**

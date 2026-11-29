@@ -17,7 +17,8 @@ Der **erste zutreffende Fall** gilt:
 | c | Ein Rückblick ist offen (Partie oder Vorteil-Übung ohne fertigen Rückblick, Grundmatts zählen nicht) | "Rückblick ansehen" | "Eine Partie wartet auf ihren Rückblick ..." |
 | d | Die letzte Partie liegt 3 Tage oder länger zurück, oder es gab noch keine | "Partie spielen" | "Deine letzte Partie war vor 5 Tagen ..." |
 | e | Die Standortbestimmung ist nach 4 Wochen fällig (28 Tage nach dem letzten Ergebnis; wer noch keine gemacht hat, wird nicht erinnert) | "Standortbestimmung" | "Deine letzte Standortbestimmung ist vier Wochen her ..." |
-| f | Sonst | "Sitzung starten" | "Heute ist nichts fällig ..." |
+| f | Sonst, und ein Lernschritt ist offen (siehe unten) | "Weiter mit: Gabel, Lektion" | "Heute ist nichts fällig. Du kannst mit dem nächsten Lernschritt weitermachen." |
+| f (alles gelernt) | Sonst, kein Lernschritt offen | "Sitzung starten" | "Heute ist nichts fällig ..." |
 
 Fall 0 ist die einzige Ergänzung zur ursprünglichen Reihenfolge a bis f: Läuft schon etwas, wäre ein neuer Start falsch.
 
@@ -28,6 +29,15 @@ Was der Knopf tut:
 - Rückblick: öffnet den neuesten offenen Rückblick (die Analyse startet dort, wenn sie noch nicht lief).
 - Partie spielen: öffnet die Seite Spielen, dort genügt ein Tipp auf "Partie starten".
 - Standortbestimmung: startet das Prüfset aus den Einstellungen (automatisch: nach Taktikstärke).
+- Lernschritt: öffnet den Schritt direkt (Lektion, Sicherheits-Check, Grundmatt-Seite, oder startet die Themen-Übung). Von Heute bis zu einer Lektion ist es ein Tipp.
+
+## Der empfohlene Lernschritt (Fall f)
+
+Er kommt aus dem Lernpfad (`js/lernpfad.js`, Seite Lernen). Es zählt der **erste Schritt, der noch nicht erledigt ist**, in der Reihenfolge Mittelspiel, Endspiel,
+Eröffnung (der Schwerpunkt liegt auf dem Mittelspiel); innerhalb eines Bereichs in der Reihenfolge der Schrittliste (zuerst im Mittelspiel der Sicherheits-Check, dann
+je Thema Lektion und Übung). Erledigt heißt: Lektion gesehen; Themen-Übung mit mindestens 10 gelösten oder versuchten Rätseln; Grundmatt-Übung mit mindestens
+5 Versuchen; Sicherheits-Check mindestens einmal gemacht. Es gibt keine Sperren: Wer einen späteren Schritt öffnet, bekommt trotzdem den ersten offenen genannt.
+Sind alle Schritte erledigt, gilt wieder "Sitzung starten".
 
 ## Die Nebenzeilen
 
@@ -36,7 +46,7 @@ Höchstens zwei, nie dasselbe wie der Hauptknopf, in dieser Reihenfolge, nur wen
 1. "Rückblick offen: N" (wenn ein Rückblick offen ist)
 2. "Standortbestimmung ist fällig" (Fall e trifft zu)
 3. "Partie spielen"
-4. "Sitzung starten" (nicht, wenn der Hauptknopf schon eine Sitzung startet)
+4. "Sitzung starten" (nicht, wenn der Hauptknopf schon eine Sitzung startet; mit einem Lernschritt als Hauptknopf bleibt die Sitzung hier erreichbar)
 
 Vor der Einstufung gibt es keine Nebenzeilen.
 

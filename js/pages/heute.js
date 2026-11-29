@@ -4,6 +4,7 @@ import { store } from "../storage.js";
 import { naechsterSchritt } from "../heute.js";
 import { pruefsetStandard } from "../standards.js";
 import { startFromStatistik, startStandortbestimmung, fortsetzenSitzung } from "./taktik.js";
+import { ladeLektionenIndex, lektionenIndexGeladen, fuehreSchrittAus } from "./lernen.js";
 
 const $ = (id) => document.getElementById(id);
 let schritt = null;
@@ -30,6 +31,8 @@ async function fuehreAus(aktion) {
     case "partie":
       location.hash = "#/spielen";
       return;
+    case "lernschritt":
+      return void fuehreSchrittAus(aktion.schritt);
     case "standort":
       try {
         await startStandortbestimmung(pruefsetStandard(store.get()));
@@ -41,8 +44,10 @@ async function fuehreAus(aktion) {
   }
 }
 
+let lektionen = [];
+
 function render() {
-  schritt = naechsterSchritt(store.get(), store.now());
+  schritt = naechsterSchritt(store.get(), store.now(), lektionen);
   $("heute-haupt").textContent = schritt.knopf;
   $("heute-haupt").dataset.fall = schritt.fall;
   $("heute-text").textContent = schritt.text;
@@ -62,7 +67,13 @@ function render() {
 }
 
 export function onShowHeute() {
-  render();
+  // Die Liste der Lektionen bestimmt, welcher Lernschritt der nächste ist. Beim ersten Mal wird erst gerechnet, wenn sie da ist
+  // (lokale Datei, Millisekunden), damit der Hauptknopf nicht erst etwas anderes zeigt und dann springt.
+  if (lektionenIndexGeladen()) return render();
+  ladeLektionenIndex().then((liste) => {
+    lektionen = liste;
+    if (!$("page-heute").hidden) render();
+  });
 }
 
 export function initHeute() {
