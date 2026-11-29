@@ -5,6 +5,8 @@ Abschnitt aktualisiert. Stand: 29.11.2026.
 
 ## Nächste Schritte
 
+00. **Pull Request Lernpfad, Teil A bis C prüfen** (Reiter Lernen, Mittelspiel mit Lektionen, Übungen und Sicherheits-Check, Heute-Regel) und auf dem Handy die Liste im Abschnitt
+   "Auf dem echten Handy prüfen" unter "Lernpfad" durchgehen. Danach "weiter" sagen: Pull Request 2 (Teil D bis F: Endspiel, Eröffnung, Einführung) folgt.
 0. **Pull Request 9 (Stufenversion 2) prüfen und auf dem Handy die Stufen 1 bis 3 beurteilen** (Liste im Abschnitt "Stufenversion 2"). Offene Entscheidung: Stufe 6 und 7 übersehen ein Matt in 1 in etwa jedem zweiten Fall (nicht geändert).
 
 1. **Pull Request 7 prüfen und mergen** (Teil E bis H: Analyse, Rückblick, eigene Fehler als Rätsel, Fortschritt, Einführung;
@@ -31,6 +33,7 @@ Abschnitt aktualisiert. Stand: 29.11.2026.
 | Taktik für Einsteiger (Wertung um 440): leichtere Bänder, Prüfset Einsteiger, Einstufung ab 700, Denkhilfe, Themen-Seite | fertig, gemergt (Pull Request 5), emuliert getestet |
 | Computergegner, Teil A bis D: Engine, 8 Stufen, Spielen, Grundmatts, Vorteil verwerten, Partien speichern | fertig, gemergt (Pull Request 6), emuliert getestet |
 | Computergegner, Teil E bis H: Analyse, Rückblick, eigene Fehler als Rätsel, Fortschritt, Einführung | fertig, emuliert getestet (Pull Request 7, noch nicht gemergt) |
+| Lernpfad, Teil A bis C: Reiter Lernen, Lektionen-Format mit Prüfung, Mittelspiel (7 Lektionen, Übungen, Sicherheits-Check), Heute, Fortschritt | fertig, emuliert getestet (Pull Request offen); Teil D bis F (Endspiel, Eröffnung, Einführung) folgt |
 | Phase 3 (Partien von Chess.com holen) | nicht begonnen; die Analyse dafür ist fertig und quellenunabhängig |
 | Phase 4 und 5 | nicht begonnen |
 
@@ -170,6 +173,20 @@ Einführung) folgt nach dem "weiter".
 - Die Trefferquote kommt aus den Zählern der Taktik (`taktik.themen`), also aus allen gespielten Rätseln des Themas, nicht nur aus der Übung im Lernpfad (die zählt separat
   für "Übung: 7 von 10" auf der Bereichsseite). Das ist so gewollt: Die Quote soll zeigen, wie sicher ein Thema sitzt.
 - Getestet: 3 weitere Logik-Tests in `lernpfad.test.mjs`, `tests/e2e/fortschritt-lernen.cjs` (10 Prüfungen). Keine alten Tests geändert.
+
+### Abschnitt 8: Messziele, Screenshots, Abschluss von Teil A bis C (fertig)
+
+- **Messziele** (`tests/e2e/messziele.cjs`, 70 Prüfungen, alle bestanden; `lektionen.cjs`, `sicherheit.cjs`, `lernen.cjs`):
+  - Von Heute bis zu einer Lektion: **1 Tipp** (Grenze 2). Von Heute bis zur Rätsel-Sitzung über den Reiter Lernen: 2 Tipps.
+  - Jede Lektion hat **höchstens 5 Bildschirme** (alle 7 Lektionen: 5).
+  - Keine neue Seite höher als das **2,5-Fache der Bildschirmhöhe** bei 390 x 844 (gemessen: Lernen, Themen, Mittelspiel, Endspiel, Eröffnung, Sicherheits-Check, Lektion Gabel),
+    **kein Seitenüberlauf**, **alle Tippflächen mindestens 44 x 44 px**, höchstens ein ausgefüllter Hauptknopf je Seite.
+  - Alle Lektionsbeispiele bestehen die maschinelle Prüfung (14 von 14, im Gesamtlauf und in `lektionen-pruefung.test.mjs`).
+- **Screenshots** der neuen Seiten bei 390 px unter `tests/screenshots/lernen-*.png` (Heute, Lernen, Mittelspiel, Endspiel, Eröffnung, Fortschritt, die fünf Bildschirme einer Lektion,
+  Sicherheits-Check Start, Aufgabe A und B mit Rückmeldung); erzeugt mit `node tests/e2e/screenshots-lernen.cjs` (Werkzeug, kein Test).
+- **Ehrlich zu den Bildern:** Auf dem Beispiel- und Aufgaben-Bildschirm einer Lektion liegt der Hauptknopf unter dem Brett; bei der kleineren Bildfläche echter Handys (Browserleiste)
+  muss man dafür etwas scrollen. Das ist bei Brett plus Text nicht zu vermeiden; bitte auf dem Handy beurteilen.
+- Alle bisherigen Tests laufen weiter (Anpassungen: siehe die Abschnitte 1, 3, 5 und 6 oben).
 
 ## Phase 1 — Ein Brett, auf dem ich beide Seiten spielen kann
 
@@ -899,3 +916,17 @@ Brett-Designs und Einführung (Pull Request 4, gemergt):
   verständlich.
 - **Wischen in der Einführung** (iOS-Safari und Android-Chrome): rastet die Seite sauber ein,
   funktioniert "Weiter" und "Überspringen" mit dem Daumen, sind die Texte gut lesbar.
+
+Lernpfad (Teil A bis C):
+- **Reiter Lernen:** Sind die drei Karten mit "Stand" verständlich? Findest du die Rätsel-Sitzung (großer Knopf oben) sofort?
+- **Bereichsseite Mittelspiel:** Ist klar, was "neu", "gesehen" und "Übung: 7 von 10" heißt? Hilft der Hauptknopf "Weiter: ..." oder stört die Reihenfolge?
+- **Lektionen** (Matt in 1, Ungedeckte Figur, Gabel, Fesselung, Spieß, Matt in 2, Abzugsangriff): Sind die Sätze verständlich und kurz genug? Dauert eine Lektion unter
+  zwei Minuten? "Zug zeigen": Sind die gelben Ringe um die betroffenen Figuren gut zu sehen (auch in den drei Brett-Designs, draußen)? Ist die Erklärung unter dem Brett lesbar,
+  ohne dass der Knopf "Weiter" aus dem Bild rutscht (Browserleiste)?
+- **Aufgabe "Du bist dran":** Trifft der Finger das richtige Feld beim Ziehen? Ist die Rückmeldung bei einem falschen Zug ruhig genug? Sind die Aufgaben zu leicht oder zu schwer?
+- **Üben:** Startet "Üben" aus der Lektion eine Sitzung mit dem richtigen Thema? Sind die Rätsel zu dem Thema machbar (Wertung um 440 bis 500)? Hinweis ohne Einstufung verständlich?
+- **Sicherheits-Check:** Lässt sich eine Figur mit dem Finger sicher antippen (auch am Brettrand, mit schwarzer Sicht)? Sind die Aufgaben verständlich ("ohne etwas zu verlieren",
+  "Bauern zählen hier nicht")? Passt die Schwierigkeit (leichte zuerst)? Die Rückmeldung am Brett (grün, gelb, rot) gut zu unterscheiden? Sind die Sätze zu den Zügen in Aufgabe B klar?
+- **Heute:** Wirkt "Weiter mit: Gabel, Lektion" richtig statt "Sitzung starten"? Ist die Sitzung als Nebenzeile noch gut zu finden?
+- **Fortschritt, Abschnitt Lernen:** Sind die Zeilen je Bereich verständlich, nicht zu dicht?
+- **Offline:** Lektionen und Sicherheits-Check nach dem ersten Öffnen im Flugmodus (die Dateien liegen im Zwischenspeicher der App).

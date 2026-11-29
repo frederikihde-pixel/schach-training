@@ -48,6 +48,11 @@ eigene Lizenz (siehe `vendor/*/LICENSE`).
 - Die Analyse (`js/analyse.js`, Steuerung `js/rueckblick.js`) ist quellenunabhängig (PGN oder
   Züge plus Farbe des Spielers); Schwellen und Genauigkeit stehen in `docs/ANALYSE.md`. Eigene
   Fehler als Rätsel (`js/eigene.js`) laufen im Leitner-System und ändern die Taktikstärke nie.
+- Der Lernpfad (Reiter "Lernen", Adressen `#/lernen/...`) hat drei Bereiche (Eröffnung, Mittelspiel, Endspiel) mit Schrittlisten (`js/lernpfad.js`, Seiten
+  `js/pages/lernen.js`, `lektion.js`, `sicherheit.js`). Lektionen sind JSON-Dateien unter `data/lektionen/` (Format: `docs/LEKTIONEN.md`, Liste in `index.json`); jede Lektion
+  hat höchstens 5 Bildschirme. **Jedes Lektionsbeispiel muss `tools/pruefe_lektionen.mjs` bestehen** (Behauptung aus der Stellung berechnet, Stockfish bestätigt den Zug; läuft in
+  `tests/run-all.sh`). Schachaussagen in Lektionen nur, wenn sie so geprüft oder allgemein anerkannt sind. Lernstand (gesehen, Übungen, Sicherheits-Check) liegt im Bereich
+  `lernen` von `js/storage.js`; neue Lektionen und Daten gehören in die `PRECACHE`-Liste in `sw.js`.
 - Alle gespeicherten Daten gehen ausschließlich über `js/storage.js` (ein
   Schlüssel mit Versionsnummer und Migration). Kein direktes `localStorage`
   anderswo. Neue Felder: Standardwerte in `defaults()` ergänzen, bei Formatänderung
