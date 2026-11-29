@@ -176,6 +176,11 @@ Einführung) folgt nach dem "weiter".
 
 ### Abschnitt 8: Messziele, Screenshots, Abschluss von Teil A bis C (fertig)
 
+- **Teststand (29.11.2026), vollständiger Lauf von `tests/run-all.sh` mit den langen Tests, alle bestanden:** 241 Logik-Tests (vorher 151 laut älterem Stand; neu u. a. `lernen`,
+  `lernpfad`, `lektionen-pruefung`, `sicherheit`, `sicherheit-daten`), 31 Python-Tests, 787 Browser-Prüfungen in 38 Dateien (dazu die Messläufe der Stufen und der Analyse),
+  die Lektionen-Prüfung mit Engine (7 Lektionen, 14 Beispiele, 14 bestanden). Neue Browser-Dateien: `lernen` (25), `lektionen` (40), `sicherheit` (25), `fortschritt-lernen` (10);
+  `messziele` (70), `heute` (33) erweitert.
+
 - **Messziele** (`tests/e2e/messziele.cjs`, 70 Prüfungen, alle bestanden; `lektionen.cjs`, `sicherheit.cjs`, `lernen.cjs`):
   - Von Heute bis zu einer Lektion: **1 Tipp** (Grenze 2). Von Heute bis zur Rätsel-Sitzung über den Reiter Lernen: 2 Tipps.
   - Jede Lektion hat **höchstens 5 Bildschirme** (alle 7 Lektionen: 5).
