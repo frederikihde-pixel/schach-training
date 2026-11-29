@@ -23,7 +23,7 @@ const { startServer, launch, newPage, reporter, oeffneAlle } = require("./lib.cj
   await page.evaluate(async () => {
     const { store } = await import("./js/storage.js");
     let n = 0;
-    const p = (o) => ({ id: "p" + ++n, datum: new Date(Date.UTC(2026, 10, 1, 10, n)).toISOString(), modus: "partie", farbe: "w", stufe: 2, stufenversion: 1, ausgang: "verloren", grund: "Matt", zuege: 30, halbzuege: 60, pgn: "1. e4 e5", warnung: false, warnungen: 0, trotzdem: 0, ...o });
+    const p = (o) => ({ id: "p" + ++n, datum: new Date(Date.UTC(2026, 10, 1, 10, n)).toISOString(), modus: "partie", farbe: "w", stufe: 2, stufenversion: 2, ausgang: "verloren", grund: "Matt", zuege: 30, halbzuege: 60, pgn: "1. e4 e5", warnung: false, warnungen: 0, trotzdem: 0, ...o });
     const a = (id, patzer, phasen, arten) => ({ id, version: 1, farbe: "w", summe: { zuege: 30, patzer, fehler: 0, chancen: 0, verlustSumme: 30 * 80 }, zuegeUci: [], zuege: [], startFen: "", eintraege: [...Array(patzer)].map((_, i) => ({ art: "patzer", ursache: arten[i % arten.length], phase: phasen[i % phasen.length] })) });
     const partien = [
       // aktuelle Version, ohne Warnung: 8 Partien (Stufe 2: 5, Stufe 3: 3)
@@ -44,12 +44,12 @@ const { startServer, launch, newPage, reporter, oeffneAlle } = require("./lib.cj
       a("p9", 4, ["mittelspiel"], ["figur"]), // gehört zur Gruppe mit Warnung
     ];
     const versuche = [
-      ...[true, false, true, true, true, true, false].map((m, i) => ({ id: "g" + i, modus: "grundmatt", art: "dame", matt: m, mattIn: m ? 12 - i : null, stufenversion: 1, ausgang: m ? "gewonnen" : "remis", datum: new Date().toISOString() })),
-      { id: "g9", modus: "grundmatt", art: "turm", matt: true, mattIn: 14, stufenversion: 1, ausgang: "gewonnen", datum: new Date().toISOString() },
-      { id: "v1", modus: "vorteil", art: "dame", ausgang: "gewonnen", stufenversion: 1, datum: new Date().toISOString() },
-      { id: "v2", modus: "vorteil", art: "dame", ausgang: "gewonnen", stufenversion: 1, datum: new Date().toISOString() },
-      { id: "v3", modus: "vorteil", art: "turm", ausgang: "remis", stufenversion: 1, datum: new Date().toISOString() },
-      { id: "v4", modus: "vorteil", art: "springer", ausgang: "verloren", stufenversion: 1, datum: new Date().toISOString() },
+      ...[true, false, true, true, true, true, false].map((m, i) => ({ id: "g" + i, modus: "grundmatt", art: "dame", matt: m, mattIn: m ? 12 - i : null, stufenversion: 2, ausgang: m ? "gewonnen" : "remis", datum: new Date().toISOString() })),
+      { id: "g9", modus: "grundmatt", art: "turm", matt: true, mattIn: 14, stufenversion: 2, ausgang: "gewonnen", datum: new Date().toISOString() },
+      { id: "v1", modus: "vorteil", art: "dame", ausgang: "gewonnen", stufenversion: 2, datum: new Date().toISOString() },
+      { id: "v2", modus: "vorteil", art: "dame", ausgang: "gewonnen", stufenversion: 2, datum: new Date().toISOString() },
+      { id: "v3", modus: "vorteil", art: "turm", ausgang: "remis", stufenversion: 2, datum: new Date().toISOString() },
+      { id: "v4", modus: "vorteil", art: "springer", ausgang: "verloren", stufenversion: 2, datum: new Date().toISOString() },
     ];
     store.update((d) => {
       d.spielen.partien = partien;
@@ -66,7 +66,7 @@ const { startServer, launch, newPage, reporter, oeffneAlle } = require("./lib.cj
   const stufen = (await text("#fs-stufen")).replace(/\s+/g, " ");
   r.check("Ergebnisse je Stufe (gewonnen, remis, verloren)", /Stufe 2 \(Anfänger\) \(5 Partien\)\s*2 gewonnen, 1 remis, 2 verloren/.test(stufen) && /Stufe 3 \(Anfänger\) \(3 Partien\)\s*3 gewonnen, 0 remis, 0 verloren/.test(stufen), stufen);
   r.check("Die Partien der früheren Stufenversion sind nicht eingerechnet, aber getrennt gezählt", !(await page.isHidden("#fs-aeltere")) && /Stufenversion 0\s*2 Partien, 0 Übungen: 1 gewonnen, 0 remis, 1 verloren/.test((await text("#fs-aeltere-zahlen")).replace(/\s+/g, " ")), (await text("#fs-aeltere-zahlen")).replace(/\s+/g, " "));
-  r.check("Die aktuelle Stufenversion wird genannt", /Stufenversion \(1\)/.test(await text("#fs-version")));
+  r.check("Die aktuelle Stufenversion wird genannt", /Stufenversion \(2\)/.test(await text("#fs-version")));
   const emp = await text("#fs-empfehlung-text");
   r.check("Stufenempfehlung als ruhiger Satz (letzte 5 Partien auf der zuletzt gespielten Stufe 2: 2 gewonnen, 1 remis, 2 verloren -> bleiben)", /^Auf Stufe 2 hast du die letzten 5 Partien so gespielt: 2 gewonnen, 1 remis, 2 verloren\. Bleib bei Stufe 2\.$/.test(emp), emp);
   r.check("Rückblick-Zahlen: 6 analysierte Partien, Diagramm vorhanden", /Aus 6 Partien mit Rückblick/.test(await text("#fs-analyse-text")) && (await page.locator("#fs-diagramm svg polyline").count()) === 1);

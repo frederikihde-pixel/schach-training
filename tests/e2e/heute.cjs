@@ -10,7 +10,7 @@ async function setze(page, js) {
     const { dayKey, addDays } = await import("./js/leitner.js");
     const heute = dayKey(new Date());
     const karte = (id, faellig, eigen = false) => ({ stufe: 1, faellig, raetsel: { id, eigen, themen: eigen ? ["eigenerFehler"] : ["fork"], fen: "x", zuege: "a b", rating: 800 } });
-    const partie = (id, tage) => ({ id, datum: new Date(Date.now() - tage * 86400000).toISOString(), modus: "partie", farbe: "w", stufe: 2, stufenversion: 1, ausgang: "verloren", grund: "Aufgabe", zuege: 3, pgn: "1. e4 e5", warnung: false });
+    const partie = (id, tage) => ({ id, datum: new Date(Date.now() - tage * 86400000).toISOString(), modus: "partie", farbe: "w", stufe: 2, stufenversion: 2, ausgang: "verloren", grund: "Aufgabe", zuege: 3, pgn: "1. e4 e5", warnung: false });
     store.reset();
     store.update((d) => {
       new Function("d", "karte", "partie", "heute", "addDays", code)(d, karte, partie, heute, addDays);
@@ -118,7 +118,7 @@ const RUHIG = EINGESTUFT + " d.spielen.partien.push(partie('p1', 1)); d.spielen.
   r.check("f: ein Tipp startet eine Sitzung", (await page.evaluate(async () => (await import("./js/storage.js")).store.get().taktik.aktiv.typ)) === "sitzung");
 
   // Partie läuft
-  await setze(page, RUHIG + " d.spielen.aktiv = { id: 'x', modus: 'partie', farbe: 'w', stufe: 2, stufenversion: 1, startFen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', zuege: ['e2e4', 'e7e5'], zuruecknahme: false, warnung: false, warnungen: 0, trotzdem: 0, zurueck: 0, aufgegeben: false, gestartet: new Date().toISOString() };");
+  await setze(page, RUHIG + " d.spielen.aktiv = { id: 'x', modus: 'partie', farbe: 'w', stufe: 2, stufenversion: 2, startFen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', zuege: ['e2e4', 'e7e5'], zuruecknahme: false, warnung: false, warnungen: 0, trotzdem: 0, zurueck: 0, aufgegeben: false, gestartet: new Date().toISOString() };");
   s = await seite(page);
   r.check("0: läuft eine Partie, heißt der Knopf 'Partie fortsetzen'", s.fall === "fortsetzen" && s.knopf === "Partie fortsetzen", JSON.stringify(s));
   await page.click("#heute-haupt");

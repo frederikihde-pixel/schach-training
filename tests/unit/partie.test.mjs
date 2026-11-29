@@ -10,7 +10,7 @@ const t0 = new Date("2026-11-18T10:00:00Z");
 
 test("neue Partie: Felder, Stufenversion, leere Zugliste", () => {
   const a = neueAktive({ modus: "partie", farbe: "w", stufe: 2, warnung: true, now: t0 });
-  assert.equal(a.stufenversion, 1);
+  assert.equal(a.stufenversion, 2);
   assert.deepEqual(a.zuege, []);
   assert.equal(a.startFen, START_FEN);
   assert.equal(a.zuruecknahme, false);
@@ -93,7 +93,7 @@ test("Eintrag: alle geforderten Felder inklusive Stufenversion und Patzer-Warnun
   a.trotzdem = 1;
   const e = eintrag(a, ende(stellung(a), a), { now: t0 });
   for (const k of ["id", "datum", "modus", "farbe", "stufe", "stufenversion", "ergebnis", "ausgang", "pgn", "warnung", "warnungen", "trotzdem"]) assert.ok(k in e, k);
-  assert.equal(e.stufenversion, 1);
+  assert.equal(e.stufenversion, 2);
   assert.equal(e.ausgang, "verloren");
   assert.equal(e.warnung, true);
   assert.equal(e.warnungen, 2);

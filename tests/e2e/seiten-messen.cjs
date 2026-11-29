@@ -16,7 +16,7 @@ async function beispieldaten(page) {
   await page.evaluate(async () => {
     const { store } = await import("./js/storage.js");
     let n = 0;
-    const p = (o) => ({ id: "p" + ++n, datum: new Date(Date.UTC(2026, 10, 1, 10, n)).toISOString(), modus: "partie", farbe: "w", stufe: 2, stufenversion: 1, ausgang: "verloren", grund: "Matt", zuege: 30, pgn: "1. e4 e5", warnung: false, ...o });
+    const p = (o) => ({ id: "p" + ++n, datum: new Date(Date.UTC(2026, 10, 1, 10, n)).toISOString(), modus: "partie", farbe: "w", stufe: 2, stufenversion: 2, ausgang: "verloren", grund: "Matt", zuege: 30, pgn: "1. e4 e5", warnung: false, ...o });
     const an = (id, k) => ({ id, version: 1, farbe: "w", summe: { zuege: 30, patzer: k, fehler: 0, chancen: 0, verlustSumme: 2400 }, zuegeUci: [], zuege: [], startFen: "", eintraege: [...Array(k)].map(() => ({ art: "patzer", ursache: "figur", phase: "mittelspiel" })) });
     store.update((d) => {
       d.taktik.eingestuft = true;

@@ -1,278 +1,278 @@
 {
- "stufenversion": 1,
- "partienJePaarung": 6,
+ "stufenversion": 2,
+ "partienJePaarung": 20,
  "maxHalbzuege": 120,
- "minuten": 3.9,
+ "minuten": 15.4,
  "paarungen": {
   "S1 gegen S3": {
    "weiss": 0,
    "remis": 0,
-   "schwarz": 3,
-   "partien": 3,
-   "zuege": 116
+   "schwarz": 10,
+   "partien": 10,
+   "zuege": 982
   },
   "S1 gegen S8": {
    "weiss": 0,
    "remis": 0,
-   "schwarz": 3,
-   "partien": 3,
-   "zuege": 132
+   "schwarz": 10,
+   "partien": 10,
+   "zuege": 582
   },
   "S3 gegen S8": {
    "weiss": 0,
    "remis": 0,
-   "schwarz": 3,
-   "partien": 3,
-   "zuege": 188
+   "schwarz": 10,
+   "partien": 10,
+   "zuege": 530
   },
   "S1 gegen Zufall": {
-   "weiss": 3,
+   "weiss": 10,
    "remis": 0,
    "schwarz": 0,
-   "partien": 3,
-   "zuege": 225
+   "partien": 10,
+   "zuege": 402
   },
   "S3 gegen Zufall": {
-   "weiss": 3,
+   "weiss": 10,
    "remis": 0,
    "schwarz": 0,
-   "partien": 3,
-   "zuege": 119
+   "partien": 10,
+   "zuege": 480
   },
   "S8 gegen Zufall": {
-   "weiss": 3,
+   "weiss": 10,
    "remis": 0,
    "schwarz": 0,
-   "partien": 3,
-   "zuege": 53
+   "partien": 10,
+   "zuege": 264
   },
   "S2 gegen S1": {
-   "weiss": 3,
+   "weiss": 9,
    "remis": 0,
-   "schwarz": 0,
-   "partien": 3,
-   "zuege": 161
+   "schwarz": 1,
+   "partien": 10,
+   "zuege": 995
   },
   "S2 gegen S3": {
-   "weiss": 0,
+   "weiss": 1,
    "remis": 0,
-   "schwarz": 3,
-   "partien": 3,
-   "zuege": 258
+   "schwarz": 9,
+   "partien": 10,
+   "zuege": 995
   },
   "S2 gegen Zufall": {
-   "weiss": 3,
+   "weiss": 10,
    "remis": 0,
    "schwarz": 0,
-   "partien": 3,
-   "zuege": 155
+   "partien": 10,
+   "zuege": 450
   },
   "S3 gegen S4": {
-   "weiss": 0,
+   "weiss": 2,
    "remis": 0,
-   "schwarz": 3,
-   "partien": 3,
-   "zuege": 290
+   "schwarz": 8,
+   "partien": 10,
+   "zuege": 988
   },
   "S4 gegen S5": {
-   "weiss": 0,
+   "weiss": 3,
    "remis": 0,
-   "schwarz": 3,
-   "partien": 3,
-   "zuege": 210
+   "schwarz": 7,
+   "partien": 10,
+   "zuege": 933
   },
   "S5 gegen S6": {
-   "weiss": 1,
-   "remis": 1,
-   "schwarz": 1,
-   "partien": 3,
-   "zuege": 298
+   "weiss": 5,
+   "remis": 2,
+   "schwarz": 3,
+   "partien": 10,
+   "zuege": 962
   },
   "S6 gegen S7": {
-   "weiss": 0,
-   "remis": 0,
-   "schwarz": 3,
-   "partien": 3,
-   "zuege": 276
+   "weiss": 4,
+   "remis": 1,
+   "schwarz": 5,
+   "partien": 10,
+   "zuege": 1013
   },
   "S7 gegen S8": {
    "weiss": 0,
    "remis": 0,
-   "schwarz": 3,
-   "partien": 3,
-   "zuege": 208
+   "schwarz": 10,
+   "partien": 10,
+   "zuege": 668
   },
   "S3 gegen S1": {
-   "weiss": 3,
+   "weiss": 10,
    "remis": 0,
    "schwarz": 0,
-   "partien": 3,
-   "zuege": 125
+   "partien": 10,
+   "zuege": 976
   },
   "S8 gegen S1": {
-   "weiss": 3,
+   "weiss": 10,
    "remis": 0,
    "schwarz": 0,
-   "partien": 3,
-   "zuege": 111
+   "partien": 10,
+   "zuege": 500
   },
   "S8 gegen S3": {
-   "weiss": 3,
+   "weiss": 10,
    "remis": 0,
    "schwarz": 0,
-   "partien": 3,
-   "zuege": 129
+   "partien": 10,
+   "zuege": 598
   },
   "Zufall gegen S1": {
    "weiss": 0,
    "remis": 0,
-   "schwarz": 3,
-   "partien": 3,
-   "zuege": 186
+   "schwarz": 10,
+   "partien": 10,
+   "zuege": 402
   },
   "Zufall gegen S3": {
    "weiss": 0,
    "remis": 0,
-   "schwarz": 3,
-   "partien": 3,
-   "zuege": 132
+   "schwarz": 10,
+   "partien": 10,
+   "zuege": 394
   },
   "Zufall gegen S8": {
    "weiss": 0,
    "remis": 0,
-   "schwarz": 3,
-   "partien": 3,
-   "zuege": 88
+   "schwarz": 10,
+   "partien": 10,
+   "zuege": 310
   },
   "S1 gegen S2": {
-   "weiss": 0,
-   "remis": 0,
-   "schwarz": 3,
-   "partien": 3,
-   "zuege": 234
+   "weiss": 1,
+   "remis": 1,
+   "schwarz": 8,
+   "partien": 10,
+   "zuege": 1032
   },
   "S3 gegen S2": {
-   "weiss": 3,
+   "weiss": 8,
    "remis": 0,
-   "schwarz": 0,
-   "partien": 3,
-   "zuege": 205
+   "schwarz": 2,
+   "partien": 10,
+   "zuege": 1055
   },
   "Zufall gegen S2": {
    "weiss": 0,
    "remis": 0,
-   "schwarz": 3,
-   "partien": 3,
-   "zuege": 184
+   "schwarz": 10,
+   "partien": 10,
+   "zuege": 446
   },
   "S4 gegen S3": {
-   "weiss": 2,
-   "remis": 0,
-   "schwarz": 1,
-   "partien": 3,
-   "zuege": 305
+   "weiss": 6,
+   "remis": 2,
+   "schwarz": 2,
+   "partien": 10,
+   "zuege": 926
   },
   "S5 gegen S4": {
-   "weiss": 3,
+   "weiss": 7,
    "remis": 0,
-   "schwarz": 0,
-   "partien": 3,
-   "zuege": 241
+   "schwarz": 3,
+   "partien": 10,
+   "zuege": 940
   },
   "S6 gegen S5": {
-   "weiss": 2,
+   "weiss": 9,
    "remis": 0,
    "schwarz": 1,
-   "partien": 3,
-   "zuege": 323
+   "partien": 10,
+   "zuege": 858
   },
   "S7 gegen S6": {
-   "weiss": 2,
-   "remis": 0,
-   "schwarz": 1,
-   "partien": 3,
-   "zuege": 347
+   "weiss": 6,
+   "remis": 2,
+   "schwarz": 2,
+   "partien": 10,
+   "zuege": 1021
   },
   "S8 gegen S7": {
-   "weiss": 3,
+   "weiss": 10,
    "remis": 0,
    "schwarz": 0,
-   "partien": 3,
-   "zuege": 159
+   "partien": 10,
+   "zuege": 708
   }
  },
  "spieler": {
   "S1": {
-   "zuege": 642,
-   "hing": 121,
-   "mattChance": 13,
-   "mattVerpasst": 7,
-   "verloren": 455,
-   "partien": 24
+   "zuege": 2931,
+   "hing": 254,
+   "mattChance": 22,
+   "mattVerpasst": 1,
+   "verloren": 1642,
+   "partien": 80
   },
   "S3": {
-   "zuege": 936,
-   "hing": 87,
-   "mattChance": 21,
-   "mattVerpasst": 2,
-   "verloren": 464,
-   "partien": 30
+   "zuege": 3967,
+   "hing": 252,
+   "mattChance": 48,
+   "mattVerpasst": 1,
+   "verloren": 1731,
+   "partien": 100
   },
   "S8": {
-   "zuege": 540,
-   "hing": 42,
-   "mattChance": 24,
+   "zuege": 2100,
+   "hing": 171,
+   "mattChance": 80,
    "mattVerpasst": 0,
-   "verloren": 170,
-   "partien": 24
+   "verloren": 815,
+   "partien": 80
   },
   "Zufall": {
-   "zuege": 565,
-   "hing": 166,
+   "zuege": 1554,
+   "hing": 299,
    "mattChance": 0,
    "mattVerpasst": 0,
-   "verloren": 532,
-   "partien": 24
+   "verloren": 1526,
+   "partien": 80
   },
   "S2": {
-   "zuege": 600,
-   "hing": 101,
-   "mattChance": 13,
-   "mattVerpasst": 2,
-   "verloren": 283,
-   "partien": 18
+   "zuege": 2491,
+   "hing": 160,
+   "mattChance": 32,
+   "mattVerpasst": 0,
+   "verloren": 919,
+   "partien": 60
   },
   "S4": {
-   "zuege": 522,
-   "hing": 62,
-   "mattChance": 4,
-   "mattVerpasst": 0,
-   "verloren": 278,
-   "partien": 12
+   "zuege": 1891,
+   "hing": 196,
+   "mattChance": 10,
+   "mattVerpasst": 1,
+   "verloren": 985,
+   "partien": 40
   },
   "S5": {
-   "zuege": 537,
-   "hing": 46,
-   "mattChance": 13,
-   "mattVerpasst": 7,
-   "verloren": 276,
-   "partien": 12
+   "zuege": 1847,
+   "hing": 182,
+   "mattChance": 34,
+   "mattVerpasst": 17,
+   "verloren": 1020,
+   "partien": 40
   },
   "S6": {
-   "zuege": 622,
-   "hing": 50,
-   "mattChance": 2,
-   "mattVerpasst": 0,
-   "verloren": 351,
-   "partien": 12
+   "zuege": 1928,
+   "hing": 182,
+   "mattChance": 36,
+   "mattVerpasst": 23,
+   "verloren": 1066,
+   "partien": 40
   },
   "S7": {
-   "zuege": 494,
-   "hing": 45,
-   "mattChance": 6,
-   "mattVerpasst": 3,
-   "verloren": 312,
-   "partien": 12
+   "zuege": 1701,
+   "hing": 149,
+   "mattChance": 19,
+   "mattVerpasst": 11,
+   "verloren": 1160,
+   "partien": 40
   }
  },
  "ergebnisse": [
@@ -281,47 +281,175 @@
    "b": "S3",
    "e": "0-1",
    "ende": "Matt",
-   "plies": 50,
-   "diff": -23
+   "plies": 68,
+   "diff": -17
+  },
+  {
+   "w": "S1",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -6
+  },
+  {
+   "w": "S1",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -13
   },
   {
    "w": "S1",
    "b": "S3",
    "e": "0-1",
    "ende": "Matt",
-   "plies": 26,
-   "diff": -8
+   "plies": 92,
+   "diff": -13
+  },
+  {
+   "w": "S1",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 102,
+   "diff": -12
   },
   {
    "w": "S1",
    "b": "S8",
    "e": "0-1",
    "ende": "Matt",
-   "plies": 32,
-   "diff": -18
+   "plies": 62,
+   "diff": -21
   },
   {
-   "w": "S3",
+   "w": "S1",
    "b": "S8",
    "e": "0-1",
    "ende": "Matt",
-   "plies": 34,
+   "plies": 52,
+   "diff": -11
+  },
+  {
+   "w": "S1",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 60,
    "diff": -12
   },
   {
+   "w": "S1",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 48,
+   "diff": -16
+  },
+  {
+   "w": "S1",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 78,
+   "diff": -10
+  },
+  {
    "w": "S3",
    "b": "S8",
    "e": "0-1",
    "ende": "Matt",
-   "plies": 84,
-   "diff": -34
+   "plies": 56,
+   "diff": -20
+  },
+  {
+   "w": "S3",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 74,
+   "diff": -17
+  },
+  {
+   "w": "S3",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 60,
+   "diff": -16
+  },
+  {
+   "w": "S3",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 52,
+   "diff": -8
+  },
+  {
+   "w": "S3",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 60,
+   "diff": -13
   },
   {
    "w": "S1",
    "b": "Zufall",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 111,
+   "plies": 23,
+   "diff": 5
+  },
+  {
+   "w": "S1",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 39,
+   "diff": 6
+  },
+  {
+   "w": "S1",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 79,
+   "diff": 29
+  },
+  {
+   "w": "S1",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 23,
+   "diff": 3
+  },
+  {
+   "w": "S1",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 47,
+   "diff": 31
+  },
+  {
+   "w": "S3",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 53,
+   "diff": 10
+  },
+  {
+   "w": "S3",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 51,
    "diff": 29
   },
   {
@@ -329,344 +457,48 @@
    "b": "Zufall",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 65,
-   "diff": 22
+   "plies": 51,
+   "diff": 25
   },
   {
    "w": "S3",
    "b": "Zufall",
-   "e": "1-0",
-   "ende": "Matt",
-   "plies": 29,
-   "diff": 17
-  },
-  {
-   "w": "S8",
-   "b": "Zufall",
-   "e": "1-0",
-   "ende": "Matt",
-   "plies": 13,
-   "diff": 3
-  },
-  {
-   "w": "S2",
-   "b": "S1",
-   "e": "1-0",
-   "ende": "Matt",
-   "plies": 41,
-   "diff": 15
-  },
-  {
-   "w": "S2",
-   "b": "S1",
-   "e": "1-0",
-   "ende": "Matt",
-   "plies": 73,
-   "diff": 15
-  },
-  {
-   "w": "S2",
-   "b": "S3",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 120,
-   "diff": -11
-  },
-  {
-   "w": "S2",
-   "b": "Zufall",
-   "e": "1-0",
-   "ende": "Matt",
-   "plies": 41,
-   "diff": 20
-  },
-  {
-   "w": "S2",
-   "b": "Zufall",
-   "e": "1-0",
-   "ende": "Matt",
-   "plies": 89,
-   "diff": 35
-  },
-  {
-   "w": "S3",
-   "b": "S4",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 64,
-   "diff": -8
-  },
-  {
-   "w": "S4",
-   "b": "S5",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 76,
-   "diff": -13
-  },
-  {
-   "w": "S4",
-   "b": "S5",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 92,
-   "diff": -20
-  },
-  {
-   "w": "S5",
-   "b": "S6",
-   "e": "1-0",
-   "ende": "Wertung nach Material",
-   "plies": 120,
-   "diff": 9
-  },
-  {
-   "w": "S6",
-   "b": "S7",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 106,
-   "diff": -21
-  },
-  {
-   "w": "S6",
-   "b": "S7",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 50,
-   "diff": -4
-  },
-  {
-   "w": "S7",
-   "b": "S8",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 78,
-   "diff": -20
-  },
-  {
-   "w": "S3",
-   "b": "S1",
-   "e": "1-0",
-   "ende": "Matt",
-   "plies": 41,
-   "diff": 15
-  },
-  {
-   "w": "S3",
-   "b": "S1",
-   "e": "1-0",
-   "ende": "Matt",
-   "plies": 41,
-   "diff": 23
-  },
-  {
-   "w": "S8",
-   "b": "S1",
-   "e": "1-0",
-   "ende": "Matt",
-   "plies": 35,
-   "diff": 30
-  },
-  {
-   "w": "S8",
-   "b": "S3",
-   "e": "1-0",
-   "ende": "Matt",
-   "plies": 45,
-   "diff": 18
-  },
-  {
-   "w": "S8",
-   "b": "S3",
-   "e": "1-0",
-   "ende": "Matt",
-   "plies": 47,
-   "diff": 16
-  },
-  {
-   "w": "Zufall",
-   "b": "S1",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 30,
-   "diff": -13
-  },
-  {
-   "w": "Zufall",
-   "b": "S3",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 20,
-   "diff": -11
-  },
-  {
-   "w": "Zufall",
-   "b": "S3",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 68,
-   "diff": -20
-  },
-  {
-   "w": "Zufall",
-   "b": "S8",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 20,
-   "diff": -5
-  },
-  {
-   "w": "S1",
-   "b": "S2",
-   "e": "0-1",
-   "ende": "Wertung nach Material",
-   "plies": 120,
-   "diff": -9
-  },
-  {
-   "w": "S1",
-   "b": "S2",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 52,
-   "diff": -27
-  },
-  {
-   "w": "S3",
-   "b": "S2",
-   "e": "1-0",
-   "ende": "Matt",
-   "plies": 81,
-   "diff": 9
-  },
-  {
-   "w": "Zufall",
-   "b": "S2",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 52,
-   "diff": -26
-  },
-  {
-   "w": "Zufall",
-   "b": "S2",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 68,
-   "diff": -34
-  },
-  {
-   "w": "S4",
-   "b": "S3",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 102,
-   "diff": -16
-  },
-  {
-   "w": "S5",
-   "b": "S4",
    "e": "1-0",
    "ende": "Matt",
    "plies": 63,
-   "diff": 4
-  },
-  {
-   "w": "S5",
-   "b": "S4",
-   "e": "1-0",
-   "ende": "Matt",
-   "plies": 95,
-   "diff": 15
-  },
-  {
-   "w": "S6",
-   "b": "S5",
-   "e": "0-1",
-   "ende": "Wertung nach Material",
-   "plies": 120,
-   "diff": -3
-  },
-  {
-   "w": "S7",
-   "b": "S6",
-   "e": "0-1",
-   "ende": "Wertung nach Material",
-   "plies": 120,
-   "diff": -4
-  },
-  {
-   "w": "S7",
-   "b": "S6",
-   "e": "1-0",
-   "ende": "Wertung nach Material",
-   "plies": 120,
    "diff": 21
   },
   {
+   "w": "S3",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 49,
+   "diff": 28
+  },
+  {
    "w": "S8",
-   "b": "S7",
-   "e": "1-0",
-   "ende": "Matt",
-   "plies": 51,
-   "diff": 13
-  },
-  {
-   "w": "S1",
-   "b": "S3",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 40,
-   "diff": -16
-  },
-  {
-   "w": "S1",
-   "b": "S8",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 44,
-   "diff": -33
-  },
-  {
-   "w": "S1",
-   "b": "S8",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 56,
-   "diff": -32
-  },
-  {
-   "w": "S3",
-   "b": "S8",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 70,
-   "diff": -25
-  },
-  {
-   "w": "S1",
    "b": "Zufall",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 43,
-   "diff": 26
+   "plies": 5,
+   "diff": 0
   },
   {
-   "w": "S1",
+   "w": "S8",
    "b": "Zufall",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 71,
-   "diff": 27
+   "plies": 45,
+   "diff": 29
   },
   {
-   "w": "S3",
+   "w": "S8",
    "b": "Zufall",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 25,
-   "diff": 25
+   "plies": 31,
+   "diff": 28
   },
   {
    "w": "S8",
@@ -674,79 +506,215 @@
    "e": "1-0",
    "ende": "Matt",
    "plies": 27,
-   "diff": 18
+   "diff": 33
   },
   {
    "w": "S8",
    "b": "Zufall",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 13,
-   "diff": 9
+   "plies": 19,
+   "diff": 22
+  },
+  {
+   "w": "S2",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 5
   },
   {
    "w": "S2",
    "b": "S1",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 47,
-   "diff": 0
+   "plies": 29,
+   "diff": -5
+  },
+  {
+   "w": "S2",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 6
+  },
+  {
+   "w": "S2",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 8
+  },
+  {
+   "w": "S2",
+   "b": "S1",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 70,
+   "diff": -18
+  },
+  {
+   "w": "S2",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -4
   },
   {
    "w": "S2",
    "b": "S3",
    "e": "0-1",
    "ende": "Matt",
-   "plies": 86,
-   "diff": -20
+   "plies": 90,
+   "diff": -16
   },
   {
    "w": "S2",
    "b": "S3",
    "e": "0-1",
    "ende": "Matt",
-   "plies": 52,
-   "diff": -9
+   "plies": 94,
+   "diff": -10
+  },
+  {
+   "w": "S2",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 78,
+   "diff": -12
+  },
+  {
+   "w": "S2",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -10
   },
   {
    "w": "S2",
    "b": "Zufall",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 25,
+   "plies": 33,
+   "diff": 23
+  },
+  {
+   "w": "S2",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 73,
+   "diff": 22
+  },
+  {
+   "w": "S2",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 55,
+   "diff": 28
+  },
+  {
+   "w": "S2",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 49,
+   "diff": 22
+  },
+  {
+   "w": "S2",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 39,
+   "diff": 27
+  },
+  {
+   "w": "S3",
+   "b": "S4",
+   "e": "0-1",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -20
+  },
+  {
+   "w": "S3",
+   "b": "S4",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 85,
+   "diff": 18
+  },
+  {
+   "w": "S3",
+   "b": "S4",
+   "e": "0-1",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -12
+  },
+  {
+   "w": "S3",
+   "b": "S4",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 115,
+   "diff": 11
+  },
+  {
+   "w": "S3",
+   "b": "S4",
+   "e": "0-1",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -8
+  },
+  {
+   "w": "S4",
+   "b": "S5",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 59,
+   "diff": 15
+  },
+  {
+   "w": "S4",
+   "b": "S5",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
    "diff": 7
-  },
-  {
-   "w": "S3",
-   "b": "S4",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 112,
-   "diff": -14
-  },
-  {
-   "w": "S3",
-   "b": "S4",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 114,
-   "diff": -11
   },
   {
    "w": "S4",
    "b": "S5",
    "e": "0-1",
    "ende": "Matt",
-   "plies": 42,
-   "diff": -12
+   "plies": 98,
+   "diff": -30
   },
   {
-   "w": "S5",
-   "b": "S6",
+   "w": "S4",
+   "b": "S5",
    "e": "0-1",
    "ende": "Matt",
-   "plies": 58,
-   "diff": -2
+   "plies": 76,
+   "diff": -6
+  },
+  {
+   "w": "S4",
+   "b": "S5",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 92,
+   "diff": -23
   },
   {
    "w": "S5",
@@ -754,14 +722,110 @@
    "e": "1/2-1/2",
    "ende": "Wertung nach Material",
    "plies": 120,
-   "diff": -1
+   "diff": 2
+  },
+  {
+   "w": "S5",
+   "b": "S6",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 17
+  },
+  {
+   "w": "S5",
+   "b": "S6",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 86,
+   "diff": -10
+  },
+  {
+   "w": "S5",
+   "b": "S6",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 86,
+   "diff": -5
+  },
+  {
+   "w": "S5",
+   "b": "S6",
+   "e": "1/2-1/2",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 0
   },
   {
    "w": "S6",
    "b": "S7",
    "e": "0-1",
+   "ende": "Matt",
+   "plies": 66,
+   "diff": -19
+  },
+  {
+   "w": "S6",
+   "b": "S7",
+   "e": "1-0",
    "ende": "Wertung nach Material",
    "plies": 120,
+   "diff": 16
+  },
+  {
+   "w": "S6",
+   "b": "S7",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 9
+  },
+  {
+   "w": "S6",
+   "b": "S7",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 99,
+   "diff": 6
+  },
+  {
+   "w": "S6",
+   "b": "S7",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 7
+  },
+  {
+   "w": "S7",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 82,
+   "diff": -11
+  },
+  {
+   "w": "S7",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 48,
+   "diff": -8
+  },
+  {
+   "w": "S7",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 70,
+   "diff": -15
+  },
+  {
+   "w": "S7",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 80,
    "diff": -13
   },
   {
@@ -769,23 +833,71 @@
    "b": "S8",
    "e": "0-1",
    "ende": "Matt",
-   "plies": 84,
-   "diff": -19
+   "plies": 72,
+   "diff": -20
   },
   {
-   "w": "S7",
-   "b": "S8",
-   "e": "0-1",
-   "ende": "Matt",
-   "plies": 46,
-   "diff": -17
+   "w": "S3",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 3
+  },
+  {
+   "w": "S3",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 5
   },
   {
    "w": "S3",
    "b": "S1",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 43,
+   "plies": 63,
+   "diff": 21
+  },
+  {
+   "w": "S3",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 67,
+   "diff": 7
+  },
+  {
+   "w": "S3",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 91,
+   "diff": 31
+  },
+  {
+   "w": "S8",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 61,
+   "diff": 15
+  },
+  {
+   "w": "S8",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 33,
+   "diff": 11
+  },
+  {
+   "w": "S8",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 33,
    "diff": 16
   },
   {
@@ -793,15 +905,15 @@
    "b": "S1",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 29,
-   "diff": 11
+   "plies": 55,
+   "diff": 17
   },
   {
    "w": "S8",
    "b": "S1",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 47,
+   "plies": 61,
    "diff": 19
   },
   {
@@ -809,40 +921,136 @@
    "b": "S3",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 37,
-   "diff": 9
+   "plies": 77,
+   "diff": 26
+  },
+  {
+   "w": "S8",
+   "b": "S3",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 61,
+   "diff": 12
+  },
+  {
+   "w": "S8",
+   "b": "S3",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 59,
+   "diff": 17
+  },
+  {
+   "w": "S8",
+   "b": "S3",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 77,
+   "diff": 32
+  },
+  {
+   "w": "S8",
+   "b": "S3",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 45,
+   "diff": 14
   },
   {
    "w": "Zufall",
    "b": "S1",
    "e": "0-1",
    "ende": "Matt",
-   "plies": 86,
-   "diff": -13
+   "plies": 44,
+   "diff": -19
   },
   {
    "w": "Zufall",
    "b": "S1",
    "e": "0-1",
    "ende": "Matt",
-   "plies": 70,
-   "diff": -38
+   "plies": 54,
+   "diff": -26
+  },
+  {
+   "w": "Zufall",
+   "b": "S1",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 48,
+   "diff": -23
+  },
+  {
+   "w": "Zufall",
+   "b": "S1",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 36,
+   "diff": -12
+  },
+  {
+   "w": "Zufall",
+   "b": "S1",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 54,
+   "diff": -28
   },
   {
    "w": "Zufall",
    "b": "S3",
    "e": "0-1",
    "ende": "Matt",
-   "plies": 44,
-   "diff": -18
+   "plies": 54,
+   "diff": -39
+  },
+  {
+   "w": "Zufall",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 32,
+   "diff": -21
+  },
+  {
+   "w": "Zufall",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 48,
+   "diff": -19
+  },
+  {
+   "w": "Zufall",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 46,
+   "diff": -14
+  },
+  {
+   "w": "Zufall",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 34,
+   "diff": -25
   },
   {
    "w": "Zufall",
    "b": "S8",
    "e": "0-1",
    "ende": "Matt",
-   "plies": 42,
-   "diff": -24
+   "plies": 24,
+   "diff": -7
+  },
+  {
+   "w": "Zufall",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 24,
+   "diff": -15
   },
   {
    "w": "Zufall",
@@ -850,22 +1058,1198 @@
    "e": "0-1",
    "ende": "Matt",
    "plies": 26,
-   "diff": -15
+   "diff": -17
+  },
+  {
+   "w": "Zufall",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 26,
+   "diff": -16
+  },
+  {
+   "w": "Zufall",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 28,
+   "diff": -18
+  },
+  {
+   "w": "S1",
+   "b": "S2",
+   "e": "1/2-1/2",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -1
   },
   {
    "w": "S1",
    "b": "S2",
    "e": "0-1",
    "ende": "Matt",
-   "plies": 62,
-   "diff": 2
+   "plies": 82,
+   "diff": -16
+  },
+  {
+   "w": "S1",
+   "b": "S2",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 7
+  },
+  {
+   "w": "S1",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 78,
+   "diff": -23
+  },
+  {
+   "w": "S1",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -22
   },
   {
    "w": "S3",
    "b": "S2",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 65,
+   "plies": 89,
+   "diff": 12
+  },
+  {
+   "w": "S3",
+   "b": "S2",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 95,
+   "diff": 16
+  },
+  {
+   "w": "S3",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 114,
+   "diff": -13
+  },
+  {
+   "w": "S3",
+   "b": "S2",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 11
+  },
+  {
+   "w": "S3",
+   "b": "S2",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 3
+  },
+  {
+   "w": "Zufall",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 10,
+   "diff": -2
+  },
+  {
+   "w": "Zufall",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 66,
+   "diff": -22
+  },
+  {
+   "w": "Zufall",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 62,
+   "diff": -31
+  },
+  {
+   "w": "Zufall",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 50,
+   "diff": -22
+  },
+  {
+   "w": "Zufall",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 46,
+   "diff": -33
+  },
+  {
+   "w": "S4",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 90,
+   "diff": -2
+  },
+  {
+   "w": "S4",
+   "b": "S3",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 63,
+   "diff": 9
+  },
+  {
+   "w": "S4",
+   "b": "S3",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 55,
+   "diff": 10
+  },
+  {
+   "w": "S4",
+   "b": "S3",
+   "e": "1/2-1/2",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 2
+  },
+  {
+   "w": "S4",
+   "b": "S3",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 8
+  },
+  {
+   "w": "S5",
+   "b": "S4",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 119,
+   "diff": 12
+  },
+  {
+   "w": "S5",
+   "b": "S4",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 92,
+   "diff": -7
+  },
+  {
+   "w": "S5",
+   "b": "S4",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 73,
+   "diff": 12
+  },
+  {
+   "w": "S5",
+   "b": "S4",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 43,
+   "diff": 6
+  },
+  {
+   "w": "S5",
+   "b": "S4",
+   "e": "0-1",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -9
+  },
+  {
+   "w": "S6",
+   "b": "S5",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 14
+  },
+  {
+   "w": "S6",
+   "b": "S5",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 55,
+   "diff": 21
+  },
+  {
+   "w": "S6",
+   "b": "S5",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 106,
+   "diff": -12
+  },
+  {
+   "w": "S6",
+   "b": "S5",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 117,
+   "diff": 17
+  },
+  {
+   "w": "S6",
+   "b": "S5",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 69,
+   "diff": 10
+  },
+  {
+   "w": "S7",
+   "b": "S6",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 18
+  },
+  {
+   "w": "S7",
+   "b": "S6",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 3
+  },
+  {
+   "w": "S7",
+   "b": "S6",
+   "e": "0-1",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -12
+  },
+  {
+   "w": "S7",
+   "b": "S6",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 63,
+   "diff": 16
+  },
+  {
+   "w": "S7",
+   "b": "S6",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 74,
+   "diff": -14
+  },
+  {
+   "w": "S8",
+   "b": "S7",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 67,
+   "diff": 0
+  },
+  {
+   "w": "S8",
+   "b": "S7",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 49,
+   "diff": 23
+  },
+  {
+   "w": "S8",
+   "b": "S7",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 79,
+   "diff": 13
+  },
+  {
+   "w": "S8",
+   "b": "S7",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 73,
+   "diff": 16
+  },
+  {
+   "w": "S8",
+   "b": "S7",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 73,
+   "diff": 22
+  },
+  {
+   "w": "S1",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -9
+  },
+  {
+   "w": "S1",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -18
+  },
+  {
+   "w": "S1",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 104,
+   "diff": -22
+  },
+  {
+   "w": "S1",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 56,
+   "diff": -2
+  },
+  {
+   "w": "S1",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 80,
+   "diff": -23
+  },
+  {
+   "w": "S1",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 78,
+   "diff": -23
+  },
+  {
+   "w": "S1",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 44,
+   "diff": -27
+  },
+  {
+   "w": "S1",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 40,
+   "diff": -20
+  },
+  {
+   "w": "S1",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 62,
+   "diff": -15
+  },
+  {
+   "w": "S1",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 58,
+   "diff": -13
+  },
+  {
+   "w": "S3",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 48,
+   "diff": -10
+  },
+  {
+   "w": "S3",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 48,
+   "diff": -14
+  },
+  {
+   "w": "S3",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 38,
+   "diff": -18
+  },
+  {
+   "w": "S3",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 48,
+   "diff": -19
+  },
+  {
+   "w": "S3",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 46,
+   "diff": -28
+  },
+  {
+   "w": "S1",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 25,
+   "diff": 17
+  },
+  {
+   "w": "S1",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 33,
+   "diff": 5
+  },
+  {
+   "w": "S1",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 57,
+   "diff": 29
+  },
+  {
+   "w": "S1",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 23,
+   "diff": 6
+  },
+  {
+   "w": "S1",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 53,
+   "diff": 22
+  },
+  {
+   "w": "S3",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 37,
+   "diff": 19
+  },
+  {
+   "w": "S3",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 57,
+   "diff": 19
+  },
+  {
+   "w": "S3",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 31,
+   "diff": 16
+  },
+  {
+   "w": "S3",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 51,
+   "diff": 21
+  },
+  {
+   "w": "S3",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 37,
+   "diff": 27
+  },
+  {
+   "w": "S8",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 9,
+   "diff": 1
+  },
+  {
+   "w": "S8",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 45,
+   "diff": 24
+  },
+  {
+   "w": "S8",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 5,
+   "diff": 0
+  },
+  {
+   "w": "S8",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 23,
+   "diff": 19
+  },
+  {
+   "w": "S8",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 55,
+   "diff": 33
+  },
+  {
+   "w": "S2",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 4
+  },
+  {
+   "w": "S2",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 85,
+   "diff": 21
+  },
+  {
+   "w": "S2",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 91,
+   "diff": 22
+  },
+  {
+   "w": "S2",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 30
+  },
+  {
+   "w": "S2",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 4
+  },
+  {
+   "w": "S2",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 78,
+   "diff": -22
+  },
+  {
+   "w": "S2",
+   "b": "S3",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 109,
+   "diff": 18
+  },
+  {
+   "w": "S2",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -6
+  },
+  {
+   "w": "S2",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 100,
+   "diff": -6
+  },
+  {
+   "w": "S2",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 86,
+   "diff": -16
+  },
+  {
+   "w": "S2",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 57,
+   "diff": 27
+  },
+  {
+   "w": "S2",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 51,
+   "diff": 21
+  },
+  {
+   "w": "S2",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 21,
+   "diff": 9
+  },
+  {
+   "w": "S2",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 43,
+   "diff": 15
+  },
+  {
+   "w": "S2",
+   "b": "Zufall",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 29,
+   "diff": 6
+  },
+  {
+   "w": "S3",
+   "b": "S4",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 46,
+   "diff": -6
+  },
+  {
+   "w": "S3",
+   "b": "S4",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 106,
+   "diff": -28
+  },
+  {
+   "w": "S3",
+   "b": "S4",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 98,
+   "diff": -22
+  },
+  {
+   "w": "S3",
+   "b": "S4",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 104,
+   "diff": -18
+  },
+  {
+   "w": "S3",
+   "b": "S4",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 74,
+   "diff": -16
+  },
+  {
+   "w": "S4",
+   "b": "S5",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 56,
+   "diff": -11
+  },
+  {
+   "w": "S4",
+   "b": "S5",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 11
+  },
+  {
+   "w": "S4",
+   "b": "S5",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 78,
+   "diff": -9
+  },
+  {
+   "w": "S4",
+   "b": "S5",
+   "e": "0-1",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -17
+  },
+  {
+   "w": "S4",
+   "b": "S5",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 114,
+   "diff": -12
+  },
+  {
+   "w": "S5",
+   "b": "S6",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 98,
+   "diff": -20
+  },
+  {
+   "w": "S5",
+   "b": "S6",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 105,
+   "diff": 16
+  },
+  {
+   "w": "S5",
+   "b": "S6",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 79,
+   "diff": 21
+  },
+  {
+   "w": "S5",
+   "b": "S6",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 73,
+   "diff": 14
+  },
+  {
+   "w": "S5",
+   "b": "S6",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 75,
+   "diff": -1
+  },
+  {
+   "w": "S6",
+   "b": "S7",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 92,
+   "diff": -13
+  },
+  {
+   "w": "S6",
+   "b": "S7",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 110,
+   "diff": -21
+  },
+  {
+   "w": "S6",
+   "b": "S7",
+   "e": "1/2-1/2",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 0
+  },
+  {
+   "w": "S6",
+   "b": "S7",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 90,
+   "diff": -15
+  },
+  {
+   "w": "S6",
+   "b": "S7",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 76,
+   "diff": -11
+  },
+  {
+   "w": "S7",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 82,
+   "diff": -32
+  },
+  {
+   "w": "S7",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 66,
+   "diff": -13
+  },
+  {
+   "w": "S7",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 42,
+   "diff": -7
+  },
+  {
+   "w": "S7",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 74,
+   "diff": -11
+  },
+  {
+   "w": "S7",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 52,
+   "diff": -11
+  },
+  {
+   "w": "S3",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 103,
+   "diff": 25
+  },
+  {
+   "w": "S3",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 9
+  },
+  {
+   "w": "S3",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 7
+  },
+  {
+   "w": "S3",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 113,
+   "diff": 15
+  },
+  {
+   "w": "S3",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 59,
+   "diff": 4
+  },
+  {
+   "w": "S8",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 49,
+   "diff": 17
+  },
+  {
+   "w": "S8",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 47,
+   "diff": 20
+  },
+  {
+   "w": "S8",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 57,
+   "diff": 16
+  },
+  {
+   "w": "S8",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 53,
+   "diff": 13
+  },
+  {
+   "w": "S8",
+   "b": "S1",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 51,
+   "diff": 10
+  },
+  {
+   "w": "S8",
+   "b": "S3",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 45,
+   "diff": 20
+  },
+  {
+   "w": "S8",
+   "b": "S3",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 51,
+   "diff": 16
+  },
+  {
+   "w": "S8",
+   "b": "S3",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 73,
+   "diff": 11
+  },
+  {
+   "w": "S8",
+   "b": "S3",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 69,
+   "diff": 24
+  },
+  {
+   "w": "S8",
+   "b": "S3",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 41,
+   "diff": 8
+  },
+  {
+   "w": "Zufall",
+   "b": "S1",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 78,
+   "diff": -15
+  },
+  {
+   "w": "Zufall",
+   "b": "S1",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 12,
+   "diff": 3
+  },
+  {
+   "w": "Zufall",
+   "b": "S1",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 26,
+   "diff": -4
+  },
+  {
+   "w": "Zufall",
+   "b": "S1",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 6,
+   "diff": -1
+  },
+  {
+   "w": "Zufall",
+   "b": "S1",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 44,
+   "diff": -23
+  },
+  {
+   "w": "Zufall",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 46,
+   "diff": -6
+  },
+  {
+   "w": "Zufall",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 34,
+   "diff": -11
+  },
+  {
+   "w": "Zufall",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 38,
+   "diff": -13
+  },
+  {
+   "w": "Zufall",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 30,
+   "diff": -7
+  },
+  {
+   "w": "Zufall",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 32,
+   "diff": -15
+  },
+  {
+   "w": "Zufall",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 34,
+   "diff": -10
+  },
+  {
+   "w": "Zufall",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 48,
+   "diff": -36
+  },
+  {
+   "w": "Zufall",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 44,
+   "diff": -26
+  },
+  {
+   "w": "Zufall",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 38,
+   "diff": -26
+  },
+  {
+   "w": "Zufall",
+   "b": "S8",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 18,
+   "diff": -16
+  },
+  {
+   "w": "S1",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 92,
+   "diff": -21
+  },
+  {
+   "w": "S1",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 78,
+   "diff": -16
+  },
+  {
+   "w": "S1",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 120,
+   "diff": -20
+  },
+  {
+   "w": "S1",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -9
+  },
+  {
+   "w": "S1",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 102,
+   "diff": -8
+  },
+  {
+   "w": "S3",
+   "b": "S2",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 117,
+   "diff": 25
+  },
+  {
+   "w": "S3",
+   "b": "S2",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 73,
    "diff": 21
   },
   {
@@ -873,72 +2257,232 @@
    "b": "S2",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 59,
-   "diff": 17
+   "plies": 115,
+   "diff": 19
+  },
+  {
+   "w": "S3",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 92,
+   "diff": -20
+  },
+  {
+   "w": "S3",
+   "b": "S2",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 7
   },
   {
    "w": "Zufall",
    "b": "S2",
    "e": "0-1",
    "ende": "Matt",
-   "plies": 64,
-   "diff": -23
+   "plies": 34,
+   "diff": -2
+  },
+  {
+   "w": "Zufall",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 60,
+   "diff": -29
+  },
+  {
+   "w": "Zufall",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 38,
+   "diff": -17
+  },
+  {
+   "w": "Zufall",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 38,
+   "diff": -22
+  },
+  {
+   "w": "Zufall",
+   "b": "S2",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 42,
+   "diff": -25
   },
   {
    "w": "S4",
    "b": "S3",
-   "e": "1-0",
-   "ende": "Wertung nach Material",
-   "plies": 120,
-   "diff": 17
-  },
-  {
-   "w": "S4",
-   "b": "S3",
-   "e": "1-0",
-   "ende": "Matt",
-   "plies": 83,
-   "diff": 32
-  },
-  {
-   "w": "S5",
-   "b": "S4",
-   "e": "1-0",
-   "ende": "Matt",
-   "plies": 83,
-   "diff": 6
-  },
-  {
-   "w": "S6",
-   "b": "S5",
    "e": "1-0",
    "ende": "Wertung nach Material",
    "plies": 120,
    "diff": 9
   },
   {
+   "w": "S4",
+   "b": "S3",
+   "e": "1/2-1/2",
+   "ende": "Remis",
+   "plies": 86,
+   "diff": 8
+  },
+  {
+   "w": "S4",
+   "b": "S3",
+   "e": "0-1",
+   "ende": "Matt",
+   "plies": 32,
+   "diff": -11
+  },
+  {
+   "w": "S4",
+   "b": "S3",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 19
+  },
+  {
+   "w": "S4",
+   "b": "S3",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 14
+  },
+  {
+   "w": "S5",
+   "b": "S4",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 89,
+   "diff": 2
+  },
+  {
+   "w": "S5",
+   "b": "S4",
+   "e": "0-1",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -9
+  },
+  {
+   "w": "S5",
+   "b": "S4",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 71,
+   "diff": 7
+  },
+  {
+   "w": "S5",
+   "b": "S4",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 93,
+   "diff": 19
+  },
+  {
+   "w": "S5",
+   "b": "S4",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 13
+  },
+  {
    "w": "S6",
    "b": "S5",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 83,
-   "diff": 11
+   "plies": 87,
+   "diff": 17
+  },
+  {
+   "w": "S6",
+   "b": "S5",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 87,
+   "diff": 16
+  },
+  {
+   "w": "S6",
+   "b": "S5",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 75,
+   "diff": 19
+  },
+  {
+   "w": "S6",
+   "b": "S5",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 81,
+   "diff": 23
+  },
+  {
+   "w": "S6",
+   "b": "S5",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 61,
+   "diff": -5
   },
   {
    "w": "S7",
    "b": "S6",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 107,
-   "diff": 22
+   "plies": 67,
+   "diff": 15
+  },
+  {
+   "w": "S7",
+   "b": "S6",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 97,
+   "diff": 8
+  },
+  {
+   "w": "S7",
+   "b": "S6",
+   "e": "1/2-1/2",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 1
+  },
+  {
+   "w": "S7",
+   "b": "S6",
+   "e": "1/2-1/2",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": -1
+  },
+  {
+   "w": "S7",
+   "b": "S6",
+   "e": "1-0",
+   "ende": "Wertung nach Material",
+   "plies": 120,
+   "diff": 7
   },
   {
    "w": "S8",
    "b": "S7",
    "e": "1-0",
    "ende": "Matt",
-   "plies": 39,
-   "diff": 6
+   "plies": 67,
+   "diff": 15
   },
   {
    "w": "S8",
@@ -946,7 +2490,31 @@
    "e": "1-0",
    "ende": "Matt",
    "plies": 69,
-   "diff": 9
+   "diff": 13
+  },
+  {
+   "w": "S8",
+   "b": "S7",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 81,
+   "diff": 13
+  },
+  {
+   "w": "S8",
+   "b": "S7",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 75,
+   "diff": 19
+  },
+  {
+   "w": "S8",
+   "b": "S7",
+   "e": "1-0",
+   "ende": "Matt",
+   "plies": 75,
+   "diff": 8
   }
  ]
 }

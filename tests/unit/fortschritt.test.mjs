@@ -6,7 +6,7 @@ import { defaults } from "../../js/storage.js";
 
 const t0 = new Date("2026-11-19T10:00:00Z");
 let n = 0;
-const partie = (o = {}) => ({ id: "p" + ++n, datum: new Date(t0.getTime() + n * 60000).toISOString(), modus: "partie", farbe: "w", stufe: 2, stufenversion: 1, ausgang: "verloren", warnung: false, ...o });
+const partie = (o = {}) => ({ id: "p" + ++n, datum: new Date(t0.getTime() + n * 60000).toISOString(), modus: "partie", farbe: "w", stufe: 2, stufenversion: 2, ausgang: "verloren", warnung: false, ...o });
 const analyse = (id, patzer, o = {}) => ({
   id, version: 1, summe: { zuege: 30, patzer, fehler: 0, chancen: 0, verlustSumme: patzer * 600 + 300, ...(o.summe || {}) },
   eintraege: o.eintraege || Array.from({ length: patzer }, () => ({ art: "patzer", ursache: "figur", phase: "mittelspiel" })),
@@ -35,13 +35,13 @@ test("Nur Partien mit der gleichen Stufenversion zählen; frühere Versionen wer
   const alt = [partie({ stufenversion: 0, ausgang: "gewonnen" }), partie({ stufenversion: 0, ausgang: "gewonnen" }), partie({ stufenversion: 0, ausgang: "verloren" })];
   const neu = [1, 2, 3, 4, 5].map(() => partie({ ausgang: "verloren" }));
   const s = spielen([...alt, ...neu], [], [{ id: "v1", modus: "vorteil", stufenversion: 0, ausgang: "gewonnen", art: "dame" }]);
-  const a = auswertung(s, { stufenversion: 1 });
+  const a = auswertung(s, { stufenversion: 2 });
   assert.equal(a.anzahl, 5, "die 3 alten Partien sind nicht dabei");
   assert.deepEqual(a.proStufe[0], { stufe: 2, n: 5, gewonnen: 0, remis: 0, verloren: 5 });
-  assert.deepEqual(aeltereVersionen(s, { stufenversion: 1 }), [{ version: 0, partien: 3, versuche: 1, gewonnen: 3, remis: 0, verloren: 1 }]);
+  assert.deepEqual(aeltereVersionen(s, { stufenversion: 2 }), [{ version: 0, partien: 3, versuche: 1, gewonnen: 3, remis: 0, verloren: 1 }]);
   // Version 0 für sich ausgewertet
   assert.equal(auswertung(s, { stufenversion: 0 }).anzahl, 3);
-  assert.equal(partienGruppe(s, { stufenversion: 1 }).length, 5);
+  assert.equal(partienGruppe(s, { stufenversion: 2 }).length, 5);
   // Die Empfehlung benutzt ebenfalls nur die aktuelle Version
   const e = empfehlung([...alt, ...neu.slice(0, 2)], 1);
   assert.equal(e, null, "nur 2 Partien der aktuellen Version: keine Empfehlung");
@@ -87,7 +87,7 @@ test("Analyse-Zahlen brauchen mindestens 5 analysierte Partien", () => {
 });
 
 test("Grundmatts: Quote und Mittel der letzten 5 Versuche je Figur", () => {
-  const v = (art, matt, mattIn) => ({ modus: "grundmatt", art, matt, mattIn: matt ? mattIn : null, stufenversion: 1, ausgang: matt ? "gewonnen" : "remis" });
+  const v = (art, matt, mattIn) => ({ modus: "grundmatt", art, matt, mattIn: matt ? mattIn : null, stufenversion: 2, ausgang: matt ? "gewonnen" : "remis" });
   const s = spielen([], [], [v("dame", true, 12), v("dame", false), v("dame", true, 10), v("dame", true, 8), v("dame", true, 6), v("dame", true, 4), v("dame", false), v("turm", true, 20), { ...v("dame", true, 3), stufenversion: 0 }]);
   const g = grundmattZahlen(s);
   assert.equal(g.arten.dame.alle.n, 7);
@@ -98,7 +98,7 @@ test("Grundmatts: Quote und Mittel der letzten 5 Versuche je Figur", () => {
 });
 
 test("Vorteil verwerten: Quote gewonnen, getrennt von normalen Partien", () => {
-  const v = (art, ausgang) => ({ modus: "vorteil", art, ausgang, stufenversion: 1 });
+  const v = (art, ausgang) => ({ modus: "vorteil", art, ausgang, stufenversion: 2 });
   const s = spielen([partie()], [], [v("dame", "gewonnen"), v("dame", "gewonnen"), v("dame", "remis"), v("turm", "verloren"), v("springer", "gewonnen")]);
   const z = vorteilZahlen(s);
   assert.deepEqual([z.gesamt.n, z.gesamt.gewonnen, z.gesamt.remis, z.gesamt.verloren], [5, 3, 1, 1]);

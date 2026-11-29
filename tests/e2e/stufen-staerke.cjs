@@ -1,11 +1,12 @@
 // Messung der Stärkestufen mit der echten Engine: alle Stufen (Nachbarn gegeneinander) und ein Zufallsspieler spielen gegeneinander.
 // Lang (einige Minuten). Schreibt die Zahlen nach tests/stufen-messung.json und gibt sie aus.
-// Aufruf: node tests/e2e/stufen-staerke.cjs [Partien je Paarung, Standard 6]
+// Aufruf: node tests/e2e/stufen-staerke.cjs [Partien je Paarung, Standard 20]
 const fs = require("fs");
 const path = require("path");
 const { startServer, launch, newPage, reporter } = require("./lib.cjs");
 
-const PER = Number(process.argv[2] || 6);
+const PER = Number(process.argv[2] || 20);
+const { STUFENVERSION } = require("./stufenversion.cjs");
 const MAX_PLIES = 120;
 const SPIELER = process.env.SPIELER ? process.env.SPIELER.split(",") : ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "Zufall"];
 const PAARE = process.env.PAARE ? JSON.parse(process.env.PAARE) : [["S1", "S3"], ["S1", "S8"], ["S3", "S8"], ["S1", "Zufall"], ["S3", "Zufall"], ["S8", "Zufall"], ["S2", "S1"], ["S2", "S3"], ["S2", "Zufall"], ["S3", "S4"], ["S4", "S5"], ["S5", "S6"], ["S6", "S7"], ["S7", "S8"]];
@@ -142,11 +143,13 @@ async function playGames(page, jobs) {
     const a = agg[name];
     console.log(`${name} | ${a.zuege} | ${((100 * a.hing) / a.zuege).toFixed(1)} % | ${a.mattVerpasst} von ${a.mattChance} | ${(a.verloren / a.partien).toFixed(1)}`);
   }
-  const summary = { stufenversion: 1, partienJePaarung: PER, maxHalbzuege: MAX_PLIES, minuten: Number(minuten), paarungen: table, spieler: agg, ergebnisse: results.map((g) => ({ w: g.w, b: g.b, e: g.ergebnis, ende: g.ende, plies: g.plies, diff: g.diff })) };
-  fs.writeFileSync(path.join(__dirname, "../stufen-messung.json"), JSON.stringify(summary, null, 1));
+  const summary = { stufenversion: STUFENVERSION, partienJePaarung: PER, maxHalbzuege: MAX_PLIES, minuten: Number(minuten), paarungen: table, spieler: agg, ergebnisse: results.map((g) => ({ w: g.w, b: g.b, e: g.ergebnis, ende: g.ende, plies: g.plies, diff: g.diff })) };
+  // Nur die volle Messung (ohne PAARE) überschreibt die Datei; Teilmessungen zur Kalibrierung nicht.
+  if (!process.env.PAARE) fs.writeFileSync(path.join(__dirname, "../stufen-messung.json"), JSON.stringify(summary, null, 1));
 
   const a = agg;
   if (process.env.PAARE) {
+    for (const [x, y] of PAARE) console.log(`PUNKTE ${x} gegen ${y}: ${punkte(x, y).punkte} von ${punkte(x, y).partien}`);
     await browser.close();
     server.close();
     return;
@@ -155,7 +158,13 @@ async function playGames(page, jobs) {
   r.check("Stufe 8 schlägt Stufe 3 (mehr Punkte)", punkte("S8", "S3").punkte > punkte("S3", "S8").punkte, JSON.stringify(punkte("S8", "S3")));
   r.check("Stufe 3 schlägt Stufe 1 (mehr Punkte)", punkte("S3", "S1").punkte > punkte("S1", "S3").punkte, JSON.stringify(punkte("S3", "S1")));
   r.check("Stufe 1 verliert Material, das Stufe 8 nicht verliert (gegen Stufe 8 und Zufall zusammen)", a.S1.verloren / a.S1.partien > a.S8.verloren / a.S8.partien, `${(a.S1.verloren / a.S1.partien).toFixed(1)} gegen ${(a.S8.verloren / a.S8.partien).toFixed(1)}`);
-  r.check("Stufe 1 stellt mindestens 1,3-mal so oft Figuren ein wie Stufe 8", a.S1.hing / a.S1.zuege > 1.3 * (a.S8.hing / a.S8.zuege), `${((100 * a.S1.hing) / a.S1.zuege).toFixed(1)} % gegen ${((100 * a.S8.hing) / a.S8.zuege).toFixed(1)} %`);
+  // Version 1 verlangte hier das 1,3-Fache (zufällige Züge); Version 2 hat keine Zufallszüge mehr, Stufe 1 stellt nicht seltener ein als Stufe 8.
+  r.check("Stufe 1 stellt nicht seltener Figuren ein als Stufe 8", a.S1.hing / a.S1.zuege >= 0.95 * (a.S8.hing / a.S8.zuege), `${((100 * a.S1.hing) / a.S1.zuege).toFixed(1)} % gegen ${((100 * a.S8.hing) / a.S8.zuege).toFixed(1)} %`);
+  // Annahmen aus der Kalibrierung von Stufenversion 2 (keine Beweise): eine höhere Stufe holt gegen die nächstniedrigere mindestens 65 Prozent.
+  for (const [hoch, tief] of [["S2", "S1"], ["S3", "S2"], ["S4", "S3"]]) {
+    const p = punkte(hoch, tief);
+    r.check(`${hoch} holt gegen ${tief} mindestens 65 Prozent der Punkte`, p.partien > 0 && p.punkte / p.partien >= 0.65, `${p.punkte} von ${p.partien}`);
+  }
   r.check("Stufe 8 gewinnt gegen den Zufallsspieler immer", punkte("S8", "Zufall").punkte === punkte("S8", "Zufall").partien);
   r.check("Stufe 1 übersieht Matt in 1 öfter als Stufe 8", a.S1.mattChance === 0 || a.S1.mattVerpasst / Math.max(1, a.S1.mattChance) > a.S8.mattVerpasst / Math.max(1, a.S8.mattChance), `${a.S1.mattVerpasst}/${a.S1.mattChance} gegen ${a.S8.mattVerpasst}/${a.S8.mattChance}`);
   await browser.close();

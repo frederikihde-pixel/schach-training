@@ -1,9 +1,11 @@
 # Status
 
 Diese Datei wird zu Beginn jeder Sitzung zuerst gelesen und nach jedem
-Abschnitt aktualisiert. Stand: 19.11.2026.
+Abschnitt aktualisiert. Stand: 28.11.2026.
 
 ## Nächste Schritte
+
+0. **Pull Request 9 (Stufenversion 2) prüfen und auf dem Handy die Stufen 1 bis 3 beurteilen** (Liste im Abschnitt "Stufenversion 2"). Offene Entscheidung: Stufe 6 und 7 übersehen ein Matt in 1 in etwa jedem zweiten Fall (nicht geändert).
 
 1. **Pull Request 7 prüfen und mergen** (Teil E bis H: Analyse, Rückblick, eigene Fehler als Rätsel, Fortschritt, Einführung;
    Pull Request 6 mit Teil A bis D ist gemergt, Pull Request 5 ebenfalls). Danach **auf dem echten Handy prüfen** (Liste ganz
@@ -611,6 +613,87 @@ die Startseite stehen in `docs/HEUTE.md`.
 - Schrift: Ist 16 px überall gut lesbar, ohne dass Texte zu groß wirken? Alle drei Brett-Designs im dunklen Stil prüfen.
 - Alte Lesezeichen und Home-Bildschirm-Verknüpfung: Führen sie auf die richtige neue Seite?
 - Datensicherung: Sicherung aus der alten Version importieren (Speicherformat 7 ergänzt nur neue Felder).
+
+## Stufenversion 2: gleichmäßiger Computergegner (Stufen 1 bis 3, fertig, emuliert getestet)
+
+Problem: Stufe 1 bis 3 spielen "ungleichmäßig": meist sehr gut, dazwischen ein Zug, den kein Mensch auf dem Niveau macht. Ursache in
+`js/stufen.js` (`waehleZug`): ein ganz zufälliger Zug (30 / 8 / 6 Prozent), der alles andere überstimmt, ein Matt in 1 nur mit fester Chance,
+und eine Auswahl nach Rang statt nach Fehlergröße. Plan: Zugwahl nach Fehlergröße mit Obergrenze, "Sehkraft"-Ebene, Eröffnung aus den
+3 besten Zügen (Stufenversion 2). Stufen 4 bis 8 bleiben, sofern unauffällig.
+
+### Abschnitt 1: Ausgangsmessung Version 1 (fertig)
+
+- Neues Messskript `tests/e2e/stufen-verlust.cjs` (`node tests/e2e/stufen-verlust.cjs <Version> <Partien je Stufe> <Stufen>`): die Stufen 1 bis 3
+  spielen mit der echten Engine je 30 Partien gegen Stufe 4 (je 15 mit jeder Farbe, höchstens 100 Halbzüge); jeder Zug der gemessenen Stufe wird
+  danach mit `js/analyse.js` bewertet (volle Stärke, 300 ms je Stellung, Verlust gedeckelt wie in `docs/ANALYSE.md`). Ergebnisse:
+  `tests/stufen-verlust.json` (Schlüssel `v1`, später `v2`). Für Version 1 dient die unveränderte Kopie `tests/legacy/stufen-v1.js`.
+  "Figur ungedeckt" heißt: Nach dem eigenen Zug steht eine neue Figur ab Springer ungedeckt im Angriff (Klammer: davon Dame oder Turm).
+- **Ausgangswert Version 1** (Messung dauerte 10 Minuten, 90 Partien):
+
+| Stufe | Züge | Ø Verlust | Median | Streuung | Patzer (ab 300) | absurd (ab 900) | perfekt (unter 10) | Figur ungedeckt (Dame/Turm) | Matt in 1 verpasst | Punkte gegen Stufe 4 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 784 | 75,1 | 2 | 142,7 | 7,0 % | 0,4 % | 52,9 % | 82 (29) | 0 von 0 | 0 von 30 |
+| 2 | 1272 | 74,9 | 3 | 153,4 | 7,5 % | 0,6 % | 53,6 % | 95 (32) | 0 von 1 | 6,5 von 30 |
+| 3 | 1274 | 71,3 | 6 | 164,5 | 6,4 % | 0,9 % | 52,1 % | 92 (31) | 0 von 8 | 14,5 von 30 |
+
+- **Was das zeigt:** Gut die Hälfte aller Züge ist perfekt (Median 2 bis 6 Centipawn), aber 6 bis 8 Prozent sind Patzer, und Dame oder Turm
+  werden in rund jedem 40. Zug ungedeckt hingestellt. Das ist das Muster "meistens gut, dann ein Ausreißer". Außerdem unterscheiden sich die
+  drei Stufen in der **Zugqualität kaum** (Mittel 71 bis 75); sie unterscheiden sich nur dadurch, wie oft die Ausreißer die Partie entscheiden.
+  Matt in 1 kam in den Messpartien kaum vor (Stichprobe zu klein; Stufe 1 ging oft schon vorher verloren).
+- Grenzen der Messung: nur Partien gegen Stufe 4 (ein deutlich stärkerer Gegner, Stufe 1 verliert immer), die Bewertung mit 300 ms ist selbst
+  ungenau (kleine Fehler schwanken), 30 Partien je Stufe sind eine kleine Stichprobe.
+
+### Abschnitt 2: Prüfstellungen aus Beispielpartien (entfallen)
+
+Es wurden keine Beispielpartien mit Zugnummern geliefert, deshalb gibt es keine `tests/stufen-beispiele.json`. Stattdessen prüfen 50 feste
+Stellungen (`tests/stufen-stellungen.json`, mit Dame am Zug, aus Partien der Stufen 3 und 4 gesammelt) in `tests/e2e/stufen-dame.cjs`, dass Stufe 3
+in 200 Zügen keine Dame einstellt. **Wer auffällige Züge aus echten Partien hat (PGN und Zugnummer), kann sie nachliefern**, dann kommen sie in
+eine eigene Datei und werden je 30-mal wiederholt.
+
+### Abschnitt 3: Neue Zugwahl, Stufenversion 2 (fertig)
+
+- `js/stufen.js`: `STUFENVERSION = 2`. Stufe 1 bis 3 spielen mit voller Engine-Stärke bei fester Knotenzahl (8000 / 12000 / 15000) und zehn Kandidaten; die Zugwahl
+  zieht einen exponentiell verteilten Ziel-Verlust (Mittel 300 / 240 / 180 Centipawn, Obergrenze 700 / 450 / 300) und nimmt den Kandidaten, der am nächsten liegt.
+  Kein Zufallszug, keine feste Matt-Chance mehr. Eröffnung (6 Halbzüge) aus den 3 besten Zügen. "Sehkraft": mit 40 / 65 / 80 Prozent scheiden Züge aus,
+  die eine Figur ab Springer kostenlos einstellen, Matt in 1 und freie Figuren werden genommen; mit 60 / 95 / 100 Prozent scheiden Dame- und
+  Turm-Einsteller aus. Alle Werte stehen fest in `js/stufen.js` und in `docs/STUFEN.md`.
+- `tests/unit/stufen.test.mjs` neu geschrieben (Obergrenze, Zielverlust, Kandidaten, Eröffnung, Matt in 1, Dame-Einsteller, freie Figur).
+- Statistiken zählen nur Partien mit Version 2; ältere Partien stehen unter "Frühere Stufenversionen". **Das heißt: Die Stufenempfehlung und die
+  Zahlen im Fortschritt beginnen neu.**
+
+### Abschnitt 4: Vergleich und Kalibrierung (fertig)
+
+- Messung `tests/e2e/stufen-verlust.cjs` (30 Partien je Stufe gegen Stufe 4, Bewertung mit der Analyse), Ergebnisse in `tests/stufen-verlust.json`,
+  Tabelle Version 1 gegen Version 2 in `docs/STUFEN.md`. Kurzfassung: Verlust ab 900 in Stufe 3 von 0,8 auf 0 Prozent, ab 500 von 2,5 auf 0,5;
+  Streuung von 157 auf 105; Dame oder Turm kostenlos eingestellt in Stufe 3 von 30 auf 6 in rund 1300 Zügen (0 in 200 Zügen aus festen Stellungen).
+- **Nicht erreicht:** Der Gesamtanteil der Patzer (ab 300) sinkt nur in Stufe 1 deutlich (8,1 auf 4,8 Prozent), in Stufe 2 und 3 bleibt er gleich (rund 6 und
+  5 Prozent); die Patzer sind nur kleiner. In ausgeglichenen Stellungen spielt Stufe 3 jetzt im Mittel schlechter als vorher (Verlust 94 statt 55), weil
+  sie nicht mehr "perfekt plus Ausreißer" spielt. Matt in 1 kam in den Messpartien zu selten vor, um es zu belegen. Die Messung hat 30 Partien je Stufe und
+  schwankt zwischen Läufen.
+- Stärke gegeneinander (60 Partien je Paarung): Stufe 2 gegen 1: 83 Prozent, 3 gegen 2: 87, 4 gegen 3: 66 (knapp über dem Ziel von 65; Stufe 4 ist selbst schwach).
+- **Spielstärke gegenüber Version 1 verändert:** Stufe 1 etwas stärker, Stufe 3 etwas schwächer (Punkte gegen Stufe 4: Stufe 1 0 auf 8 von 30, Stufe 3 18 auf 9,5).
+  Anzeige angepasst: Richtwert Stufe 1 250 (vorher 200), Stufe 3 600 (vorher 650), Stufe 2 400.
+- **Stufen 4 bis 8 geprüft, nicht geändert:** Stufe 4 und 5 unauffällig. **Stufe 6 und 7 übersehen ein Matt in 1 in etwa jedem zweiten Fall** (20 von 38, 20 von 39).
+
+### Abschnitt 5: Beispielpartien (fertig)
+
+`docs/STUFEN-BEISPIELE.md`: je Stufe 1 bis 3 zwei Partien gegen Stufe 4 (einmal Weiß, einmal Schwarz) als PGN mit dem Verlust jedes Zugs als Kommentar und,
+ab 150, der Erklärung der Analyse. Neu erzeugen: `node tests/e2e/stufen-beispiele.cjs`.
+
+### Abschnitt 6: Tests, Anpassungen (fertig)
+
+- Neu: `stufen-verlust.cjs` (Ziele: Stufe 3 praktisch kein Verlust ab 900, Stufe 2 höchstens 1 Prozent, Dame/Turm in Stufe 3 höchstens 0,5 Prozent der Züge, Streuung kleiner
+  als Version 1), `stufen-dame.cjs`, `stufen-staerke.cjs` um die Prüfung "eine höhere Stufe holt mindestens 65 Prozent" erweitert (Standard jetzt 20 Partien je Paarung).
+  Hilfswerkzeug `stufen-beispiele.cjs`, `stufenversion.cjs`. In `stufen-staerke.cjs` ist die alte Erwartung "Stufe 1 stellt mindestens 1,3-mal so oft Figuren ein wie Stufe 8" entfallen (sie galt nur für die Zufallszüge der Version 1; jetzt 9,1 gegen 8,7 Prozent, Prüfung "nicht seltener"; Stufe 1 verliert weiter mehr Material: 20,2 gegen 9,2). Alle 10 Prüfungen bestehen. `run-all.sh`: `stufen-verlust.cjs` zählt zu den langen Tests.
+- **Angepasste alte Tests (nur wegen der neuen Version):** `tests/unit/fortschritt.test.mjs` und `partie.test.mjs` (aktuelle Version 2 statt 1), `tests/e2e/fortschritt.cjs`,
+  `spielen.cjs`, `uebungen.cjs`, `heute.cjs`, `messziele.cjs`, `seiten-messen.cjs` (Beispieldaten und Erwartung "Stufenversion 2").
+
+**Auf dem echten Handy zu beurteilen (Stufen 1 bis 3, Spielgefühl):**
+- Spielt jede Stufe gleichmäßig auf einem Niveau, oder kommen noch Züge, die "aus dem Nichts" wirken? Notiere Partie und Zugnummer (dann kann ich sie als feste Prüfstellung aufnehmen).
+- Passt Stufe 2 zu deinem Niveau (440)? Ist sie jetzt leichter oder schwerer als vorher? Stufe 1 ist etwas stärker, Stufe 3 etwas schwächer geworden.
+- Sind die Fehler nachvollziehbar (Figur hängen lassen, Drohung übersehen, schlechter Tausch), oder wirken sie zufällig? Vergleich mit `docs/STUFEN-BEISPIELE.md`.
+- Eröffnung: Spielen die ersten Züge vernünftig (Mitte, Entwicklung, Rochade)?
+- Dauer eines Zugs: Die Suche ist jetzt etwas größer (bis 15000 Knoten); wirkt "Computer denkt" auf dem Handy zu langsam?
 
 ## Phase 3 — Eigene Partien analysieren (Chess.com)
 
