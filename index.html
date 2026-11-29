@@ -113,6 +113,15 @@
       </div>
 
       <!-- Seite: Taktik (Üben) -->
+      <div id="page-bereich" class="page" hidden>
+        <div class="page-inner stack-gross">
+          <p id="bereich-stand" class="muted"></p>
+          <button id="bereich-weiter" type="button" class="btn-haupt" hidden></button>
+          <ol id="bereich-schritte" class="schritte"></ol>
+          <p id="bereich-hinweis" class="muted"></p>
+        </div>
+      </div>
+
       <div id="page-taktik" class="page" hidden>
         <div id="taktik-start" class="page-inner stack-gross">
           <p id="taktik-staerke" class="strength"></p>
@@ -124,7 +133,7 @@
           </div>
 
           <div id="taktik-training" class="stack-gross" hidden>
-            <button id="btn-sitzung" type="button" class="btn-haupt">Sitzung starten</button>
+            <button id="btn-sitzung" type="button" class="btn-haupt">Rätsel-Sitzung</button>
             <details id="taktik-optionen" class="optionen">
               <summary>Mehr Optionen</summary>
               <div class="optionen-inhalt">
@@ -140,7 +149,7 @@
                   <label for="sel-thema">Thema</label>
                   <select id="sel-thema"></select>
                 </div>
-                <a class="btn-link-quiet" href="#/taktik/themen">Themen-Übersicht</a>
+                <a class="btn-link-quiet" href="#/lernen/themen">Themen-Übersicht</a>
                 <button id="btn-neu-einstufen" type="button" class="btn-quiet">Einstufung wiederholen</button>
                 <div id="neu-einstufen-frage" class="confirm" hidden>
                   <p>
@@ -160,6 +169,21 @@
             <p id="taktik-fortsetzen-text" class="muted"></p>
             <button id="btn-fortsetzen" type="button" class="btn-haupt">Fortsetzen</button>
             <button id="btn-verwerfen" type="button" class="btn-quiet">Verwerfen</button>
+          </div>
+
+          <div class="karten karten-spalte">
+            <a id="lernen-karte-eroeffnung" class="karte" href="#/lernen/eroeffnung">
+              <strong>Eröffnung</strong>
+              <span>Stand: <span id="lernen-stand-eroeffnung">Noch nicht begonnen</span></span>
+            </a>
+            <a id="lernen-karte-mittelspiel" class="karte" href="#/lernen/mittelspiel">
+              <strong>Mittelspiel</strong>
+              <span>Stand: <span id="lernen-stand-mittelspiel">Noch nicht begonnen</span></span>
+            </a>
+            <a id="lernen-karte-endspiel" class="karte" href="#/lernen/endspiel">
+              <strong>Endspiel</strong>
+              <span>Stand: <span id="lernen-stand-endspiel">Noch nicht begonnen</span></span>
+            </a>
           </div>
 
           <details class="info">
@@ -258,10 +282,6 @@
               <p>Zu leicht oder zu schwer? Stufe nach zwei bis drei Partien anpassen.</p>
             </details>
             <div class="karten">
-              <a id="sp-weg-grundmatt" class="karte" href="#/spielen/grundmatt">
-                <strong>Grundmatts üben</strong>
-                <span>Matt mit Dame oder Turm gegen den blanken König.</span>
-              </a>
               <a id="sp-weg-vorteil" class="karte" href="#/spielen/vorteil">
                 <strong>Vorteil verwerten</strong>
                 <span>Der Computer startet mit einer Figur weniger.</span>
@@ -798,7 +818,7 @@
 
     <nav class="tabbar" aria-label="Hauptnavigation">
       <a id="tab-heute" href="#/heute">Heute</a>
-      <a id="tab-taktik" href="#/taktik">Taktik</a>
+      <a id="tab-lernen" href="#/lernen">Lernen</a>
       <a id="tab-spielen" href="#/spielen">Spielen</a>
       <a id="tab-fortschritt" href="#/fortschritt">Fortschritt</a>
     </nav>

@@ -6,6 +6,7 @@ import { initTaktik, onShowTaktik } from "./pages/taktik.js";
 import { initStatistik } from "./pages/statistik.js";
 import { initFortschrittSeite, onShowFortschrittSeite } from "./pages/fortschritt-seite.js";
 import { onShowThemen } from "./pages/themen.js";
+import { initLernen, onShowLernenKarten, onShowBereich } from "./pages/lernen.js";
 import { onShowEinstellungen, initEinstellungen } from "./pages/einstellungen.js";
 import { initSpielen, onShowSpielen } from "./pages/spielen.js";
 import { initHeute, onShowHeute } from "./pages/heute.js";
@@ -16,16 +17,19 @@ import { initDesign } from "./design.js";
 import { initEinfuehrung } from "./pages/einfuehrung.js";
 import { store, requestPersistence } from "./storage.js";
 
-// Hauptorte (untere Leiste): Heute, Taktik, Spielen, Fortschritt. Einstellungen über das Zahnrad.
+// Hauptorte (untere Leiste): Heute, Lernen, Spielen, Fortschritt. Einstellungen über das Zahnrad.
 addRoute("heute", { page: "page-heute", tab: "heute", title: "Heute", onShow: onShowHeute });
-addRoute("taktik", { page: "page-taktik", tab: "taktik", title: "Taktik", onShow: onShowTaktik });
-addRoute("taktik/themen", { page: "page-themen", tab: "taktik", title: "Themen", onShow: onShowThemen, parent: "taktik" });
+addRoute("lernen", { page: "page-taktik", tab: "lernen", title: "Lernen", onShow: (p) => (onShowTaktik(p), onShowLernenKarten()) });
+addRoute("lernen/themen", { page: "page-themen", tab: "lernen", title: "Themen", onShow: onShowThemen, parent: "lernen" });
+addRoute("lernen/eroeffnung", { page: "page-bereich", tab: "lernen", title: "Eröffnung", onShow: onShowBereich, parent: "lernen" });
+addRoute("lernen/mittelspiel", { page: "page-bereich", tab: "lernen", title: "Mittelspiel", onShow: onShowBereich, parent: "lernen" });
+addRoute("lernen/endspiel", { page: "page-bereich", tab: "lernen", title: "Endspiel", onShow: onShowBereich, parent: "lernen" });
 addRoute("spielen", { page: "page-spielen", tab: "spielen", title: "Spielen", onShow: onShowSpielen });
-addRoute("spielen/grundmatt", { page: "page-spielen", tab: "spielen", title: "Grundmatts üben", onShow: onShowSpielen, parent: "spielen" });
 addRoute("spielen/vorteil", { page: "page-spielen", tab: "spielen", title: "Vorteil verwerten", onShow: onShowSpielen, parent: "spielen" });
 addRoute("spielen/lauf", { page: "page-spielen", tab: "spielen", title: "Partie", onShow: onShowSpielen, parent: "spielen" });
 addRoute("spielen/ende", { page: "page-spielen", tab: "spielen", title: "Ergebnis", onShow: onShowSpielen, parent: "spielen" });
 addRoute("spielen/rueckblick", { page: "page-spielen", tab: "fortschritt", title: "Rückblick", onShow: onShowSpielen, prefix: true, parent: "fortschritt" });
+addRoute("lernen/endspiel/grundmatt", { page: "page-spielen", tab: "lernen", title: "Grundmatts üben", onShow: onShowSpielen, parent: "lernen/endspiel" });
 addRoute("fortschritt", { page: "page-fortschritt", tab: "fortschritt", title: "Fortschritt", onShow: onShowFortschrittSeite });
 // Einstellungen (Zahnrad) mit Unterseiten
 addRoute("einstellungen", { page: "page-einstellungen", title: "Einstellungen", onShow: onShowEinstellungen });
@@ -35,6 +39,9 @@ addRoute("einstellungen/info", { page: "page-info", title: "Info und Lizenzen", 
 
 // Alte Adressen führen auf die neuen Orte
 addRedirect("brett", "einstellungen/brett");
+addRedirect("taktik", "lernen");
+addRedirect("taktik/themen", "lernen/themen");
+addRedirect("spielen/grundmatt", "lernen/endspiel/grundmatt");
 addRedirect("spielen/partie", "spielen");
 addRedirect("taktik/statistik", "fortschritt");
 addRedirect("spielen/fortschritt", "fortschritt");
@@ -56,6 +63,7 @@ requestPersistence().then((result) => {
 initInfo();
 initDaten();
 initTaktik();
+initLernen();
 initSpielen();
 initHeute();
 initRueckblick();

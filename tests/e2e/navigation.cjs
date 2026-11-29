@@ -1,7 +1,7 @@
 // Navigation, untere Leiste, Info-Seite und Mindestgröße der Tippflächen (44 px).
 const { startServer, launch, newPage, reporter } = require("./lib.cjs");
 
-const ROUTES = (process.env.ROUTES || "#/brett,#/taktik,#/taktik/statistik,#/taktik/themen,#/mehr,#/mehr/darstellung,#/mehr/einstellungen,#/mehr/daten,#/mehr/info").split(",");
+const ROUTES = (process.env.ROUTES || "#/brett,#/lernen,#/taktik/statistik,#/lernen/themen,#/mehr,#/mehr/darstellung,#/mehr/einstellungen,#/mehr/daten,#/mehr/info").split(",");
 
 (async () => {
   const r = reporter("Navigation und Tippflächen");
@@ -17,12 +17,12 @@ const ROUTES = (process.env.ROUTES || "#/brett,#/taktik,#/taktik/statistik,#/tak
     const b = el.getBoundingClientRect();
     return { top: b.top, bottom: b.bottom, h: b.height, pos: getComputedStyle(el).position, labels: [...el.querySelectorAll("a")].map((a) => a.textContent.trim()), ih: innerHeight };
   });
-  r.check("Leiste ist fest und enthält Heute, Taktik, Spielen und Fortschritt", bar.pos === "fixed" && bar.labels.join() === "Heute,Taktik,Spielen,Fortschritt", bar.labels.join());
+  r.check("Leiste ist fest und enthält Heute, Lernen, Spielen und Fortschritt", bar.pos === "fixed" && bar.labels.join() === "Heute,Lernen,Spielen,Fortschritt", bar.labels.join());
   r.check("Leiste liegt am unteren Rand", Math.abs(bar.bottom - bar.ih) < 1, `bottom=${bar.bottom} innerHeight=${bar.ih}`);
 
-  await page.click("#tab-taktik");
+  await page.click("#tab-lernen");
   await page.waitForTimeout(150);
-  r.check("Taktik-Seite sichtbar, Reiter markiert", (await page.evaluate(() => !document.getElementById("page-taktik").hidden && document.getElementById("tab-taktik").getAttribute("aria-current") === "page")));
+  r.check("Lernen-Seite sichtbar, Reiter markiert", (await page.evaluate(() => !document.getElementById("page-taktik").hidden && document.getElementById("tab-lernen").getAttribute("aria-current") === "page")));
   await page.click("#link-einstellungen");
   await page.waitForTimeout(150);
   r.check("Einstellungen über das Zahnrad oben rechts", await page.evaluate(() => !document.getElementById("page-einstellungen").hidden));

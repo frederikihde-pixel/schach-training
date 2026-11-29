@@ -68,17 +68,17 @@ const { startServer, launch, newPage, reporter } = require("./lib.cjs");
   // ---- Wiederholungen ohne Daten (Seite Üben) ----
   {
     const { page } = await newPage(browser);
-    await page.goto(url + "index.html#/taktik");
+    await page.goto(url + "index.html#/lernen");
     await page.waitForTimeout(400);
     await setTaktik(page, "d.taktik.staerke = 1400; d.taktik.eingestuft = true;");
     await page.reload();
     await page.waitForTimeout(500);
     const info = await page.textContent("#taktik-info");
     r.check("Üben ohne Wiederholungen: kurzer Satz, die Erklärung steht hinter 'Info'", /Noch keine Wiederholungen/.test(info) && /nach 1, 3, 7 und 21 Tagen wieder/.test(await page.textContent("#page-taktik details.info")), info);
-    r.check("Daneben steht der Knopf 'Sitzung starten' (mindestens 44 px)", await page.evaluate(() => {
+    r.check("Daneben steht der Knopf 'Rätsel-Sitzung' (mindestens 44 px)", await page.evaluate(() => {
       const b = document.getElementById("btn-sitzung");
       const x = b.getBoundingClientRect();
-      return !!b.offsetParent && b.textContent === "Sitzung starten" && x.height >= 43.5;
+      return !!b.offsetParent && b.textContent === "Rätsel-Sitzung" && x.height >= 43.5;
     }));
     await setTaktik(page, `d.taktik.karten = {a: {stufe: 1, faellig: "2999-01-01", raetsel: {id: "a", fen: "x", zuege: "a b", rating: 1400, themen: []}}};`);
     await page.reload();

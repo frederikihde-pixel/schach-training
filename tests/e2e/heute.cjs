@@ -18,7 +18,7 @@ async function setze(page, js) {
   }, js);
 }
 const seite = async (page) => {
-  await page.goto(page.__url + "index.html#/taktik");
+  await page.goto(page.__url + "index.html#/lernen");
   await page.goto(page.__url + "index.html#/heute");
   await page.waitForTimeout(300);
   return page.evaluate(() => ({ knopf: document.getElementById("heute-haupt").textContent.trim(), text: document.getElementById("heute-text").textContent.trim(), fall: document.getElementById("heute-haupt").dataset.fall, neben: [...document.querySelectorAll("#heute-neben .neben")].map((b) => b.textContent.trim()) }));

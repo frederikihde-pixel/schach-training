@@ -53,7 +53,7 @@ export function onShowSpielen(path) {
     return zeigeRueckblick(path.slice("spielen/rueckblick/".length));
   }
   if (path === "spielen/vorteil") return zeigeVorteil();
-  if (path === "spielen/grundmatt") return zeigeGrundmatt();
+  if (path === "lernen/endspiel/grundmatt") return zeigeGrundmatt();
   return zeigeStart();
 }
 
@@ -560,7 +560,7 @@ function zeigeEnde() {
   $("sp-ende-rueckblick-link").setAttribute("href", `#/spielen/rueckblick/${e.id}`);
   const neu = $("sp-ende-neu");
   neu.textContent = { partie: "Neue Partie", vorteil: "Neue Übung", grundmatt: "Nächste Übung" }[e.modus];
-  neu.setAttribute("href", { partie: "#/spielen/partie", vorteil: "#/spielen/vorteil", grundmatt: "#/spielen/grundmatt" }[e.modus]);
+  neu.setAttribute("href", { partie: "#/spielen/partie", vorteil: "#/spielen/vorteil", grundmatt: "#/lernen/endspiel/grundmatt" }[e.modus]);
   meldung("sp-ende-meldung", "");
 }
 

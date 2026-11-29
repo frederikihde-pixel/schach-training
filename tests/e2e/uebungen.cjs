@@ -52,7 +52,7 @@ async function seedUebung(page, o) {
   page.__url = url;
 
   // --- Grundmatts: Stellungen gültig (auch im Browser), Seite ---
-  await page.goto(url + "index.html#/spielen/grundmatt");
+  await page.goto(url + "index.html#/lernen/endspiel/grundmatt");
   await page.waitForSelector("#sp-grundmatt:not([hidden])");
   r.check("Auswahl: zwei Figuren, 10 Stellungen plus 'Nächste Stellung'", (await page.locator("#gm-art .choice").count()) === 2 && (await page.locator("#gm-stellung option").count()) === 11);
   r.check("Referenz sichtbar: Dame 10 Züge, Turm 16 Züge", /höchstens 10 Zügen/.test(await page.textContent("#gm-info")) && /höchstens 10 Züge/.test(await page.textContent("#sp-grundmatt")) && /16 Züge/.test(await page.textContent("#sp-grundmatt")));
@@ -83,7 +83,7 @@ async function seedUebung(page, o) {
   r.check("Versuch gespeichert: Zahl der Züge bis zum Matt, Art, Stellung, Stufe 8", v.modus === "grundmatt" && v.matt === true && v.mattIn >= 1 && v.mattIn <= 10 && v.art === "dame" && v.stellungNr === 3 && v.stufe === 8, JSON.stringify({ m: v.matt, n: v.mattIn }));
   r.check("Grundmatt zählt nicht bei den normalen Partien", sp.partien.length === 0 && sp.aktiv === null);
   r.check("Endseite zeigt die Referenz ruhig", /höchstens 10 Züge bis zum Matt/.test(await page.textContent("#sp-ende-fakten")));
-  r.check("Folgeknopf führt zur nächsten Übung", (await page.getAttribute("#sp-ende-neu", "href")) === "#/spielen/grundmatt");
+  r.check("Folgeknopf führt zur nächsten Übung", (await page.getAttribute("#sp-ende-neu", "href")) === "#/lernen/endspiel/grundmatt");
 
   // Nächste Stellung wählt die am wenigsten geübte
   await page.click("#sp-ende-neu");

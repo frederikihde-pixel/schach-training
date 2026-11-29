@@ -56,7 +56,7 @@ const COLORS = {
   await page.reload();
   await page.waitForTimeout(500);
   r.check("Nach Neuladen bleibt Dunkel erhalten", (await dataset(page)) === "dunkel" && (await feldHell(page)) === "#8393ad");
-  await page.click("#tab-taktik");
+  await page.click("#tab-lernen");
   await page.click("#btn-sitzung");
   await page.waitForSelector("#taktik-lauf:not([hidden])", { timeout: 15000 });
   await page.waitForTimeout(600);

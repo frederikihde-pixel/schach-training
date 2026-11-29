@@ -193,14 +193,14 @@ export async function startStandortbestimmung(id = "fortgeschritten") {
     };
   });
   autoRun = true;
-  location.hash = "#/taktik";
+  location.hash = "#/lernen";
 }
 
 // Wird von der Startseite "Heute" aufgerufen: die angefangene Sitzung (auch Einstufung oder Standortbestimmung) fortsetzen.
 export function fortsetzenSitzung() {
   if (!taktik().aktiv) return false;
   autoRun = true;
-  location.hash = "#/taktik";
+  location.hash = "#/lernen";
   return true;
 }
 
@@ -210,7 +210,7 @@ export function startEigenesRaetsel(puzzle) {
     d.taktik.aktiv = { typ: "sitzung", plan: [{ art: "wiederholung", puzzle }], index: 0, ergebnisse: [], filter: "", start: nowIso() };
   });
   autoRun = true;
-  location.hash = "#/taktik";
+  location.hash = "#/lernen";
 }
 
 // Wird von der Startseite "Spielen" aufgerufen: die fälligen eigenen Rätsel üben (auch ohne Einstufung). Gibt false zurück,
@@ -226,20 +226,20 @@ export function startFaelligeEigene() {
     d.taktik.aktiv = { typ: "sitzung", plan, index: 0, ergebnisse: [], filter: "eigenerFehler", start: nowIso() };
   });
   autoRun = true;
-  location.hash = "#/taktik";
+  location.hash = "#/lernen";
   return true;
 }
 
 // Wird von der Statistik-Seite aufgerufen (leerer Zustand): Einstufung oder Sitzung starten.
 export function startFromStatistik(kind) {
   pendingStart = kind;
-  location.hash = "#/taktik";
+  location.hash = "#/lernen";
 }
 
 // Wird von der Statistik-Seite aufgerufen: eine Sitzung nur mit diesem Thema starten.
 export function practiceTheme(tag) {
   pendingTheme = tag;
-  location.hash = "#/taktik";
+  location.hash = "#/lernen";
 }
 
 // ---------- Ablauf ----------

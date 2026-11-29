@@ -71,6 +71,30 @@ Einführung) folgt nach dem "weiter".
 - Getestet: 16 Logik-Tests `lektionen-pruefung.test.mjs` (jede Behauptung richtig und falsch, Aufbau-Regeln, Engine mit gutem und schlechtem Zug,
   Liste der richtigen Züge, Gesamtlauf, Übungs-Flag, Index).
 
+### Abschnitt 3: Struktur, Reiter "Lernen" (fertig)
+
+- Der Reiter "Taktik" heißt **Lernen** (`#/lernen`). Oben stehen weiter die Taktikstärke und der Hauptknopf (jetzt "Rätsel-Sitzung", sonst unverändert:
+  Einstufung, Fortsetzen, Mehr Optionen), darunter drei Karten **Eröffnung, Mittelspiel, Endspiel** mit einer Zeile "Stand" ("Noch nicht begonnen", sonst
+  "3 von 15 Schritten erledigt"). Die Seite ist technisch dieselbe wie vorher (`page-taktik`), damit Einstufung und Üben unverändert laufen.
+- **Bereichsseiten** `#/lernen/eroeffnung`, `#/lernen/mittelspiel`, `#/lernen/endspiel` (`js/pages/lernen.js`, Logik `js/lernpfad.js`): geordnete Liste der
+  Schritte (Lektion, Übung), Status als schlichtes Wort ("neu", "gesehen", "Übung: 7 von 10"), Hauptknopf "Weiter: ..." für den ersten noch nicht erledigten
+  Schritt. **Keine Sperren:** jeder Schritt ist antippbar. Erledigt heißt: Lektion gesehen; Übung zu einem Thema ab 10 Rätseln (die Anzeige "7 von 10" zählt die
+  letzten bis zu 10 Rätsel); Grundmatt-Übung ab 5 Versuchen; Sicherheits-Check ab einem Durchgang. Die Liste der Lektionen kommt aus `data/lektionen/index.json`
+  (in der Vorab-Liste des Service Workers).
+- **Grundmatts** wandern nach **Lernen > Endspiel** (`#/lernen/endspiel/grundmatt`, Zurück-Pfeil zum Endspiel). Die Karte auf der Seite Spielen ist entfallen, "Vorteil
+  verwerten" bleibt dort. Daten und Statistik der Grundmatts sind unverändert (`spielen.versuche`). Bis zu den Lektionen in Pull Request 2 stehen sie im Endspiel als
+  zwei Übungs-Schritte. Die Partie-Seiten der Grundmatt-Übung (`#/spielen/lauf`, `#/spielen/ende`) bleiben unter Spielen (Zurück-Pfeil führt dort zu Spielen).
+- **Weiterleitungen:** `#/taktik` nach `#/lernen`, `#/taktik/themen` nach `#/lernen/themen`, `#/spielen/grundmatt` nach `#/lernen/endspiel/grundmatt` (und die
+  früheren, z. B. `#/taktik/statistik`).
+- Eröffnung und Mittelspiel haben noch keine Schritte ("Hier gibt es noch keine Schritte"); sie füllen sich mit Abschnitt 4 und mit Pull Request 2.
+- Getestet: 9 Logik-Tests `lernpfad.test.mjs`, `tests/e2e/lernen.cjs` (25 Prüfungen: Karten, Stand, Bereichsseiten, Status, Grundmatts im Endspiel, Spielen ohne Karte,
+  Lektionen-Liste mit Status und Empfehlung, kein Überlauf, Tippflächen mindestens 44 px), `weiterleitungen.cjs` um drei Adressen erweitert.
+- **Anpassungen an alten Tests** (nur Beschriftungen und Wege): überall `#/taktik` zu `#/lernen`, `#tab-taktik` zu `#tab-lernen` und `#/spielen/grundmatt` zu
+  `#/lernen/endspiel/grundmatt` (`brett`, `denkhilfe`, `design`, `eigene-raetsel`, `einfuehrung`, `heute`, `leer`, `messziele`, `navigation`, `overflow`,
+  `seiten-messen`, `spielen`, `statistik`, `taktik-offline`, `taktik-session`, `taktik`, `themen`, `tippflaechen-spielen`, `uebungen`); `navigation` und
+  `weiterleitungen` erwarten die Leiste "Heute, Lernen, Spielen, Fortschritt"; `spielen` erwartet nur noch die Karte "Vorteil verwerten"; `leer` erwartet den Knopf
+  "Rätsel-Sitzung" statt "Sitzung starten".
+
 ## Phase 1 — Ein Brett, auf dem ich beide Seiten spielen kann
 
 **Fertig:**

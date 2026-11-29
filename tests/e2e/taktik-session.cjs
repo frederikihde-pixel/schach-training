@@ -26,7 +26,7 @@ const band = (b) => JSON.parse(fs.readFileSync(path.join(ROOT, `data/puzzles/ban
   }
   async function prepare(page, { cards = {}, strength = 1500, time = T0 } = {}) {
     await page.clock.install({ time });
-    await page.goto(url + "index.html#/taktik");
+    await page.goto(url + "index.html#/lernen");
     await page.waitForTimeout(400);
     await page.evaluate(async ([cards, strength]) => {
       const { store } = await import("./js/storage.js");
@@ -74,7 +74,7 @@ const band = (b) => JSON.parse(fs.readFileSync(path.join(ROOT, `data/puzzles/ban
     // Fortsetzen nach Verlassen der Seite
     await page.evaluate(() => { location.hash = "#/einstellungen/brett"; });
     await page.waitForTimeout(300);
-    await page.click("#tab-taktik");
+    await page.click("#tab-lernen");
     await page.waitForTimeout(400);
     r.check("Nach dem Verlassen: Sitzung kann fortgesetzt werden (Rätsel 1 von 10)", /Rätsel 1 von 10/.test(await page.textContent("#taktik-fortsetzen-text")));
     await page.click("#btn-verwerfen");

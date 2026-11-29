@@ -27,7 +27,7 @@ const loadBand = (b) => JSON.parse(fs.readFileSync(path.join(ROOT, `data/puzzles
       store.update((d) => { d.taktik.staerke = s; d.taktik.eingestuft = e; });
     }, [s, eingestuft]);
   }
-  async function start(page, hash = "#/taktik") {
+  async function start(page, hash = "#/lernen") {
     await page.goto(url + "index.html" + hash);
     await page.waitForTimeout(500);
   }

@@ -5,7 +5,7 @@
 // - je Seite höchstens eine Überschrift und höchstens ein ausgefüllter Hauptknopf
 const { startServer, launch, newPage, reporter } = require("./lib.cjs");
 
-const SEITEN = ["heute", "taktik", "taktik/themen", "spielen", "spielen/vorteil", "spielen/grundmatt", "fortschritt", "einstellungen", "einstellungen/daten", "einstellungen/brett", "einstellungen/info"];
+const SEITEN = ["heute", "taktik", "taktik/themen", "spielen", "spielen/vorteil", "lernen/endspiel/grundmatt", "fortschritt", "einstellungen", "einstellungen/daten", "einstellungen/brett", "einstellungen/info"];
 
 async function beispieldaten(page) {
   await page.evaluate(async () => {

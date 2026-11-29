@@ -223,7 +223,7 @@ export function onShowStatistik() {
 export function initStatistik() {
   $("btn-stat-leer").addEventListener("click", () => {
     const aktion = $("btn-stat-leer").dataset.aktion;
-    if (aktion === "sitzung-fortsetzen") location.hash = "#/taktik";
+    if (aktion === "sitzung-fortsetzen") location.hash = "#/lernen";
     else startFromStatistik(aktion);
   });
   $("btn-standort").addEventListener("click", async () => {

@@ -14,17 +14,17 @@ const { startServer, launch, newPage, reporter } = require("./lib.cjs");
 
   {
     const { page } = await newPage(browser);
-    await page.goto(url + "index.html#/taktik");
+    await page.goto(url + "index.html#/lernen");
     await page.waitForTimeout(400);
     await setTaktik(page, "d.taktik.staerke = 800; d.taktik.eingestuft = true;");
     await page.reload();
     await page.waitForTimeout(500);
-    r.check("Taktik-Seite führt zur Themen-Übersicht (keine zweite Reihe von Reitern mehr)", (await page.locator("#page-taktik .subnav").count()) === 0 && (await page.locator('#taktik-start a[href="#/taktik/themen"]').count()) === 1);
+    r.check("Taktik-Seite führt zur Themen-Übersicht (keine zweite Reihe von Reitern mehr)", (await page.locator("#page-taktik .subnav").count()) === 0 && (await page.locator('#taktik-start a[href="#/lernen/themen"]').count()) === 1);
     await page.evaluate(() => { document.getElementById("taktik-optionen").open = true; });
-    await page.click('#taktik-start a[href="#/taktik/themen"]');
+    await page.click('#taktik-start a[href="#/lernen/themen"]');
     await page.waitForTimeout(300);
-    r.check("Themen-Seite sichtbar, Reiter Taktik markiert", await page.evaluate(() => !document.getElementById("page-themen").hidden && document.getElementById("tab-taktik").getAttribute("aria-current") === "page"));
-    r.check("Kopfzeile nennt 'Themen', der Zurück-Pfeil führt zur Taktik", (await page.textContent("#app-titel")) === "Themen" && (await page.getAttribute("#btn-zurueck", "href")) === "#/taktik");
+    r.check("Themen-Seite sichtbar, Reiter Taktik markiert", await page.evaluate(() => !document.getElementById("page-themen").hidden && document.getElementById("tab-lernen").getAttribute("aria-current") === "page"));
+    r.check("Kopfzeile nennt 'Themen', der Zurück-Pfeil führt zur Taktik", (await page.textContent("#app-titel")) === "Themen" && (await page.getAttribute("#btn-zurueck", "href")) === "#/lernen");
     const info = await page.evaluate(() => {
       const names = (id) => [...document.querySelectorAll(`#${id} .theme-row strong`)].map((e) => e.textContent);
       const rows = [...document.querySelectorAll(".theme-row")];
@@ -67,14 +67,14 @@ const { startServer, launch, newPage, reporter } = require("./lib.cjs");
   // laufende Sitzung: Hinweis
   {
     const { page } = await newPage(browser);
-    await page.goto(url + "index.html#/taktik");
+    await page.goto(url + "index.html#/lernen");
     await page.waitForTimeout(400);
     await setTaktik(page, "d.taktik.staerke = 800; d.taktik.eingestuft = true;");
     await page.reload();
     await page.waitForTimeout(500);
     await page.click("#btn-sitzung");
     await page.waitForSelector("#taktik-lauf:not([hidden])", { timeout: 20000 });
-    await page.goto(url + "index.html#/taktik/themen");
+    await page.goto(url + "index.html#/lernen/themen");
     await page.waitForTimeout(400);
     await page.click('.theme-row button[data-thema="pin"]');
     r.check("Läuft eine Sitzung: Hinweis, keine zweite Sitzung", /Es läuft gerade eine Sitzung/.test(await page.textContent("#themen-meldung")));

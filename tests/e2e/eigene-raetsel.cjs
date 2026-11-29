@@ -110,7 +110,7 @@ const state = (page) => page.evaluate(async () => JSON.parse(JSON.stringify((awa
       d.taktik.karten["e-p-dame-6"].faellig = gestern;
     });
   }, await inTagen(-1));
-  await page.goto(url + "index.html#/taktik");
+  await page.goto(url + "index.html#/lernen");
   if (await page.isVisible("#btn-zus-zurueck")) await page.click("#btn-zus-zurueck");
   await page.waitForSelector("#btn-sitzung");
   await page.click("#btn-sitzung");
