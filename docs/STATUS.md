@@ -1,7 +1,7 @@
 # Status
 
 Diese Datei wird zu Beginn jeder Sitzung zuerst gelesen und nach jedem
-Abschnitt aktualisiert. Stand: 28.11.2026.
+Abschnitt aktualisiert. Stand: 29.11.2026.
 
 ## Nächste Schritte
 
@@ -38,6 +38,24 @@ Alle Tests: `tests/run-all.sh` (Logik, Python, Browser mit 390 px und Touch-Emul
 `QUICK=1` überspringt die langen Tests, sonst etwa 40 Minuten). Stand 19.11.2026: 151 Logik-Tests
 (davon 10 Kontrast-Tests), 31 Python-Tests und 575 Browser-Prüfungen in 30 Dateien, alle bestanden.
 Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/screenshots/`).
+
+## Lernpfad (Branch `claude/chess-learning-path-middlegame-wr51fe`, Pull Request 1: Teil A bis C)
+
+Ziel: Reiter "Lernen" mit drei Bereichen (Eröffnung, Mittelspiel, Endspiel), Lektionen (erst verstehen), Übungen und ruhigem Stand. Keine
+Sperren, keine Gamification. Pull Request 1 enthält Struktur, Lektionen-Format und Mittelspiel; Pull Request 2 (Endspiel, Eröffnung,
+Einführung) folgt nach dem "weiter".
+
+### Abschnitt 1: Lernstand und Speicherformat 8 (fertig)
+
+- `js/storage.js`: Speicherformat **Version 8** mit Migration 7 auf 8 (nur ein zusätzlicher Bereich `lernen`; alles andere unverändert).
+  `lernen.lektionen` (je Lektions-Id: erste Ansicht, zuletzt, Anzahl), `lernen.uebungen` (je Thema die letzten 10 Ergebnisse, daraus
+  "Übung: 7 von 10"), `lernen.sicherheit` (Durchgänge des Sicherheits-Checks, höchstens 20). Prüfung beim Import, Obergrenzen beim Speichern.
+  Alte Sicherungsdateien (Version 7 und älter) lassen sich weiter importieren; Export und Import nehmen den Lernstand mit.
+- `js/lernen.js`: Rechenlogik ohne DOM (gesehen markieren, Übungsstand, Sicherheits-Check). Eingetragen in `PRECACHE`; Cache-Version 4.
+- Getestet: 10 neue Logik-Tests `tests/unit/lernen.test.mjs` (Migration, Obergrenzen, Neuladen, Export und Import, ungültige Daten).
+  Alle 188 Logik-Tests bestehen.
+- **Anpassungen an alten Tests** (nur Zahl der Version): `tests/unit/storage.test.mjs` (Migration 6 auf 7 prüft die aktuelle Version),
+  `tests/e2e/daten.cjs`, `tests/e2e/pruefsets.cjs`, `tests/e2e/storage.cjs` (Version 8 statt 7).
 
 ## Phase 1 — Ein Brett, auf dem ich beide Seiten spielen kann
 

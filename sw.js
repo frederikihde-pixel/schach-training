@@ -6,7 +6,7 @@
 // Die Engine (vendor/stockfish/, etwa 1,8 MB) steht bewusst NICHT in PRECACHE: Sie wird erst beim ersten
 // Gebrauch geladen und dabei vom Netzwerk-zuerst-Zwischenspeicher unten für offline abgelegt.
 
-const CACHE_VERSION = 3;
+const CACHE_VERSION = 4;
 const CACHE_PREFIX = "schach-training-";
 const CACHE_NAME = `${CACHE_PREFIX}v${CACHE_VERSION}`;
 
@@ -41,6 +41,7 @@ const PRECACHE = [
   "./js/rating.js",
   "./js/pruefsets.js",
   "./js/leitner.js",
+  "./js/lernen.js",
   "./js/stats.js",
   "./js/session.js",
   "./js/puzzles.js",
