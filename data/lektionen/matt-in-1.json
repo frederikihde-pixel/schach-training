@@ -1,0 +1,63 @@
+{
+ "id": "matt-in-1",
+ "bereich": "mittelspiel",
+ "titel": "Matt in 1",
+ "thema": "mateIn1",
+ "uebung": true,
+ "bildschirme": [
+  {
+   "art": "idee",
+   "text": [
+    "Matt heißt: Der König steht im Schach und kann nicht entkommen.",
+    "Dann ist die Partie sofort zu Ende.",
+    "Prüfe vor jedem Zug, ob du Matt setzen kannst."
+   ]
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 0
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 1,
+   "aufgabe": "Du bist dran. Weiß setzt in einem Zug Matt."
+  },
+  {
+   "art": "merksatz",
+   "text": "Suche jeden Schachzug und frage: Kann der König noch entkommen?"
+  },
+  {
+   "art": "ende",
+   "uebung": true
+  }
+ ],
+ "beispiele": [
+  {
+   "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+   "zug": "d1d8",
+   "behauptung": {
+    "art": "matt_in_1"
+   },
+   "markiert": [
+    "d8",
+    "g8"
+   ],
+   "erklaerung": "Der Turm geht nach d8 und gibt Schach. Die eigenen Bauern versperren dem König die Flucht."
+  },
+  {
+   "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+   "zug": "h5f7",
+   "behauptung": {
+    "art": "matt_in_1"
+   },
+   "markiert": [
+    "e8",
+    "f7"
+   ],
+   "erklaerung": "Die Dame schlägt auf f7. Der Läufer auf c4 deckt sie, also kann der König nicht schlagen.",
+   "richtig": [
+    "h5f7"
+   ]
+  }
+ ]
+}

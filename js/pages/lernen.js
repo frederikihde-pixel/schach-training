@@ -113,3 +113,29 @@ export function initLernen() {
     if (a) a.querySelector("strong").textContent = bereichTitel(b.id);
   }
 }
+
+// ---------- Eine Lektion laden ----------
+
+const lektionen = new Map(); // id -> Promise<Lektion>
+
+// Lädt data/lektionen/<datei> laut Index. Wirft, wenn es die Lektion nicht gibt oder die Datei nicht lesbar ist.
+export async function ladeLektion(id) {
+  const liste = await ladeLektionenIndex();
+  const eintrag = liste.find((e) => e.id === id);
+  if (!eintrag) throw new Error("Diese Lektion gibt es nicht.");
+  if (!lektionen.has(id)) {
+    lektionen.set(
+      id,
+      fetch(`data/lektionen/${eintrag.datei}`)
+        .then((r) => {
+          if (!r.ok) throw new Error(String(r.status));
+          return r.json();
+        })
+        .catch((e) => {
+          lektionen.delete(id);
+          throw e;
+        }),
+    );
+  }
+  return lektionen.get(id);
+}

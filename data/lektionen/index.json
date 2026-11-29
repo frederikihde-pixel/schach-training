@@ -1,1 +1,61 @@
-{ "version": 1, "lektionen": [] }
+{
+ "version": 1,
+ "lektionen": [
+  {
+   "id": "matt-in-1",
+   "datei": "matt-in-1.json",
+   "bereich": "mittelspiel",
+   "titel": "Matt in 1",
+   "thema": "mateIn1",
+   "uebung": true
+  },
+  {
+   "id": "ungedeckte-figur",
+   "datei": "ungedeckte-figur.json",
+   "bereich": "mittelspiel",
+   "titel": "Ungedeckte Figur",
+   "thema": "hangingPiece",
+   "uebung": true
+  },
+  {
+   "id": "gabel",
+   "datei": "gabel.json",
+   "bereich": "mittelspiel",
+   "titel": "Gabel",
+   "thema": "fork",
+   "uebung": true
+  },
+  {
+   "id": "fesselung",
+   "datei": "fesselung.json",
+   "bereich": "mittelspiel",
+   "titel": "Fesselung",
+   "thema": "pin",
+   "uebung": true
+  },
+  {
+   "id": "spiess",
+   "datei": "spiess.json",
+   "bereich": "mittelspiel",
+   "titel": "Spieß",
+   "thema": "skewer",
+   "uebung": false
+  },
+  {
+   "id": "matt-in-2",
+   "datei": "matt-in-2.json",
+   "bereich": "mittelspiel",
+   "titel": "Matt in 2",
+   "thema": "mateIn2",
+   "uebung": true
+  },
+  {
+   "id": "abzugsangriff",
+   "datei": "abzugsangriff.json",
+   "bereich": "mittelspiel",
+   "titel": "Abzugsangriff",
+   "thema": "discoveredAttack",
+   "uebung": true
+  }
+ ]
+}

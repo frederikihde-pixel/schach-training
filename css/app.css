@@ -1390,3 +1390,22 @@ details.optionen > summary {
   color: var(--text-muted);
   white-space: nowrap;
 }
+
+/* Lektion */
+.lektion-text {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.lektion-merksatz {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.lk-seite {
+  margin: 0 0 8px;
+  padding: 0 16px;
+}

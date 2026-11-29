@@ -1,0 +1,71 @@
+{
+ "id": "fesselung",
+ "bereich": "mittelspiel",
+ "titel": "Fesselung",
+ "thema": "pin",
+ "uebung": true,
+ "bildschirme": [
+  {
+   "art": "idee",
+   "text": [
+    "Eine Fesselung hält eine Figur fest.",
+    "Hinter ihr steht der König oder eine wertvollere Figur.",
+    "Steht der König dahinter, darf die Figur gar nicht ziehen."
+   ]
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 0
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 1,
+   "aufgabe": "Du bist dran. Fessle eine Figur."
+  },
+  {
+   "art": "merksatz",
+   "text": "Gefesselte Figuren sind schwach, denn sie können nicht frei ziehen."
+  },
+  {
+   "art": "ende",
+   "uebung": true
+  }
+ ],
+ "beispiele": [
+  {
+   "fen": "5b2/2k5/6pp/3pP3/3N1P2/6P1/8/6K1 b - - 2 37",
+   "zug": "f8c5",
+   "behauptung": {
+    "art": "fesselung",
+    "angreifer": "c5",
+    "gefesselt": "d4",
+    "dahinter": "g1"
+   },
+   "markiert": [
+    "c5",
+    "d4",
+    "g1"
+   ],
+   "erklaerung": "Der Läufer geht nach c5. Der Springer auf d4 ist gefesselt. Zieht er weg, steht der König im Schach."
+  },
+  {
+   "fen": "8/5b2/5k2/3r3p/4pQ2/3p3P/5KP1/8 b - - 3 51",
+   "zug": "d5f5",
+   "behauptung": {
+    "art": "fesselung",
+    "angreifer": "f5",
+    "gefesselt": "f4",
+    "dahinter": "f2"
+   },
+   "markiert": [
+    "f2",
+    "f4",
+    "f5"
+   ],
+   "erklaerung": "Der Turm geht nach f5. Die Dame auf f4 ist gefesselt, denn hinter ihr steht der König auf f2.",
+   "richtig": [
+    "d5f5"
+   ]
+  }
+ ]
+}

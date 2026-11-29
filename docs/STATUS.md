@@ -95,6 +95,32 @@ Einführung) folgt nach dem "weiter".
   `weiterleitungen` erwarten die Leiste "Heute, Lernen, Spielen, Fortschritt"; `spielen` erwartet nur noch die Karte "Vorteil verwerten"; `leer` erwartet den Knopf
   "Rätsel-Sitzung" statt "Sitzung starten".
 
+### Abschnitt 4: Mittelspiel, Lektionen und Übungen (fertig; Sicherheits-Check folgt in Abschnitt 5)
+
+- **Lektionen-Ansicht** (`#/lernen/lektion/<id>`, `js/pages/lektion.js`): Bildschirm 1 Idee (3 kurze Sätze), 2 Beispiel mit "Zug zeigen" (der Zug wird
+  abgespielt, die betroffenen Felder werden gelb umrandet, die Erklärung erscheint; "Noch einmal" stellt die Stellung wieder her), 3 "Du bist dran" (der Nutzer zieht
+  selbst; jeder Zug aus `richtig` zählt; ein falscher Zug wird ruhig zurückgenommen, nach zwei falschen Versuchen erscheint "Lösung zeigen"), 4 Merksatz, 5 "Üben"
+  oder "Später" (bei Lektionen ohne Übung "Fertig"). "Zurück" und "Weiter" gehen jederzeit. Gesehen wird gespeichert, sobald der letzte Bildschirm erreicht ist.
+  Dasselbe Chessground-Brett und dieselben Designs wie überall (`keepBoundsFresh`).
+- **Sieben Lektionen** unter `data/lektionen/` (in der Vorab-Liste des Service Workers): Matt in 1, Ungedeckte Figur, Gabel, Fesselung, Spieß, Matt in 2,
+  Abzugsangriff; je 2 Beispiele (eines zum Zeigen, eines als Aufgabe). Die Dateien entstanden mit einem einmaligen Hilfsskript; `markiert` (betroffene Felder) und
+  `richtig` (alle Züge höchstens 50 Centipawn schlechter als der beste) kommen aus der Prüfung, nicht aus meiner Schätzung.
+- **Übungen** (`#/lernen/uebung/<thema>`): startet eine Sitzung mit Themenfilter (Gabel `fork` und so weiter) mit der bisherigen Sitzungslogik; die Adresse wird ersetzt,
+  damit "Zurück" nichts neu startet. Ohne Einstufung steht ein ruhiger Hinweis ("Mache zuerst die Einstufung"). Jedes Rätsel einer Sitzung mit Themenfilter zählt in
+  `lernen.uebungen` (letzte 10, daraus "Übung: 7 von 10"); die Taktikstärke wird davon nicht anders berührt als bei jeder Sitzung.
+- **Spieß hat keine Übung:** nur 148 Rätsel in den Bändern 400 bis 900 (Mindestzahl 150). Abzugsangriff hat 156 (knapp darüber), Fesselung 488, Gabel 692,
+  ungedeckte Figur 808, Matt in 2 1417, Matt in 1 2268. Das Prüfwerkzeug erzwingt diese Regel.
+- **Maschinelle Prüfung (Pflicht):** 7 Lektionen, 14 Beispiele, alle bestanden. **Ersetzt werden mussten:** 1 Beispiel nach der Prüfung (die Aufgabe "Matt in 1"
+  mit Dame und König gegen König: Stockfish zählt 24 Züge als gleich gut, weil jeder Zug zum Matt führt; ersetzt durch den Schäfermatt-Zug Dame auf f7). Davor
+  habe ich beim Entwerfen vier Stellungen verworfen, bevor sie in die Datei kamen (zwei Endspiele ohne Gewinn: Läufer gegen Springer ist Remis, die Gabel Springer
+  gegen König und Turm tauscht nur den Turm gegen den Springer; Gabel mit zwei Türmen für Schwarz; eine Fesselung ohne klaren Gewinn). `tools/finde_beispiele.mjs`
+  (Suche nach Kandidaten in den Rätselbändern, mit Engine-Prüfung) lieferte die Stellungen für Fesselung, Spieß, Abzugsangriff und Matt in 2.
+- **Fachliche Aussagen in den Lektionen** sind entweder aus der Stellung berechnet (Gabel, Fesselung, Matt ...) oder allgemein anerkannt. Der Satz "Der Springer
+  gabelt oft, weil er in L-Form springt" ist eine allgemeine Aussage; bitte prüfen (Liste "Entscheidungen von mir").
+- Getestet: `tests/e2e/lektionen.cjs` (40 Prüfungen: alle Bildschirme der Gabel, Zug zeigen mit Markierung und richtigem Feld, Aufgabe falsch, richtig und Lösung zeigen,
+  Lernstand, Neuladen, Reihenfolge im Mittelspiel, jede Lektion höchstens 5 Bildschirme ohne Überlauf mit Tippflächen ab 44 px, Üben mit und ohne Einstufung, Zählung
+  der Übung, unbekannte Lektion), `tools/pruefe_lektionen.mjs` im Gesamtlauf.
+
 ## Phase 1 — Ein Brett, auf dem ich beide Seiten spielen kann
 
 **Fertig:**

@@ -4,7 +4,7 @@
 // berechnet (tools/lektionen-lib.mjs); der Aufbau der Rätsel: Der erste Zug in "zuege" ist der Gegnerzug, die Stellung für das Beispiel ist die
 // nach diesem Zug. Das Ergebnis sind Kandidaten; ob sie in eine Lektion kommen, entscheidet danach tools/pruefe_lektionen.mjs (mit Engine).
 //
-// Aufruf: node tools/finde_beispiele.mjs --art=gabel [--max=12] [--max-rating=700] [--nur-ein-zug] [--mit-engine]
+// Aufruf: node tools/finde_beispiele.mjs --art=gabel [--max=12] [--max-rating=700] [--nur-ein-zug] [--mit-engine] [--figur=n] [--max-figuren=10]
 import fs from "node:fs";
 import path from "node:path";
 import { Chess } from "../vendor/chess.js/chess.js";
@@ -67,18 +67,23 @@ async function main() {
   const maxRating = Number(wert("max-rating", 700));
   const nurEinZug = args.includes("--nur-ein-zug");
   const mitEngine = args.includes("--mit-engine");
+  const figur = wert("figur", "");
+  const maxFiguren = Number(wert("max-figuren", 99));
   const kandidaten = [];
   for (const band of [400, 500, 600, 700, 800, 900]) {
     if (band > maxRating) break;
     const roh = JSON.parse(fs.readFileSync(path.join(WURZEL, "data/puzzles", `band-${band}.json`), "utf8")).raetsel;
     for (const [id, fen, zuege, rating, themen] of roh) {
       if (!themen.includes(THEMA[art]) || rating > maxRating) continue;
+      if (fen.split(" ")[0].replace(/[^a-zA-Z]/g, "").length > maxFiguren) continue;
       const liste = zuege.split(" ");
       if (nurEinZug && liste.length !== 2) continue;
       try {
         const c = new Chess(fen);
         c.move({ from: liste[0].slice(0, 2), to: liste[0].slice(2, 4), promotion: liste[0][4] });
         const ab = leiteAb(c.fen(), liste[1], art);
+        const gezogen = c.get(liste[1].slice(0, 2));
+        if (figur && (!gezogen || gezogen.type !== figur)) continue;
         if (ab) kandidaten.push({ puzzle: id, rating, fen: c.fen(), zug: liste[1], zuegeInRaetsel: liste.length - 1, ...ab });
       } catch (e) {
         /* Rätsel passt nicht, überspringen */

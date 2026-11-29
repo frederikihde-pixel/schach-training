@@ -12,6 +12,7 @@ import { recordAttempt, finishSession, applyPlacement, recordStandort } from "..
 import { themeLabel, allThemes } from "../themes.js";
 import { pruefsetName } from "../pruefsets.js";
 import { denkhilfeAktiv, DENKHILFE_TEXT } from "../denkhilfe.js";
+import { registriereUebung } from "../lernen.js";
 
 const $ = (id) => document.getElementById(id);
 const today = () => dayKey(store.now());
@@ -242,6 +243,12 @@ export function practiceTheme(tag) {
   location.hash = "#/lernen";
 }
 
+// Aus dem Lernpfad: eine Sitzung nur mit diesem Thema ("Üben"). Ersetzt die Adresse, damit "Zurück" nicht gleich wieder startet.
+export function startThemenUebung(tag) {
+  pendingTheme = tag;
+  location.replace("#/lernen");
+}
+
 // ---------- Ablauf ----------
 
 // Gilt die Denkhilfe jetzt? (Einstellung, erste 10 Rätsel überhaupt, Stärke unter 900)
@@ -333,6 +340,8 @@ async function runLoop() {
             placement: cur.typ === "einstufung",
           });
         }
+        // Themen-Übung (Sitzung mit Themenfilter): Das Ergebnis zählt für "Übung: 7 von 10" im Lernpfad. Die Stärke ist davon unberührt.
+        if (cur.typ === "sitzung" && cur.filter) registriereUebung(d, cur.filter, result.solved, store.now());
         cur.ergebnisse.push({ id: item.puzzle.id, themen: item.puzzle.themen, ok: result.solved, ms: result.ms, art: item.art });
         if (cur.typ === "einstufung") cur.placement.push({ target: item.target, rating: item.puzzle.rating, solved: result.solved });
         cur.index += 1;
@@ -480,6 +489,7 @@ export function onShowTaktik() {
     pendingTheme = null;
     $("sel-thema").value = tag;
     if (!taktik().aktiv && taktik().eingestuft) startSitzung();
+    else if (!taktik().eingestuft) setMessage("Für die Übung braucht die App deine Taktikstärke. Mache zuerst die Einstufung.");
   }
 }
 

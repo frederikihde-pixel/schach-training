@@ -122,6 +122,34 @@
         </div>
       </div>
 
+      <div id="page-lektion" class="page" hidden>
+        <div class="page-inner stack-gross">
+          <p id="lk-fehler" class="message error" role="alert" hidden></p>
+          <div id="lk-inhalt" class="stack-gross" hidden>
+            <p id="lk-fortschritt" class="muted" aria-live="polite"></p>
+            <div id="lk-text" class="stack"></div>
+          </div>
+        </div>
+        <div id="lk-brett" hidden>
+          <p id="lk-seite" class="muted lk-seite"></p>
+          <div class="board-row">
+            <div class="board-wrap">
+              <div id="lk-board" class="board"></div>
+            </div>
+          </div>
+        </div>
+        <div class="page-inner stack-gross">
+          <p id="lk-meldung" class="run-message" role="status" aria-live="polite"></p>
+          <div class="stack">
+            <button id="lk-zeigen" type="button" class="btn-haupt" hidden>Zug zeigen</button>
+            <button id="lk-ueben" type="button" class="btn-haupt" hidden>Üben</button>
+            <button id="lk-weiter" type="button" class="btn-haupt">Weiter</button>
+            <button id="lk-loesung" type="button" hidden>Lösung zeigen</button>
+            <button id="lk-zurueck" type="button" class="btn-quiet">Zurück</button>
+          </div>
+        </div>
+      </div>
+
       <div id="page-taktik" class="page" hidden>
         <div id="taktik-start" class="page-inner stack-gross">
           <p id="taktik-staerke" class="strength"></p>
