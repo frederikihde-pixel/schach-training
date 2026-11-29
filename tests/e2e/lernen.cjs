@@ -99,18 +99,18 @@ const ueberlauf = (page) => page.evaluate(() => document.documentElement.scrollW
   await p2.goto(s2srv.url + "index.html#/lernen/mittelspiel");
   await p2.waitForSelector("#bereich-schritte .schritt");
   const l1 = await p2.evaluate(() => [...document.querySelectorAll("#bereich-schritte .schritt")].map((b) => b.textContent.replace(/\s+/g, " ").trim()));
-  r.check("Mittelspiel: Lektionen und Übungen in Reihenfolge; Spieß hat nur die Lektion (keine Übung)", JSON.stringify(l1) === JSON.stringify(["Gabel, Lektion neu", "Gabel, Übung neu", "Spieß, Lektion neu"]), JSON.stringify(l1));
-  r.check("Hauptknopf: Weiter: Gabel, Lektion", await p2.evaluate(() => document.getElementById("bereich-weiter").textContent.trim() === "Weiter: Gabel, Lektion"));
+  r.check("Mittelspiel: Sicherheits-Check zuerst, dann Lektionen und Übungen in Reihenfolge; Spieß hat nur die Lektion (keine Übung)", JSON.stringify(l1) === JSON.stringify(["Sicherheits-Check neu", "Gabel, Lektion neu", "Gabel, Übung neu", "Spieß, Lektion neu"]), JSON.stringify(l1));
+  r.check("Hauptknopf: Weiter: Sicherheits-Check (erster offener Schritt)", await p2.evaluate(() => document.getElementById("bereich-weiter").textContent.trim() === "Weiter: Sicherheits-Check"));
   await p2.evaluate(async () => {
     const { store } = await import("./js/storage.js");
-    const { markiereGesehen, registriereUebung } = await import("./js/lernen.js");
-    store.update((d) => { markiereGesehen(d, "gabel"); [1, 1, 1, 0].forEach((ok) => registriereUebung(d, "fork", !!ok)); });
+    const { markiereGesehen, registriereUebung, registriereSicherheit } = await import("./js/lernen.js");
+    store.update((d) => { registriereSicherheit(d, 7, 10); markiereGesehen(d, "gabel"); [1, 1, 1, 0].forEach((ok) => registriereUebung(d, "fork", !!ok)); });
   });
   await p2.reload();
   await p2.waitForSelector("#bereich-schritte .schritt");
   const l2 = await p2.evaluate(() => ({ s: [...document.querySelectorAll("#bereich-schritte .schritt")].map((b) => b.textContent.replace(/\s+/g, " ").trim()), w: document.getElementById("bereich-weiter").textContent.trim(), st: document.getElementById("bereich-stand").textContent }));
-  r.check("nach Lernstand: 'gesehen', 'Übung: 3 von 4', empfohlen ist die Übung (erst ab 10 erledigt)", JSON.stringify(l2.s) === JSON.stringify(["Gabel, Lektion gesehen", "Gabel, Übung Übung: 3 von 4", "Spieß, Lektion neu"]) && l2.w === "Weiter: Gabel, Übung", JSON.stringify(l2));
-  r.check("Stand der Bereichsseite: '1 von 3 Schritten erledigt'", l2.st === "1 von 3 Schritten erledigt", l2.st);
+  r.check("nach Lernstand: 'gesehen', 'Übung: 3 von 4', empfohlen ist die Übung (erst ab 10 erledigt)", JSON.stringify(l2.s) === JSON.stringify(["Sicherheits-Check Zuletzt: 7 von 10", "Gabel, Lektion gesehen", "Gabel, Übung Übung: 3 von 4", "Spieß, Lektion neu"]) && l2.w === "Weiter: Gabel, Übung", JSON.stringify(l2));
+  r.check("Stand der Bereichsseite: '2 von 4 Schritten erledigt'", l2.st === "2 von 4 Schritten erledigt", l2.st);
   r.check("keine Skriptfehler (mit Lektionen)", e2.length === 0, e2.join(" | "));
   await b2.close();
   s2srv.server.close();

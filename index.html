@@ -150,6 +150,46 @@
         </div>
       </div>
 
+      <div id="page-sicherheit" class="page" hidden>
+        <div id="si-start" class="page-inner stack-gross">
+          <p>Der häufigste Fehler: eine Figur ungedeckt lassen oder eine Drohung übersehen. Hier übst du, beides zu sehen.</p>
+          <p class="muted">Zehn Aufgaben, die leichten zuerst. Es gibt keine Zeitnot.</p>
+          <p id="si-zuletzt" class="muted"></p>
+          <button id="si-start-btn" type="button" class="btn-haupt">Durchgang starten</button>
+          <p id="si-meldung" class="message" role="status" aria-live="polite"></p>
+        </div>
+
+        <div id="si-lauf" hidden>
+          <div class="page-inner">
+            <p id="si-fortschritt" class="muted" aria-live="polite"></p>
+            <p id="si-frage" class="lektion-text"></p>
+            <p id="si-seite" class="muted"></p>
+          </div>
+          <div class="board-row">
+            <div class="board-wrap">
+              <div id="si-board" class="board"></div>
+            </div>
+          </div>
+          <div class="page-inner stack-gross">
+            <div id="si-optionen" class="stack" hidden>
+              <button type="button" class="si-option" data-nr="0"></button>
+              <button type="button" class="si-option" data-nr="1"></button>
+              <button type="button" class="si-option" data-nr="2"></button>
+            </div>
+            <p id="si-rueckmeldung" class="run-message" role="status" aria-live="polite"></p>
+            <button id="si-fertig" type="button" class="btn-haupt">Fertig</button>
+            <button id="si-weiter" type="button" class="btn-haupt" hidden>Weiter</button>
+          </div>
+        </div>
+
+        <div id="si-ende" class="page-inner stack-gross" hidden>
+          <p id="si-ergebnis" class="strength"></p>
+          <p id="si-ende-text" class="muted"></p>
+          <button id="si-nochmal" type="button" class="btn-haupt">Noch ein Durchgang</button>
+          <a class="btn-link-quiet" href="#/lernen/mittelspiel">Zurück zum Mittelspiel</a>
+        </div>
+      </div>
+
       <div id="page-taktik" class="page" hidden>
         <div id="taktik-start" class="page-inner stack-gross">
           <p id="taktik-staerke" class="strength"></p>

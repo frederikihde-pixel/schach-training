@@ -121,6 +121,31 @@ Einführung) folgt nach dem "weiter".
   Lernstand, Neuladen, Reihenfolge im Mittelspiel, jede Lektion höchstens 5 Bildschirme ohne Überlauf mit Tippflächen ab 44 px, Üben mit und ohne Einstufung, Zählung
   der Übung, unbekannte Lektion), `tools/pruefe_lektionen.mjs` im Gesamtlauf.
 
+### Abschnitt 5: Sicherheits-Check (fertig, braucht keine Engine)
+
+- Seite `#/lernen/mittelspiel/sicherheit` (`js/pages/sicherheit.js`), erster Schritt im Mittelspiel. Ein Durchgang hat 10 Aufgaben, **leichte zuerst** (Stufe 1, 2, 3
+  nach Rätselwertung und Zahl der Figuren), abwechselnd **A** ("Tippe alle Figuren von dir an, die der Gegner schlagen kann, ohne etwas zu verlieren"; Bauern
+  zählen nicht; ist keine in Gefahr, gleich "Fertig") und **B** ("Welcher Zug des Gegners droht?", drei Züge in einfachem Deutsch zur Auswahl). Rückmeldung am
+  Brett: bei A grüner Ring (getroffen), gelb (übersehen), rot (zu viel angetippt) und je Figur ein Satz ("Der Springer auf c3 war in Gefahr (ungedeckt)"); bei B
+  grüner Pfeil für die Drohung, roter Pfeil für die gewählte falsche Antwort. Ergebnis ruhig als "7 von 10". Ein Durchgang wird nicht gespeichert, bis er fertig ist.
+- **Rechnung** (`js/sicherheit.js`, ohne DOM): Der Spieler ist am Zug; für die Rechnung bekommt der Gegner gedanklich den Zug (nicht möglich, wenn der Spieler im Schach
+  steht). "In Gefahr" heißt: Der Gegner gewinnt auf dem Feld Material, wenn beide Seiten richtig weiterschlagen (Tauschrechnung mit den **legalen** Zügen von chess.js,
+  also mit Fesselungen und weiteren Angreifern; Werte Bauer 1, Springer und Läufer 3, Turm 5, Dame 9). Das deckt "ungedeckt" und "zu schwach gedeckt" ab (zum Beispiel
+  Springer vom Läufer gedeckt, aber vom Bauern angegriffen). Die Drohung bei B ist der Zug des Gegners mit dem höchsten Gewinn (Matt in 1 zählt am meisten); die zwei
+  anderen Auswahlzüge gewinnen nichts und geben kein Schach.
+- **Stellungen:** 96 Stellungen in `data/lektionen/sicherheit.json` (32 je Stufe), gewählt mit `tools/baue_sicherheit.mjs` aus den Rätselbändern 400 bis 900 (Stellung nach dem
+  Gegnerzug; Lichess, CC0); davon 72 mit Aufgabe B und 30 ohne Figur in Gefahr (damit "keine" nicht von selbst klar ist). Gespeichert sind nur Stellung, Id und Stufe; die
+  Antworten rechnet die App aus. Leichte Stellungen haben höchstens 14 Figuren. Stellungen der letzten zwei Durchgänge werden gemieden (Ids werden mitgespeichert).
+- **Eigene Partien:** Gibt es gespeicherte Partien, kommen bis zu 2 Aufgaben je Durchgang aus Stellungen vor einem eigenen Zug (ab Halbzug 8), in denen eine Figur in Gefahr ist
+  ("aus deiner Partie" steht über der Aufgabe). Partien ohne solche Stellung ändern nichts.
+- **Bekannte Grenzen:** Die Tauschrechnung kennt keine Drohungen im Voraus (Gabel nach einem Zug), nur das direkte Schlagen und Matt in 1. Bauern sind aus A ausgenommen, weil
+  fast jede Stellung ungedeckte Bauern hat und die Aufgabe sonst unübersichtlich wird (steht in der Aufgabe).
+- Getestet: 18 Logik-Tests `sicherheit.test.mjs` (bekannte Stellungen: ungedeckt, gedeckt, vom Bauern angegriffen, zweimal angegriffen, gefesselter Angreifer, Schach, Drohung
+  Matt und Schlagen, Ablenker, Zugtexte, Durchgang, eigene Partien), 6 Logik-Tests `sicherheit-daten.test.mjs` (mindestens 60 Stellungen, Stufen, Angaben stimmen mit der
+  Rechnung überein), `tests/e2e/sicherheit.cjs` (25 Prüfungen: A und B richtig und falsch mit Rückmeldung am Brett, "7 von 10", Lernstand, andere Stellungen im zweiten
+  Durchgang, Neuladen, eigene Partie, echte Daten).
+- **Anpassungen an Tests:** `lernpfad.test.mjs`, `lernen.cjs` und `lektionen.cjs` erwarten den Sicherheits-Check als ersten Schritt im Mittelspiel.
+
 ## Phase 1 — Ein Brett, auf dem ich beide Seiten spielen kann
 
 **Fertig:**

@@ -1409,3 +1409,29 @@ details.optionen > summary {
   margin: 0 0 8px;
   padding: 0 16px;
 }
+
+/* Sicherheits-Check */
+.si-option {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  text-align: left;
+  line-height: 1.35;
+}
+
+.si-option[data-ergebnis="richtig"] {
+  border-color: var(--focus);
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.si-option[data-ergebnis="falsch"] {
+  border-color: var(--danger);
+}
+
+.si-option:disabled {
+  color: var(--text);
+  opacity: 1;
+  cursor: default;
+}

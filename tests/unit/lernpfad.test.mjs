@@ -18,8 +18,8 @@ test("Bereiche: drei, Empfehlung beginnt im Mittelspiel", () => {
   assert.equal(EMPFEHLUNG[0], "mittelspiel");
 });
 
-test("Schritte: Lektion, dann Übung (nur mit Übung), in der Reihenfolge der Liste", () => {
-  assert.deepEqual(schritteFuer("mittelspiel", INDEX).map((s) => s.id), ["lektion:matt-in-1", "uebung:mateIn1", "lektion:gabel", "uebung:fork", "lektion:spiess"]);
+test("Schritte: im Mittelspiel zuerst der Sicherheits-Check, dann Lektion und Übung (nur mit Übung) in der Reihenfolge der Liste", () => {
+  assert.deepEqual(schritteFuer("mittelspiel", INDEX).map((s) => s.id), ["sicherheit", "lektion:matt-in-1", "uebung:mateIn1", "lektion:gabel", "uebung:fork", "lektion:spiess"]);
   assert.deepEqual(schritteFuer("eroeffnung", INDEX).map((s) => s.titel), ["Die drei Ziele, Lektion"]);
   assert.deepEqual(schritteFuer("eroeffnung", []), []);
 });
@@ -32,7 +32,7 @@ test("Endspiel ohne eingebundene Lektionen: die beiden Grundmatt-Übungen", () =
 
 test("Status: neu, gesehen, Übung x von y; Übung ist ab 10 Rätseln erledigt", () => {
   const d = neu();
-  const [lektion, uebung] = schritteFuer("mittelspiel", INDEX);
+  const [lektion, uebung] = schritteFuer("mittelspiel", INDEX).filter((s) => s.art !== "sicherheit");
   assert.deepEqual(schrittStatus(d, lektion), { wort: "neu", erledigt: false, begonnen: false });
   markiereGesehen(d, "matt-in-1");
   assert.equal(schrittStatus(d, lektion).wort, "gesehen");
@@ -64,6 +64,8 @@ test("Sicherheits-Check: erledigt nach dem ersten Durchgang, zeigt das letzte Er
 
 test("Empfehlung: erster nicht erledigter Schritt, bereichsübergreifend zuerst Mittelspiel; es gibt keine Sperre", () => {
   const d = neu();
+  assert.equal(empfohlenerSchritt(d, INDEX).schritt.id, "sicherheit");
+  registriereSicherheit(d, 6, 10);
   assert.equal(empfohlenerSchritt(d, INDEX).schritt.id, "lektion:matt-in-1");
   markiereGesehen(d, "matt-in-1");
   assert.equal(empfohlenerSchritt(d, INDEX).schritt.id, "uebung:mateIn1");
@@ -79,6 +81,8 @@ test("Empfehlung: erster nicht erledigter Schritt, bereichsübergreifend zuerst 
 
 test("Empfehlung ist null, wenn alles erledigt ist", () => {
   const d = neu();
+  assert.equal(empfohlenerSchritt(d, []).schritt.id, "sicherheit");
+  registriereSicherheit(d, 6, 10);
   assert.equal(empfohlenerSchritt(d, []).bereich, "endspiel"); // nur die Grundmatts sind offen
   for (let i = 0; i < 10; i++) d.spielen.versuche.push({ modus: "grundmatt", art: i % 2 ? "dame" : "turm", matt: true });
   assert.equal(empfohlenerSchritt(d, []), null);
@@ -90,7 +94,7 @@ test("Stand der Karte: 'Noch nicht begonnen' oder 'x von y Schritten erledigt'",
   assert.equal(kartenStand(d, schritte), "Noch nicht begonnen");
   assert.equal(kartenStand(d, []), "Noch nicht begonnen");
   registriereUebung(d, "fork", false);
-  assert.equal(kartenStand(d, schritte), "0 von 5 Schritten erledigt");
+  assert.equal(kartenStand(d, schritte), "0 von 6 Schritten erledigt");
   markiereGesehen(d, "matt-in-1");
-  assert.equal(kartenStand(d, schritte), "1 von 5 Schritten erledigt");
+  assert.equal(kartenStand(d, schritte), "1 von 6 Schritten erledigt");
 });

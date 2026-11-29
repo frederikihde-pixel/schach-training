@@ -71,9 +71,9 @@ const lernstand = (page) => page.evaluate(async () => { const { store } = await 
   await page.reload();
   await page.waitForSelector("#bereich-schritte .schritt");
   r.check("nach Neuladen: Gabel weiter 'gesehen', die anderen 'neu'", /Gabel, Lektion\s+gesehen/.test(await text(page, "bereich-schritte")) && /Matt in 1, Lektion\s+neu/.test(await text(page, "bereich-schritte")));
-  r.check("Hauptknopf: Weiter: Matt in 1, Lektion (erster offener Schritt, keine Sperren)", (await text(page, "bereich-weiter")) === "Weiter: Matt in 1, Lektion");
+  r.check("Hauptknopf: Weiter: Sicherheits-Check (erster offener Schritt, keine Sperren)", (await text(page, "bereich-weiter")) === "Weiter: Sicherheits-Check");
   const reihenfolge = await page.evaluate(() => [...document.querySelectorAll("#bereich-schritte .schritt span:first-child")].map((s) => s.textContent));
-  r.check("Reihenfolge: Matt in 1, Ungedeckte Figur, Gabel, Fesselung, Spieß (nur Lektion), Matt in 2, Abzugsangriff", reihenfolge.join("|") === "Matt in 1, Lektion|Matt in 1, Übung|Ungedeckte Figur, Lektion|Ungedeckte Figur, Übung|Gabel, Lektion|Gabel, Übung|Fesselung, Lektion|Fesselung, Übung|Spieß, Lektion|Matt in 2, Lektion|Matt in 2, Übung|Abzugsangriff, Lektion|Abzugsangriff, Übung", reihenfolge.join("|"));
+  r.check("Reihenfolge: Sicherheits-Check, Matt in 1, Ungedeckte Figur, Gabel, Fesselung, Spieß (nur Lektion), Matt in 2, Abzugsangriff", reihenfolge.join("|") === "Sicherheits-Check|Matt in 1, Lektion|Matt in 1, Übung|Ungedeckte Figur, Lektion|Ungedeckte Figur, Übung|Gabel, Lektion|Gabel, Übung|Fesselung, Lektion|Fesselung, Übung|Spieß, Lektion|Matt in 2, Lektion|Matt in 2, Übung|Abzugsangriff, Lektion|Abzugsangriff, Übung", reihenfolge.join("|"));
   await page.tap('.schritt[data-schritt="lektion:spiess"]');
   await page.waitForSelector("#lk-inhalt:not([hidden])");
   for (let i = 0; i < 4; i++) await page.tap("#lk-weiter");

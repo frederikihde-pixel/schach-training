@@ -33,8 +33,9 @@ export function uebungStand(state, thema) {
   return { von: liste.length, richtig: liste.filter((x) => x.ok).length };
 }
 
-export function registriereSicherheit(state, richtig, von, jetzt = new Date()) {
-  state.lernen.sicherheit.push({ t: jetzt.toISOString(), richtig, von });
+// ids: Ids der gestellten Stellungen (damit der nächste Durchgang andere nimmt).
+export function registriereSicherheit(state, richtig, von, jetzt = new Date(), ids = []) {
+  state.lernen.sicherheit.push({ t: jetzt.toISOString(), richtig, von, ids });
   if (state.lernen.sicherheit.length > LERNEN_CAPS.sicherheit) state.lernen.sicherheit.splice(0, state.lernen.sicherheit.length - LERNEN_CAPS.sicherheit);
 }
 

@@ -8,6 +8,7 @@ import { initFortschrittSeite, onShowFortschrittSeite } from "./pages/fortschrit
 import { onShowThemen } from "./pages/themen.js";
 import { initLernen, onShowLernenKarten, onShowBereich } from "./pages/lernen.js";
 import { initLektion, onShowLektion } from "./pages/lektion.js";
+import { initSicherheit, onShowSicherheit } from "./pages/sicherheit.js";
 import { onShowEinstellungen, initEinstellungen } from "./pages/einstellungen.js";
 import { initSpielen, onShowSpielen } from "./pages/spielen.js";
 import { initHeute, onShowHeute } from "./pages/heute.js";
@@ -26,6 +27,7 @@ addRoute("lernen/eroeffnung", { page: "page-bereich", tab: "lernen", title: "ErÃ
 addRoute("lernen/mittelspiel", { page: "page-bereich", tab: "lernen", title: "Mittelspiel", onShow: onShowBereich, parent: "lernen" });
 addRoute("lernen/lektion", { page: "page-lektion", tab: "lernen", title: "Lektion", onShow: onShowLektion, prefix: true, parent: "lernen" });
 addRoute("lernen/uebung", { page: "page-taktik", tab: "lernen", title: "Lernen", onShow: (p) => startThemenUebung(p.split("/")[2]), prefix: true, parent: "lernen" });
+addRoute("lernen/mittelspiel/sicherheit", { page: "page-sicherheit", tab: "lernen", title: "Sicherheits-Check", onShow: onShowSicherheit, parent: "lernen/mittelspiel" });
 addRoute("lernen/endspiel", { page: "page-bereich", tab: "lernen", title: "Endspiel", onShow: onShowBereich, parent: "lernen" });
 addRoute("spielen", { page: "page-spielen", tab: "spielen", title: "Spielen", onShow: onShowSpielen });
 addRoute("spielen/vorteil", { page: "page-spielen", tab: "spielen", title: "Vorteil verwerten", onShow: onShowSpielen, parent: "spielen" });
@@ -68,6 +70,7 @@ initDaten();
 initTaktik();
 initLernen();
 initLektion();
+initSicherheit();
 initSpielen();
 initHeute();
 initRueckblick();

@@ -23,6 +23,8 @@ export const bereichTitel = (id) => (BEREICHE.find((b) => b.id === id) || {}).ti
 // Schritt: { id, art: "lektion" | "uebung" | "grundmatt", titel, lektionId?, thema?, grundmatt? }
 export function schritteFuer(bereich, index = []) {
   const schritte = [];
+  // Der Sicherheits-Check (Trainer ohne Engine) steht am Anfang des Mittelspiels.
+  if (bereich === "mittelspiel") schritte.push({ id: "sicherheit", art: "sicherheit", titel: "Sicherheits-Check" });
   for (const l of index.filter((x) => x.bereich === bereich)) {
     schritte.push({ id: `lektion:${l.id}`, art: "lektion", titel: `${l.titel}, Lektion`, lektionId: l.id });
     if (l.uebung && l.uebungsart && l.uebungsart.startsWith("grundmatt-")) {
