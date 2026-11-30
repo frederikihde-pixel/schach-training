@@ -76,6 +76,16 @@ Mangel: Die Übung sagte "Richtig. Dieser Zug dient keinem der drei Ziele (Mitte
 - Getestet: `tests/unit/entwicklung-rueckmeldung.test.mjs` (alle drei Fälle und **alle legalen Züge in allen 47 Stellungen**: nie "Richtig." mit "keinem der drei Ziele", Pfeilfarben, Beispielzug richtig und mit Ziel), `tests/e2e/entwicklung.cjs` (24 Prüfungen, neu: spielbar gelb und grün, nicht gut rot und grün,
   Lernstand, 44 px, kein Überlauf); angepasst `eroeffnung.test.mjs` (`zielSatz` ohne Ziel gleich `null`).
 
+### Abschnitt 3: ähnliche Aussagen, die zusammen nicht stimmen (nur gefunden, nicht geändert)
+
+Geprüft: `js/pages/lektion.js`, alle Lektionsdateien, Einführung, `docs/`. Die Einführung und die Docs enthalten keine solche Aussage (nur die älteren Texte in `STATUS.md`, die ich als überholt gekennzeichnet habe). Gefunden in den **Lektionen** (gleiche Art Widerspruch):
+bei Aufgaben mit **mehreren richtigen Zügen** zeigt `lektion.js` nach jedem richtigen Zug dieselbe Erklärung, und die ist für den ersten Zug geschrieben:
+- `eroeffnung-ziele`, Aufgabe 2: richtig sind d4 und e4, die Erklärung sagt immer "Der Bauer geht nach e4." (nach d4 also falsch).
+- `eroeffnung-fehler`, Aufgabe 2: richtig sind Sc6 und Sf6, die Erklärung sagt immer "Der Springer geht nach c6." (nach Sf6 falsch).
+- `dame-gegen-koenig`, Aufgabe 2: richtig sind Dc4 und Dg3, die Erklärung sagt immer "Die Dame geht nach c4."
+- `dame-matt-patt`, Aufgabe 2: richtig sind Kd7 und Kd8; die Erklärung ("Der König geht näher heran ...") passt zu beiden.
+Der Ursprung ist derselbe wie hier: Die Rückmeldung kennt nur eine Erklärung je Aufgabe. Wegen "nur diesen Mangel beheben" nicht geändert; Vorschlag: die Erklärung aus dem gezogenen Zug bilden oder je richtigem Zug eine eigene Erklärung speichern.
+
 ## Drei Mängel beheben (Pull Request 14, keine neuen Funktionen)
 
 1. Doppeltipp-Zoom auf dem iPhone, 2. Themen müssen überall tippbar sein, 3. fällige Wiederholungen wirken erdrückend.
