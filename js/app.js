@@ -19,6 +19,7 @@ import { initFortschritt } from "./pages/fortschritt.js";
 import { rueckblick } from "./rueckblick.js";
 import { initDesign } from "./design.js";
 import { unterdrueckeDoppeltippZoom } from "./ui/doppeltipp.js";
+import { initSitzungFrage } from "./ui/sitzung-frage.js";
 import { initEinfuehrung } from "./pages/einfuehrung.js";
 import { store, requestPersistence } from "./storage.js";
 
@@ -65,6 +66,7 @@ addRedirect("mehr/info", "einstellungen/info");
 store.get();
 initDesign();
 unterdrueckeDoppeltippZoom();
+initSitzungFrage();
 // Bei jedem Start anfragen, ob der Browser die Daten dauerhaft behalten soll.
 requestPersistence().then((result) => {
   store.status.persistence = result;

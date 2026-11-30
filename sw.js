@@ -44,6 +44,8 @@ const PRECACHE = [
   "./js/ui/promotion.js",
   "./js/ui/auswahl.js",
   "./js/ui/doppeltipp.js",
+  "./js/ui/sitzung-frage.js",
+  "./js/ui/thema-zeile.js",
   "./js/taktik-state.js",
   "./js/ui/board-util.js",
   "./js/puzzle-runner.js",

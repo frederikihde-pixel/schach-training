@@ -14,6 +14,7 @@ import { pruefsetName } from "../pruefsets.js";
 import { denkhilfeAktiv, DENKHILFE_TEXT } from "../denkhilfe.js";
 import { registriereUebung } from "../lernen.js";
 import { setFokus } from "../router.js";
+import { themaZeile } from "../ui/thema-zeile.js";
 
 const $ = (id) => document.getElementById(id);
 const today = () => dayKey(store.now());
@@ -251,7 +252,9 @@ export function startFromStatistik(kind) {
 // Wird von der Statistik-Seite aufgerufen: eine Sitzung nur mit diesem Thema starten.
 export function practiceTheme(tag) {
   pendingTheme = tag;
-  location.hash = "#/lernen";
+  // Steht die Seite schon auf Lernen (zum Beispiel in der Zusammenfassung), löst dieselbe Adresse keinen Wechsel aus: direkt starten.
+  if (/^#\/lernen\/?$/.test(location.hash)) onShowTaktik();
+  else location.hash = "#/lernen";
 }
 
 // Aus dem Lernpfad: eine Sitzung nur mit diesem Thema ("Üben"). Ersetzt die Adresse, damit "Zurück" nicht gleich wieder startet.
@@ -403,6 +406,7 @@ function facts(rows) {
 function showSummary(typ, s) {
   running = false;
   showView("taktik-zusammenfassung");
+  $("zus-thema").replaceChildren();
   if (typ === "standort") {
     $("zus-titel").textContent = "Standortbestimmung abgeschlossen";
     facts([
@@ -420,10 +424,18 @@ function showSummary(typ, s) {
     ["Gelöst", `${s.ok} von ${s.n}`],
     ["Fehler", String(s.fehler)],
     ["Durchschnittliche Zeit", `${seconds(s.msSchnitt)} je Rätsel`],
-    ["Schwächstes Thema dieser Sitzung", s.schwaechstes ? themeLabel(s.schwaechstes) : "keines (keine Fehler)"],
   );
+  if (!s.schwaechstes) rows.push(["Schwächstes Thema dieser Sitzung", "keines (keine Fehler)"]);
   if (typ === "sitzung" && s.staerke !== null) rows.push(["Taktikstärke", String(s.staerke)]);
   facts(rows);
+  // Das schwächste Thema ist tippbar und startet eine Übung dazu.
+  const liste = $("zus-thema");
+  liste.replaceChildren();
+  if (s.schwaechstes) {
+    const li = document.createElement("li");
+    li.append(themaZeile(s.schwaechstes, { zusatz: "Schwächstes Thema dieser Sitzung" }));
+    liste.append(li);
+  }
 }
 
 async function finishRun() {

@@ -45,18 +45,19 @@ const { startServer, launch, newPage, currentPuzzle, waitForSide, playUci, repor
     r.check("Sitzungen pro Woche: 8 Wochen, aktuelle Woche (ab 9. Nov.) hat 2", weeks.length === 8 && weeks[7][1] === "2" && /9\. Nov/.test(weeks[7][0]), JSON.stringify(weeks.slice(-3)));
     r.check("Themen mit weniger als 5 Versuchen: 'zu wenig Daten'", /Gefangene Figur[\s\S]*zu wenig Daten \(3 Versuche/.test(text));
     r.check("Themen mit genug Versuchen zeigen Trefferquote und Zeit", /Gabel[\s\S]*Trefferquote 50\s%, durchschnittlich 20\sSekunden, 12 Versuche/.test(text));
-    const weak = await page.$$eval("#stat-schwach .weak-row", (rows) => rows.map((x) => x.querySelector("strong").textContent));
+    const weak = await page.$$eval("#stat-schwach .thema-zeile", (rows) => rows.map((x) => x.querySelector("strong").textContent));
     r.check("Schwächste 3 Themen (mindestens 5 Versuche), niedrigste Quote zuerst", weak.join() === "Spieß,Gabel,Endspiel", weak.join());
-    r.check("Knopf 'Dieses Thema üben' je Thema, mindestens 44 px", await page.$$eval("#stat-schwach button", (b) => b.length === 3 && b.every((x) => x.getBoundingClientRect().height >= 43.5 && /Dieses Thema üben/.test(x.textContent))));
+    r.check("Die ganze Zeile je Thema ist tippbar (Knopf mit '›'), mindestens 44 px hoch, Themenliste ebenso", await page.$$eval("#stat-schwach .thema-zeile", (b) => b.length === 3 && b.every((x) => x.getBoundingClientRect().height >= 43.5 && x.getBoundingClientRect().width > 300 && /›/.test(x.textContent))) && (await page.$$eval("#stat-themen .thema-zeile", (b) => b.length > 3 && b.every((x) => x.getBoundingClientRect().height >= 43.5))));
     r.check("Keine Belohnungen oder Serien auf der Statistik-Seite", !/Abzeichen|Serie|Streak|Punkte|Rekord|Glückwunsch/i.test(text));
     r.check("Kein seitlicher Überlauf", await page.evaluate(() => document.documentElement.scrollWidth === window.innerWidth));
     await page.screenshot({ path: process.env.SHOT_DIR ? `${process.env.SHOT_DIR}/statistik.png` : "/tmp/statistik.png", fullPage: true });
 
-    // Dieses Thema üben
-    await page.locator("#stat-schwach button").first().click();
+    // Tipp auf die Zeile (nicht auf einen Extra-Knopf) startet die Übung
+    const zeile = await page.locator("#stat-schwach .thema-zeile").first().boundingBox();
+    await page.mouse.click(zeile.x + 20, zeile.y + zeile.height / 2);
     await page.waitForSelector("#taktik-lauf:not([hidden])", { timeout: 15000 });
     const t = await state(page);
-    r.check("'Dieses Thema üben' startet eine Sitzung nur mit Spieß-Rätseln", t.aktiv && t.aktiv.filter === "skewer" && t.aktiv.plan.length === 10 && t.aktiv.plan.every((i) => i.puzzle.themen.includes("skewer")), `${t.aktiv && t.aktiv.plan.length}`);
+    r.check("Ein Tipp auf die Zeile startet eine Sitzung nur mit Spieß-Rätseln", t.aktiv && t.aktiv.filter === "skewer" && t.aktiv.plan.length === 10 && t.aktiv.plan.every((i) => i.puzzle.themen.includes("skewer")), `${t.aktiv && t.aktiv.plan.length}`);
     r.check("keine Skriptfehler (Statistik)", page.__errors.length === 0, page.__errors.join("; "));
   }
 

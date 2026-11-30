@@ -12,6 +12,7 @@ import { bereiteVor, baueListe, mehrUeben, CHECK_ANZAHL } from "../tagessitzung.
 import { ladeLektionenIndex, fuehreSchrittAus } from "./lernen.js";
 import { holeKandidaten, fortsetzenSitzung, startFromStatistik } from "./taktik.js";
 import { startKurzCheck } from "./sicherheit.js";
+import { themaZeile } from "../ui/thema-zeile.js";
 import { tageSeitLetzterPartie, PARTIE_PAUSE_TAGE } from "../heute.js";
 
 const $ = (id) => document.getElementById(id);
@@ -43,6 +44,7 @@ export async function startTagessitzung({ ohneLektion = false } = {}) {
       datum: tag,
       phase: vor.lektion ? "lektion" : "raetsel",
       lektion: vor.lektion,
+      schwaeche: vor.schwaecheTag,
       check: vor.check ? { anzahl: CHECK_ANZAHL, status: "offen" } : null,
       hinweis: vor.hinweis,
       ergebnis: null,
@@ -78,6 +80,7 @@ function schliesse() {
       n: e.n,
       ok: e.ok,
       lektion: lauf && lauf.lektion ? lauf.lektion.id : null,
+      schwaeche: (lauf && lauf.schwaeche) || null,
       check: lauf && lauf.check && lauf.check.status === "fertig" ? { richtig: lauf.check.richtig, von: lauf.check.von } : null,
     });
     x.tagessitzung.lauf = null;
@@ -130,6 +133,7 @@ function zeichneEnde() {
   const eintrag = [...d.tagessitzung.erledigt].reverse().find((e) => e.datum === heute());
   const fakten = $("te-fakten");
   fakten.replaceChildren();
+  $("te-thema").replaceChildren();
   $("te-mehr").hidden = !eintrag;
   $("te-mehr").setAttribute("aria-expanded", "false");
   $("te-mehr-liste").hidden = true;
@@ -144,6 +148,12 @@ function zeichneEnde() {
     fakt(fakten, "Neue Lektion", l ? l.titel : eintrag.lektion);
   }
   if (eintrag.check) fakt(fakten, "Sicherheits-Check", `${eintrag.check.richtig} von ${eintrag.check.von}`);
+  if (eintrag.schwaeche) {
+    // Das Schwäche-Thema von heute ist tippbar und startet eine Übung dazu.
+    const li = document.createElement("li");
+    li.append(themaZeile(eintrag.schwaeche, { zusatz: "Schwäche-Thema von heute" }));
+    $("te-thema").append(li);
+  }
 }
 
 export function onShowTagesende() {

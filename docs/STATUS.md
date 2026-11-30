@@ -64,6 +64,19 @@ Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/
   Dazu: Schutz-Skript (einzelner Tipp, zweiter Tipp, langsamer Tipp, Knopf, Ziehen), zwei schnelle Tipps auf einen Knopf ergeben zwei Klicks, Scrollen geht.
 - **Ehrlich:** Den Doppeltipp-Zoom von iOS selbst kann der Emulator nicht nachstellen. Der Test prüft die Ursache (berechneter Wert) und das Verhalten des Schutz-Skripts. Ob der Zoom weg ist, prüfst du auf dem Handy (Handytest-Liste unten).
 
+### Abschnitt 2: Themen tippbar (fertig)
+
+- **Gemeinsame Bausteine:** `js/ui/thema-zeile.js` (`themaZeile`: die ganze Zeile ist ein Knopf mit "›", mindestens 48 px hoch; `uebeThema`: startet die Übung mit der Logik von `practiceTheme`) und
+  `js/ui/sitzung-frage.js` (`mitSitzungsFrage`: kleine Rückfrage mit zwei Knöpfen, "Sitzung fortsetzen" und "Verwerfen und Thema üben"; der Text nennt keine Seiten).
+- **Überall, wo ein Thema genannt wird:** Fortschritt (Taktik: schwächste Themen und Themenliste; Lernen: Themenliste), Themen-Seite, Sitzungs-Zusammenfassung ("Schwächstes Thema dieser Sitzung"),
+  "Für heute erledigt" (neu: das Schwäche-Thema von heute, gespeichert in `tagessitzung.lauf.schwaeche` und im Eintrag `erledigt`). Der Extra-Knopf "Dieses Thema üben" und der Knopf "Üben" der Themen-Seite sind weg.
+- **Weitere Stellen mit derselben Rückfrage statt eines Textes mit nicht mehr vorhandener Seite:** Standortbestimmung auf Fortschritt (vorher: Knopf gesperrt, Text "Seite Taktik"), eigenes Rätsel aus dem Rückblick
+  ("Rätsel üben"). Ohne Einstufung erscheint dieselbe Rückfrage mit "Einstufung starten" und "Später".
+- **Fehler gefunden und behoben:** Ein Tipp auf ein Thema in der Sitzungs-Zusammenfassung startete nichts, weil die Adresse `#/lernen` schon galt und keinen Seitenwechsel auslöst. `practiceTheme` startet jetzt direkt.
+- Nicht verändert: die Auswahlliste "Thema" bei den Sitzungs-Optionen (Auswahl, keine Nennung) und `startThemenUebung` des Lernpfads.
+- Getestet: `tests/e2e/themen-zeilen.cjs` (17 Prüfungen: Fortschritt, Zusammenfassung, Für heute erledigt, Rückfrage mit zwei Knöpfen, Escape, Verwerfen löscht auch den Lauf der Tagessitzung, 44 px, kein Überlauf);
+  angepasst: `statistik.cjs`, `themen.cjs`, `fortschritt-lernen.cjs` (Zeilenform statt Extra-Knopf, Rückfrage statt Text).
+
 ## Tagessitzung (Pull Request 13, Teil B)
 
 Ziel: Ein Knopf auf Heute, der aus vorhandenen Bausteinen eine feste Tagesfolge baut. Keine neuen Funktionsbereiche. Regeln: `docs/TAGESSITZUNG.md`.
