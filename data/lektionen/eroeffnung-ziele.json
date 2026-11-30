@@ -1,0 +1,66 @@
+{
+ "id": "eroeffnung-ziele",
+ "bereich": "eroeffnung",
+ "titel": "Die drei Ziele",
+ "thema": null,
+ "uebung": true,
+ "uebungsart": "entwicklung",
+ "bildschirme": [
+  {
+   "art": "idee",
+   "text": [
+    "Drei Ziele helfen dir in jeder Eröffnung: die Mitte besetzen, Figuren entwickeln, rochieren.",
+    "Mittelbauern geben deinen Figuren Platz.",
+    "Nach der Rochade steht der König sicherer."
+   ]
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 0
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 1,
+   "aufgabe": "Du bist dran. Besetze die Mitte."
+  },
+  {
+   "art": "merksatz",
+   "text": "Denke bei jedem Eröffnungszug an die Mitte, die Entwicklung und die Rochade."
+  },
+  {
+   "art": "ende",
+   "uebung": true
+  }
+ ],
+ "beispiele": [
+  {
+   "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+   "zug": "e1g1",
+   "behauptung": {
+    "art": "ziel",
+    "ziel": "rochade"
+   },
+   "markiert": [
+    "f1",
+    "g1"
+   ],
+   "erklaerung": "Der König rochiert nach g1. Er steht jetzt sicherer, und der Turm steht auf f1."
+  },
+  {
+   "fen": "rnbqkb1r/pppp1ppp/4pn2/8/8/2N2N2/PPPPPPPP/R1BQKB1R w KQkq - 2 3",
+   "zug": "e2e4",
+   "behauptung": {
+    "art": "ziel",
+    "ziel": "mitte"
+   },
+   "markiert": [
+    "e4"
+   ],
+   "erklaerung": "Der Bauer geht nach e4. Er besetzt ein Mittelfeld und gibt den Figuren Platz.",
+   "richtig": [
+    "d2d4",
+    "e2e4"
+   ]
+  }
+ ]
+}

@@ -10,7 +10,7 @@
    "text": [
     "Eine Fesselung hält eine Figur fest.",
     "Hinter ihr steht der König oder eine wertvollere Figur.",
-    "Steht der König dahinter, darf die Figur gar nicht ziehen."
+    "Steht der König dahinter, darf die Figur die Linie nicht verlassen."
    ]
   },
   {
@@ -39,32 +39,35 @@
     "art": "fesselung",
     "angreifer": "c5",
     "gefesselt": "d4",
-    "dahinter": "g1"
+    "dahinter": "g1",
+    "absolut": true
    },
    "markiert": [
     "c5",
     "d4",
     "g1"
    ],
-   "erklaerung": "Der Läufer geht nach c5. Der Springer auf d4 ist gefesselt. Zieht er weg, steht der König im Schach."
+   "erklaerung": "Der Läufer geht nach c5. Der Springer auf d4 ist gefesselt. Er darf die Linie nicht verlassen und kann deshalb nicht ziehen."
   },
   {
-   "fen": "8/5b2/5k2/3r3p/4pQ2/3p3P/5KP1/8 b - - 3 51",
-   "zug": "d5f5",
+   "fen": "2b3k1/p1P3P1/8/6r1/3K4/8/1R6/8 w - - 3 48",
+   "zug": "b2b8",
    "behauptung": {
     "art": "fesselung",
-    "angreifer": "f5",
-    "gefesselt": "f4",
-    "dahinter": "f2"
+    "angreifer": "b8",
+    "gefesselt": "c8",
+    "dahinter": "g8",
+    "absolut": true,
+    "kannNichtSchlagen": true
    },
+   "erklaerung": "Der Turm geht nach b8. Der Läufer auf c8 ist gefesselt, denn hinter ihm steht der König auf g8. Der Läufer kann den Turm nicht schlagen, weil er nur schräg zieht.",
    "markiert": [
-    "f2",
-    "f4",
-    "f5"
+    "b8",
+    "c8",
+    "g8"
    ],
-   "erklaerung": "Der Turm geht nach f5. Die Dame auf f4 ist gefesselt, denn hinter ihr steht der König auf f2.",
    "richtig": [
-    "d5f5"
+    "b2b8"
    ]
   }
  ]

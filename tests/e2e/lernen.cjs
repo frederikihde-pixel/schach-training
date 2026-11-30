@@ -46,7 +46,7 @@ const ueberlauf = (page) => page.evaluate(() => document.documentElement.scrollW
   r.check("Karte Endspiel öffnet die Bereichsseite, Kopfzeile Endspiel mit Zurück-Pfeil", (await page.evaluate(() => location.hash)) === "#/lernen/endspiel" && (await sichtbar(page)) === "page-bereich" && await page.evaluate(() => document.getElementById("app-titel").textContent === "Endspiel" && !document.getElementById("btn-zurueck").hidden && document.getElementById("btn-zurueck").getAttribute("href") === "#/lernen"));
   r.check("Reiter Lernen bleibt markiert", await page.evaluate(() => document.getElementById("tab-lernen").getAttribute("aria-current") === "page"));
   const schritte = await page.evaluate(() => [...document.querySelectorAll("#bereich-schritte .schritt")].map((b) => b.textContent.replace(/\s+/g, " ").trim()));
-  r.check("Endspiel: zwei Grundmatt-Übungen mit Status 'neu'", schritte.length === 2 && /Dame und König gegen König, Übung\s*neu/.test(schritte[0]) && /Turm und König gegen König, Übung\s*neu/.test(schritte[1]), JSON.stringify(schritte));
+  r.check("Endspiel (ohne Lektionen-Liste): zwei Grundmatt-Übungen und die Endspiel-Rätsel, alle mit Status 'neu'", schritte.length === 3 && /Dame und König gegen König, Übung\s*neu/.test(schritte[0]) && /Turm und König gegen König, Übung\s*neu/.test(schritte[1]) && /Endspiel-Rätsel, Übung\s*neu/.test(schritte[2]), JSON.stringify(schritte));
   r.check("Hauptknopf nennt den empfohlenen nächsten Schritt", await page.evaluate(() => { const b = document.getElementById("bereich-weiter"); return !b.hidden && b.textContent.trim() === "Weiter: Dame und König gegen König, Übung" && document.querySelector("#bereich-schritte .schritt[data-empfohlen]").textContent.includes("Dame"); }));
   r.check("keine Sperren: jeder Schritt ist ein bedienbarer Knopf", await page.evaluate(() => [...document.querySelectorAll("#bereich-schritte .schritt")].every((b) => !b.disabled && !b.hasAttribute("aria-disabled"))));
   r.check("kein Überlauf, Tippflächen mindestens 44 px (Bereich)", !(await ueberlauf(page)) && (await tippflaechen(page, "#page-bereich a, #page-bereich button")).length === 0);
@@ -70,13 +70,13 @@ const ueberlauf = (page) => page.evaluate(() => document.documentElement.scrollW
   await page.goto(url + "index.html#/lernen");
   await page.waitForSelector("#lernen-karte-endspiel");
   const stand = await page.evaluate(() => ({ e: document.getElementById("lernen-stand-endspiel").textContent, m: document.getElementById("lernen-stand-mittelspiel").textContent }));
-  r.check("Karte Endspiel zeigt den Stand, Mittelspiel bleibt 'Noch nicht begonnen'", stand.e === "0 von 2 Schritten erledigt" && stand.m === "Noch nicht begonnen", JSON.stringify(stand));
+  r.check("Karte Endspiel zeigt den Stand, Mittelspiel bleibt 'Noch nicht begonnen'", stand.e === "0 von 3 Schritten erledigt" && stand.m === "Noch nicht begonnen", JSON.stringify(stand));
 
   // ---- Eröffnung und Mittelspiel ohne Schritte (kommen mit den Lektionen) ----
   await page.goto(url + "index.html#/lernen/eroeffnung");
   await page.waitForSelector("#bereich-hinweis");
   await page.waitForTimeout(200);
-  r.check("Eröffnung ohne Schritte: ruhiger Hinweis, kein Hauptknopf", await page.evaluate(() => document.getElementById("bereich-weiter").hidden && /noch keine Schritte/.test(document.getElementById("bereich-hinweis").textContent) && document.getElementById("app-titel").textContent === "Eröffnung"));
+  r.check("Eröffnung (ohne Lektionen-Liste): ein Schritt 'Gute Entwicklungszüge, Übung', Hinweis auf das spätere Eröffnungssystem", await page.evaluate(() => document.querySelectorAll("#bereich-schritte .schritt").length === 1 && document.getElementById("bereich-weiter").textContent.trim() === "Weiter: Gute Entwicklungszüge, Übung" && /Ein festes Eröffnungssystem folgt später\./.test(document.getElementById("bereich-hinweis").textContent) && document.getElementById("app-titel").textContent === "Eröffnung"));
 
   // ---- Spielen: Grundmatts sind weg, Vorteil bleibt ----
   await page.goto(url + "index.html#/spielen");

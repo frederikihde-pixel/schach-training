@@ -87,6 +87,19 @@ const OUT = path.resolve(__dirname, "../screenshots");
   await page.locator(".si-option").first().tap();
   await shot("sicherheit-rueckmeldung-b", true);
 
+  // Gute Entwicklungszüge: Aufgabe und Rückmeldung
+  await gehe("lernen/eroeffnung/entwicklung");
+  await shot("entwicklung-start");
+  await page.tap("#en-start-btn");
+  await page.waitForSelector("#en-lauf:not([hidden])");
+  await page.waitForTimeout(300);
+  await shot("entwicklung-aufgabe");
+  const info = await page.evaluate(() => ({ id: document.getElementById("en-board").dataset.id, seite: document.getElementById("en-seite").textContent }));
+  const daten = JSON.parse(fs.readFileSync(path.join(__dirname, "../../data/lektionen/eroeffnung.json"), "utf8")).stellungen.find((x) => x.id === info.id);
+  await tapMove(page, daten.richtig[0].slice(0, 2), daten.richtig[0].slice(2, 4), /Schwarz/.test(info.seite) ? "black" : "white", "#en-board");
+  await page.waitForTimeout(400);
+  await shot("entwicklung-rueckmeldung");
+
   await browser.close();
   server.close();
 })();

@@ -104,6 +104,7 @@ function zeige() {
   const ex = b.beispiel !== undefined ? lektion.beispiele[b.beispiel] : null;
   $("lk-fortschritt").textContent = `Bildschirm ${nr + 1} von ${lektion.bildschirme.length}`;
   $("lk-text").replaceChildren();
+  $("lk-seite").textContent = "";
   $("lk-brett").hidden = !ex;
   $("lk-loesung").hidden = true;
   $("lk-zeigen").hidden = true;
@@ -124,7 +125,6 @@ function zeige() {
   if (b.art === "idee") {
     for (const satz of b.text) absatz(satz, "lektion-text");
   } else if (b.art === "beispiel") {
-    absatz("Beispiel", "muted");
     baueBrett(ex, { interaktiv: false });
     $("lk-zeigen").hidden = false;
     $("lk-zeigen").textContent = "Zug zeigen";
@@ -160,7 +160,8 @@ function weiter() {
 }
 
 function ueben() {
-  if (lektion.uebungsart && lektion.uebungsart.startsWith("grundmatt-")) location.hash = "#/lernen/endspiel/grundmatt";
+  if (lektion.uebungsart === "entwicklung") location.hash = "#/lernen/eroeffnung/entwicklung";
+  else if (lektion.uebungsart && lektion.uebungsart.startsWith("grundmatt-")) location.hash = "#/lernen/endspiel/grundmatt";
   else location.hash = `#/lernen/uebung/${lektion.thema}`;
 }
 

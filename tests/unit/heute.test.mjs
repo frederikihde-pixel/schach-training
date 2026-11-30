@@ -136,6 +136,8 @@ function allesGelernt() {
   const d = basis();
   registriereSicherheit(d, 8, 10, JETZT);
   for (const art of ["dame", "turm"]) for (let i = 0; i < 5; i++) d.spielen.versuche.push({ id: `${art}${i}`, modus: "grundmatt", art, matt: true, mattIn: 9, datum: vorTagen(1) });
+  for (let i = 0; i < 10; i++) registriereUebung(d, "endgame", true, JETZT);
+  for (let i = 0; i < 10; i++) registriereUebung(d, "entwicklung", true, JETZT);
   return d;
 }
 const LEKTIONEN = [

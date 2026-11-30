@@ -21,9 +21,10 @@ export function markiereGesehen(state, id, jetzt = new Date()) {
 }
 
 // Ergebnis eines Rätsels zu einem Thema (richtig oder nicht). Es bleiben die letzten LERNEN_CAPS.uebung.
-export function registriereUebung(state, thema, ok, jetzt = new Date()) {
+// id (optional): Rätsel- oder Stellungs-Id, damit eine Übung nicht gleich dieselbe Aufgabe wieder stellt.
+export function registriereUebung(state, thema, ok, jetzt = new Date(), id = null) {
   const liste = state.lernen.uebungen[thema] || (state.lernen.uebungen[thema] = []);
-  liste.push({ t: jetzt.toISOString(), ok: !!ok });
+  liste.push(id ? { t: jetzt.toISOString(), ok: !!ok, id } : { t: jetzt.toISOString(), ok: !!ok });
   if (liste.length > LERNEN_CAPS.uebung) liste.splice(0, liste.length - LERNEN_CAPS.uebung);
 }
 

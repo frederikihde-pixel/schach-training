@@ -1,26 +1,25 @@
 # Status
 
 Diese Datei wird zu Beginn jeder Sitzung zuerst gelesen und nach jedem
-Abschnitt aktualisiert. Stand: 29.11.2026.
+Abschnitt aktualisiert. Stand: 30.11.2026.
 
 ## Nächste Schritte
 
-00. **Pull Request Lernpfad, Teil A bis C prüfen** (Reiter Lernen, Mittelspiel mit Lektionen, Übungen und Sicherheits-Check, Heute-Regel) und auf dem Handy die Liste im Abschnitt
-   "Auf dem echten Handy prüfen" unter "Lernpfad" durchgehen. Danach "weiter" sagen: Pull Request 2 (Teil D bis F: Endspiel, Eröffnung, Einführung) folgt.
-0. **Pull Request 9 (Stufenversion 2) prüfen und auf dem Handy die Stufen 1 bis 3 beurteilen** (Liste im Abschnitt "Stufenversion 2"). Offene Entscheidung: Stufe 6 und 7 übersehen ein Matt in 1 in etwa jedem zweiten Fall (nicht geändert).
+Pull Request 1 bis 10 sind gemergt (Pull Request 10 = Lernpfad Teil A bis C). Auf `main` liegt alles bis dahin.
 
-1. **Pull Request 7 prüfen und mergen** (Teil E bis H: Analyse, Rückblick, eigene Fehler als Rätsel, Fortschritt, Einführung;
-   Pull Request 6 mit Teil A bis D ist gemergt, Pull Request 5 ebenfalls). Danach **auf dem echten Handy prüfen** (Liste ganz
-   unten, Abschnitte "Computergegner" und "Analyse und Rückblick"): Stufen, Bedenkzeit, Wärme und Akku, App-Wechsel auf dem iPhone,
-   Dauer der Analyse (Schätzung 30 bis 40 Sekunden für 80 Stellungen, Grenze 90 Sekunden).
-2. **Stufen und Analyse nach dem Handytest nachstellen**, falls nötig: Stufenwerte (Stufenversion erhöhen, `docs/STUFEN.md` anpassen),
-   Suchzeit der Analyse (dann einstellbar machen: schnell 0,15 s, normal 0,3 s, genau 0,6 s).
-3. **Phase 3, Partien von Chess.com holen:** Partien nach Benutzername holen (öffentliche, nur lesende Chess.com-Schnittstelle
-   ohne Konto; alternativ eine PGN-Datei importieren, das Laden per PGN auf der Brett-Seite gibt es schon). Die **Analyse
-   (`js/analyse.js`, `js/rueckblick.js`) ist quellenunabhängig und wartet darauf**: Eingabe PGN und Farbe des Spielers genügen, Fehler
-   werden dann wie bei eigenen Partien zu Rätseln. Vorher klären: Der Benutzername verlässt das Gerät nur für die Abfrage; wie
-   viele Partien werden gespeichert (Speichergrenze etwa 5 MB; eine Analyse braucht etwa 2 bis 5 KB, 50 Stück sind erlaubt).
-4. Danach Phase 4 (Eröffnung und Endspiel) und Phase 5 (Tagesplan).
+1. **Lernpfad, Pull Request 2 (Teil D bis F, Branch `claude/chess-learning-path-middlegame-wr51fe`) prüfen und mergen:** Korrekturen an den Lektionen Fesselung und Gabel, Fokus-Modus, Endspiel, Eröffnung, Einführung. Danach
+   die Handytest-Liste "Lernpfad" unten durchgehen.
+2. **Auf dem echten Handy prüfen** (nichts davon ist bisher bestätigt; Listen ganz unten): den **Lernpfad** (Reiter Lernen, Lektionen, Sicherheits-Check, Heute) mit dem
+   **Fokus-Modus** bei Browserleiste, die **Stufen 1 bis 3** des Computergegners (Stufenversion 2; offene Entscheidung: Stufe 6 und 7 übersehen ein Matt in 1 in etwa
+   jedem zweiten Fall, nicht geändert), Bedenkzeit, Wärme und Akku, App-Wechsel auf dem iPhone, die **Dauer der Analyse** (Schätzung 30 bis 40 Sekunden für 80 Stellungen,
+   Grenze 90 Sekunden).
+3. **Nach dem Handytest nachstellen**, falls nötig: Stufenwerte (Stufenversion erhöhen, `docs/STUFEN.md` anpassen), Suchzeit der Analyse (dann einstellbar machen: schnell
+   0,15 s, normal 0,3 s, genau 0,6 s), Texte und Schwierigkeit der Lektionen und des Sicherheits-Checks.
+4. **Phase 3, Partien von Chess.com holen:** Partien nach Benutzername holen (öffentliche, nur lesende Chess.com-Schnittstelle ohne Konto; alternativ eine PGN-Datei
+   importieren, das Laden per PGN auf der Brett-Seite gibt es schon). Die Analyse (`js/analyse.js`, `js/rueckblick.js`) ist quellenunabhängig und wartet darauf. Vorher klären:
+   Der Benutzername verlässt das Gerät nur für die Abfrage; wie viele Partien werden gespeichert (Speichergrenze etwa 5 MB; eine Analyse braucht etwa 2 bis 5 KB, 50 Stück
+   sind erlaubt).
+5. **Festes Eröffnungssystem** (kommt nach dem Bereich Eröffnung aus Teil E; dort steht ein Hinweis darauf) und **Phase 5 (Tagesplan)**.
 
 ## Stand auf einen Blick
 
@@ -32,10 +31,16 @@ Abschnitt aktualisiert. Stand: 29.11.2026.
 | Brett-Designs, Einführung, leere Zustände | fertig, gemergt (Pull Request 4), emuliert getestet |
 | Taktik für Einsteiger (Wertung um 440): leichtere Bänder, Prüfset Einsteiger, Einstufung ab 700, Denkhilfe, Themen-Seite | fertig, gemergt (Pull Request 5), emuliert getestet |
 | Computergegner, Teil A bis D: Engine, 8 Stufen, Spielen, Grundmatts, Vorteil verwerten, Partien speichern | fertig, gemergt (Pull Request 6), emuliert getestet |
-| Computergegner, Teil E bis H: Analyse, Rückblick, eigene Fehler als Rätsel, Fortschritt, Einführung | fertig, emuliert getestet (Pull Request 7, noch nicht gemergt) |
-| Lernpfad, Teil A bis C: Reiter Lernen, Lektionen-Format mit Prüfung, Mittelspiel (7 Lektionen, Übungen, Sicherheits-Check), Heute, Fortschritt | fertig, emuliert getestet (Pull Request offen); Teil D bis F (Endspiel, Eröffnung, Einführung) folgt |
+| Computergegner, Teil E bis H: Analyse, Rückblick, eigene Fehler als Rätsel, Fortschritt, Einführung | fertig, gemergt (Pull Request 7), emuliert getestet |
+| Oberfläche vereinfachen (vier Orte, Einstellungen, Zusammenlegungen) | fertig, gemergt (Pull Request 8), emuliert getestet |
+| Stufenversion 2: gleichmäßiger Computergegner (Stufen 1 bis 3) | fertig, gemergt (Pull Request 9), emuliert getestet; Handytest offen |
+| Lernpfad, Teil A bis C: Reiter Lernen, Lektionen-Format mit Prüfung, Mittelspiel (7 Lektionen, Übungen, Sicherheits-Check), Heute, Fortschritt | fertig, gemergt (Pull Request 10), emuliert getestet; Handytest offen |
+| Lernpfad, Vorab-Abschnitt: Korrekturen an Lektionen, Fokus-Modus | fertig, emuliert getestet (Pull Request 2 des Lernpfads, in Arbeit) |
+| Lernpfad, Teil D: Bereich Endspiel (3 Lektionen, Grundmatt-Übungen, Opposition, Endspiel-Rätsel, Stand) | fertig, emuliert getestet (Pull Request 2 des Lernpfads, in Arbeit) |
+| Lernpfad, Teil E und F: Eröffnung (2 Lektionen, Gute Entwicklungszüge, Stand), Einführung (Seite 9) | fertig, emuliert getestet (Pull Request 2 des Lernpfads) |
 | Phase 3 (Partien von Chess.com holen) | nicht begonnen; die Analyse dafür ist fertig und quellenunabhängig |
-| Phase 4 und 5 | nicht begonnen |
+| Phase 4 (Eröffnung und Endspiel) | wird durch den Lernpfad umgesetzt (Teil D bis F, in Arbeit); festes Eröffnungssystem später |
+| Phase 5 (Tagesplan) | nicht begonnen |
 
 Alle Tests: `tests/run-all.sh` (Logik, Python, Browser mit 390 px und Touch-Emulation;
 `QUICK=1` überspringt die langen Tests, sonst etwa 40 Minuten). Stand 19.11.2026: 151 Logik-Tests
@@ -192,6 +197,94 @@ Einführung) folgt nach dem "weiter".
 - **Ehrlich zu den Bildern:** Auf dem Beispiel- und Aufgaben-Bildschirm einer Lektion liegt der Hauptknopf unter dem Brett; bei der kleineren Bildfläche echter Handys (Browserleiste)
   muss man dafür etwas scrollen. Das ist bei Brett plus Text nicht zu vermeiden; bitte auf dem Handy beurteilen.
 - Alle bisherigen Tests laufen weiter (Anpassungen: siehe die Abschnitte 1, 3, 5 und 6 oben).
+
+## Lernpfad, Pull Request 2 (Teil D bis F)
+
+### Vorab-Abschnitt: Korrekturen an Lektionen und Fokus-Modus (fertig)
+
+- **Fesselung:** Der Satz "darf die Figur gar nicht ziehen" heißt jetzt "darf die Figur die Linie nicht verlassen" (eine gefesselte Figur darf entlang der Linie ziehen). Das
+  zweite Beispiel (Dame auf f4, die den Turm auf f5 schlagen kann) ist ersetzt durch: Turm nach b8, der Läufer auf c8 ist an den König g8 gefesselt und kann den Turm nicht
+  schlagen (er zieht nur schräg). Das Prüfwerkzeug hat dafür zwei neue Prüfungen bekommen (`absolut`: jeder legale Zug der gefesselten Figur bleibt auf der Linie;
+  `kannNichtSchlagen`: die gefesselte Figur hat keinen legalen Zug auf den Fesselnden) und prüft mit Stockfish wie bisher (Tb8 ist der einzige gute Zug). Das erste Beispiel
+  trägt jetzt ebenfalls `absolut`. **Beispiele ersetzt auf deine Anweisung: 1** (kein Durchfall bei der Prüfung; das neue Beispiel hat sie im ersten Anlauf bestanden).
+  Alle 14 Beispiele bestehen die Prüfung.
+- **Gabel:** "weil er in L-Form springt" ist ersetzt durch "weil er über andere Figuren springt und man seinen Angriff nicht blockieren kann".
+- **Fokus-Modus** (Router-Option `fokus`, `setFokus` in `js/router.js`): In **Lektion, Sicherheits-Check und Rätsel-Lauf** (Sitzung, Einstufung, Standortbestimmung) ist die
+  untere Leiste ausgeblendet; oben steht der Zurück-Pfeil (Lektion und Sicherheits-Check: zur Eltern-Seite, Rätsel-Lauf: zu Heute, die Sitzung bleibt gespeichert und lässt
+  sich dort fortsetzen). Die Knöpfe ("Zurück", "Zug zeigen", "Lösung zeigen", "Üben", "Weiter", "Fertig") sitzen in einer unten haftenden Aktionsleiste; im Sicherheits-Check
+  steht die Rückmeldung an der Stelle der Frage, damit nichts rutscht; bei Aufgabe B ist das Brett etwas kleiner (340 px), damit die drei Zugvorschläge ohne Scrollen
+  passen; im Rätsel-Lauf haftet "Weiter" unten. Alle anderen Seiten behalten die Leiste. Zusätzlich gekürzt: die Frage bei Aufgabe B ("Welcher Zug des Gegners droht, wenn
+  er am Zug wäre?").
+- Getestet bei **390 x 664 px** (iPhone mit Browserleiste) mit `tests/e2e/fokus.cjs` (31 Prüfungen): alle fünf Bildschirme jeder der sieben Lektionen (auch nach "Zug zeigen",
+  nach falschen Versuchen und "Lösung zeigen"), alle zehn Aufgaben des Sicherheits-Checks vor und nach der Antwort, der Rätsel-Lauf (Meldung und "Weiter" im Fenster und
+  nicht überdeckt, Pfeil zu Heute, Sitzung fortsetzen, Zusammenfassung mit Leiste); jeweils: keine untere Leiste, Zurück-Pfeil sichtbar, Hauptknopf ohne Scrollen im Fenster,
+  nicht von etwas anderem überdeckt, mindestens 44 px, kein Überlauf. Außerdem 3 neue Logik-Tests (Fesselungs-Prüfungen) und 3 neue Browser-Prüfungen in `lektionen.cjs`.
+- **Anpassungen an Tests:** `lektionen.cjs` (Texte, Reihenfolge nicht betroffen). Die Seitenaufbauten von Lektion und Sicherheits-Check wurden umgebaut (gleiche Ids), die
+  bisherigen Tests liefen ohne Änderung weiter.
+
+### Teil D: Bereich Endspiel (fertig)
+
+- **Schritte im Endspiel** (Reihenfolge): Dame und König gegen König (Lektion, dann die vorhandene Grundmatt-Übung für die Dame), Turm und König gegen König (Lektion,
+  Grundmatt-Übung für den Turm), König und Bauer gegen König: Opposition (Lektion, dann Rätsel mit dem Thema `pawnEndgame`; 310 leichte Rätsel in den Bändern 400 bis 900),
+  zum Schluss die Übung "Endspiel-Rätsel" (Thema `endgame`, gemischt; 3467 Rätsel). Die Grundmatt-Übungen sind dieselben wie vorher (Seite, Daten und Statistik unverändert);
+  "Üben" am Ende der Lektion führt dorthin. Drei neue Lektionen in `data/lektionen/` (in der Vorab-Liste des Service Workers), `index.json` führt jetzt `thema`, `uebung` und
+  `uebungsart` mit (`grundmatt-dame`, `grundmatt-turm`); das Prüfwerkzeug vergleicht sie mit den Lektionsdateien.
+- **Maschinelle Prüfung: 10 Lektionen, 20 Beispiele, alle bestanden; ersetzt wurde nichts, weil nichts durchgefallen ist** (die sechs neuen Beispiele bestanden im ersten Anlauf).
+  Vorher habe ich zwei Dinge am Prüfwerkzeug geändert, weil die Engine-Regel allein für diese Lektionen nicht taugt:
+  - **Matt in 1 bei Dame oder Turm gegen König:** Die Engine bewertet jeden Zug, der ein erzwungenes Matt behält, gleich (Matt zählt 1000); in der Stellung mit Dame und König
+    wären 24 bis 26 Züge "gleich gut", obwohl nur ein Zug sofort Matt setzt. Bei der Behauptung `matt_in_1` besteht die Liste `richtig` deshalb aus **allen Zügen, die nach den
+    Regeln sofort Matt setzen** (aus chess.js berechnet); der gezeigte Zug wird weiter mit Stockfish geprüft. In allen drei Aufgaben-Stellungen setzt genau ein Zug Matt.
+  - **Neue Behauptung `opposition`:** Königszug, danach stehen die Könige auf derselben Reihe oder Linie mit genau einem Feld dazwischen, und der Gegner ist am Zug. Beide
+    Opposition-Beispiele sind mit Stockfish bestätigt: Der Zug ist jeweils der **einzige** gute Zug (Bewertung etwa +5,8 und +5,7 Bauerneinheiten; jeder andere Zug liegt bei 0 und
+    ist Remis). Die Stellungen wurden mit einer Suche nach solchen Fällen gefunden (Engine Tiefe 16).
+- **Fachliche Sätze zum Gegenlesen:** "Mit Dame und König gewinnst du immer gegen den blanken König" und "Mit Turm und König gewinnst du auch ..." (allgemein anerkannt; in der App
+  sind Matt in höchstens 10 beziehungsweise 16 Zügen gemessen), die Beschreibung der Methode ("Die Dame sperrt dem König Reihen und Linien ab", "Der Turm schneidet dem König eine ganze Reihe
+  oder Linie ab"), die Regel zum Patt im Merksatz, und die Opposition-Aussagen ("Wer dann nicht am Zug ist, hat die Opposition"; "In Bauernendspielen entscheidet sie oft über Gewinn oder Remis").
+  Aussagen, die ich nicht bestätigen konnte (zum Beispiel feste Regeln wie "immer diese Reihenfolge der Züge"), habe ich weggelassen: Die Lektionen zeigen Matts in einem Zug, nicht die ganze
+  Methode in Zügen.
+- **Stand Endspiel** (Karte, Bereichsseite und Fortschritt): Schritte erledigt; "Grundmatt, Züge bis zum Matt (letzte 5 Versuche): Dame 11, Turm 15" (Mittel der geglückten Versuche, getrennt je
+  Figur; "noch keine Versuche" oder "noch kein Matt", wenn es keine Zahl gibt); "Endspiel-Rätsel: 70 Prozent richtig (7 von 10)" (Thema `endgame`, ab 5 Versuchen; `pawnEndgame` ist meist dasselbe
+  Rätsel und wird nicht doppelt gezählt). In der Liste "Themen anzeigen" stehen Themen aus Mittelspiel und Endspiel.
+- Getestet: 4 neue Logik-Tests (`lernpfad.test.mjs`: Schritte, Empfehlung, Stand; `lektionen-pruefung.test.mjs`: Opposition, Matt-in-1-Liste, Index), `lektionen.cjs` (54 Prüfungen: auch alle
+  drei Endspiel-Lektionen, Üben zu den Grundmatts, Üben zu Bauernendspiel-Rätseln), `fokus.cjs` (37: alle 10 Lektionen bei 390 x 664), `fortschritt-lernen.cjs` (12).
+- **Anpassungen an Tests:** `lernen.cjs` (Endspiel ohne Lektionen-Liste hat drei Schritte: zwei Grundmatt-Übungen und die Endspiel-Rätsel; Stand "0 von 3"), `heute.cjs` und `heute.test.mjs` ("alles
+  gelernt" umfasst jetzt auch die Endspiel-Lektionen und die Endspiel-Rätsel), `fortschritt-lernen.cjs` (Endspiel-Zeile, Beschriftung "Themen anzeigen"), `fokus.cjs` (Pfeil führt zum Bereich der Lektion).
+
+### Teil E: Bereich Eröffnung (fertig)
+
+- **Schritte:** Lektion "Die drei Ziele" (Mitte besetzen, Figuren entwickeln, rochieren), Lektion "Typische Fehler in der Eröffnung" (Dame zu früh, dieselbe Figur zweimal, Randbauern),
+  dann die Übung **Gute Entwicklungszüge** (`#/lernen/eroeffnung/entwicklung`, Fokus-Modus). Auf der Bereichsseite steht der Hinweis "Ein festes Eröffnungssystem folgt später."
+  Keine Eröffnungs-Rätsel aus den Lichess-Daten (zu wenige).
+- **Übung:** Durchgang mit 10 Stellungen (aufsteigend nach Halbzug), der Nutzer zieht selbst; **richtig ist jeder Zug, der höchstens 40 Centipawn schlechter ist als der beste**.
+  Nach der Antwort steht ein Satz, welchem Ziel der gespielte Zug dient: "Mitte: Der Bauer besetzt ein Mittelfeld.", "Entwicklung: Der Springer verlässt die Grundreihe.", "Rochade: Der König
+  kommt in Sicherheit, und der Turm kommt ins Spiel." oder "Dieser Zug dient keinem der drei Ziele (Mitte, Entwicklung, Rochade)." Das Ziel wird **aus dem Zug berechnet**
+  (`js/eroeffnung.js`: Rochade = der König rochiert; Mitte = ein Bauer zieht auf d4, e4, d5 oder e5; Entwicklung = ein Springer oder Läufer verlässt die Grundreihe), nicht gespeichert.
+  Bei einem falschen Zug zeigt ein roter Pfeil den eigenen und ein grüner den besten Zug, dazu "Gut wäre zum Beispiel: ...". Die Ergebnisse zählen in `lernen.uebungen.entwicklung` (letzte 10).
+- **Stellungen** (`data/lektionen/eroeffnung.json`, **47 Stellungen**, in der Vorab-Liste): erzeugt mit `tools/baue_eroeffnung.mjs` (Stockfish Tiefe 14, Rechenzeit etwa 18 Minuten): 70 kurze Partien
+  aus der Grundstellung, in denen abwechselnd Weiß und Schwarz zufällig einen der drei besten Züge der Engine spielt (fester Startwert); Kandidaten sind die Stellungen vor dem 1. bis 10. Halbzug.
+  Filter: ausgeglichen (höchstens 1,2 Bauerneinheiten), mindestens 1 und höchstens 6 richtige Züge, und mindestens ein richtiger Zug dient einem der drei Ziele. **Übrig sind Stellungen aus
+  den Halbzügen 3 bis 9** (die Halbzüge 1 und 2 haben zu viele gleich gute Züge; die Grundstellung ist keine Übung); **41 verschiedene Eröffnungslinien** (erste vier Halbzüge), erste Züge d4, Nf3 und e4,
+  in 23 Stellungen ist Weiß am Zug, in 24 Schwarz (je Halbzug: 6, 7, 6, 9, 9, 7, 3 für die Halbzüge 3 bis 9). Kontrolle bei Tiefe 18 mit 40 Linien: 47 von 48 Stellungen stimmen; eine (Nf3 e6 e4, "b7b6" war in der Liste, aber klar schlechter) wurde entfernt.
+- **Ehrlich zur 40-Centipawn-Regel:** In ruhigen Eröffnungsstellungen sind oft mehrere Züge fast gleich gut, auch Randbauernzüge wie a6 oder h6. Sie zählen dann als richtig, und der Satz sagt ehrlich, dass der Zug
+  keinem der drei Ziele dient. Das passt nicht ganz zur Lektion über typische Fehler (Randbauern); ich habe die Regel nicht verschärft, weil sie so vorgegeben ist. Bitte beurteilen (Liste "Entscheidungen").
+  Bei den Aufgaben **in den Lektionen** zu einem Ziel ("Besetze die Mitte", "Entwickle eine Figur") zählen nur die guten Züge, die auch diesem Ziel dienen (neue Prüfung im Werkzeug).
+- **Lektionen:** 2 Lektionen, 4 Beispiele, alle bestanden die Prüfung (neue Behauptung `ziel`: mitte, entwicklung, rochade). **Ersetzt wurde bei der Prüfung nichts**; ich habe die Aufgabe der Lektion
+  "Die drei Ziele" vor dem Abschluss selbst ersetzt (die erste Fassung ließ a3 und h3 als "gut" zählen und passte nicht zu "Besetze die Mitte").
+- **Stand Eröffnung:** Schritte erledigt (Übung ab 10 Antworten) und "Entwicklungszüge: 80 Prozent richtig (8 von 10)" (letzte 10, ab 5 Antworten, sonst "noch zu wenig Daten").
+- Getestet: 7 Logik-Tests `eroeffnung.test.mjs` (Ziel eines Zuges), 7 Logik-Tests `eroeffnung-daten.test.mjs` (mindestens 40 Stellungen, ersten 10 Halbzüge, Zugfolge führt zur Stellung, Linien, Regel, Stichprobe
+  mit der Engine, Auswahl eines Durchgangs), Tests zu Behauptung `ziel` und Stand in `lektionen-pruefung.test.mjs` und `lernpfad.test.mjs`; `tests/e2e/entwicklung.cjs` (21 Prüfungen: Bereichsseite, Durchgang mit
+  richtigen und falschen Zügen, Sätze zum Ziel, Pfeile, "7 von 10", Lernstand, andere Stellungen im zweiten Durchgang, Fortschritt, echte Daten); `fokus.cjs` (bei 390 x 664 auch die zehn Aufgaben der Übung), `lektionen.cjs`.
+- **Anpassungen an Tests:** `lernen.cjs` (Eröffnung ohne Lektionen-Liste hat einen Schritt, die Entwicklungszüge), `heute.cjs` und `heute.test.mjs` ("alles gelernt" umfasst jetzt auch die Eröffnung),
+  `fortschritt-lernen.cjs` (Eröffnungs-Zeile), `messziele.cjs` (zwei neue Seiten).
+
+### Teil F: Einführung und Abschluss (fertig)
+
+- **Einführung** hat jetzt **9 Seiten**: neue Seite 9 "Lernen: erst verstehen, dann üben" (die drei Bereiche, der empfohlene Ablauf: erst die Lektion unter zwei Minuten, dann üben; der große Knopf zeigt den nächsten
+  Schritt, auf Heute steht er bei nichts Fälligem; alles frei öffnen). Seite 1 nennt den Reiter jetzt "Lernen" statt "Taktik", Seite 8 verweist für die Grundmatts auf Lernen, Endspiel. Die neue Seite steht am Ende, damit die
+  vorhandenen Seiten ihre Nummern behalten; sie lässt sich auf Wunsch weiter nach vorn setzen.
+- **`docs/HEUTE.md`** nennt die Übung "Gute Entwicklungszüge" und die Endspiel-Rätsel als Lernschritte; die Regeln der Startseite sind sonst unverändert.
+- **Handytest-Liste** (ganz unten) um Fokus-Modus, Endspiel, Eröffnung und die Einführung ergänzt.
+- **Anpassungen an Tests:** `einfuehrung.cjs` (9 statt 8 Seiten, "Lernen:" statt "Taktik:").
 
 ## Phase 1 — Ein Brett, auf dem ich beide Seiten spielen kann
 
@@ -935,3 +1028,14 @@ Lernpfad (Teil A bis C):
 - **Heute:** Wirkt "Weiter mit: Gabel, Lektion" richtig statt "Sitzung starten"? Ist die Sitzung als Nebenzeile noch gut zu finden?
 - **Fortschritt, Abschnitt Lernen:** Sind die Zeilen je Bereich verständlich, nicht zu dicht?
 - **Offline:** Lektionen und Sicherheits-Check nach dem ersten Öffnen im Flugmodus (die Dateien liegen im Zwischenspeicher der App).
+
+Lernpfad, Pull Request 2 (Fokus-Modus, Endspiel, Eröffnung, Einführung):
+- **Fokus-Modus mit Browserleiste** (iPhone Safari, Android Chrome): In Lektion, Sicherheits-Check, Gute Entwicklungszügen und im Rätsel-Lauf fehlt die untere Leiste; der Zurück-Pfeil oben funktioniert; der Hauptknopf
+  ("Weiter", "Zug zeigen", "Fertig", "Üben") ist ohne Scrollen sichtbar und lässt sich mit dem Daumen gut treffen. Stört die fehlende Leiste, oder fehlt dir der Weg zurück? Beim Rätsel-Lauf führt der Pfeil zu Heute (die Sitzung
+  bleibt, "Sitzung fortsetzen").
+- **Sicherheits-Check Aufgabe B** mit dem etwas kleineren Brett (340 px): Sind die Figuren noch gut zu erkennen?
+- **Endspiel:** Lektionen Dame und König, Turm und König (Matt in 1; sind die Sätze verständlich?), Opposition (Aufgabe: Königszug; ist "Opposition" klar erklärt?); "Üben" führt zu den Grundmatts beziehungsweise zu Bauernendspiel-Rätseln.
+  Die Zeile "Grundmatt, Züge bis zum Matt (letzte 5 Versuche)" im Fortschritt: verständlich?
+- **Eröffnung:** Die Lektionen "Die drei Ziele" und "Typische Fehler". In **Gute Entwicklungszüge**: Sind die Stellungen verständlich und machbar? Wirkt es verwirrend, dass auch Züge wie a6 oder h6 als richtig gelten (mit dem Satz
+  "dient keinem der drei Ziele")? Ist die Rückmeldung (grüner und roter Pfeil, "Gut wäre zum Beispiel: ...") hilfreich? Lassen sich Figuren mit dem Finger gut ziehen?
+- **Einführung:** Seite 9 "Lernen: erst verstehen, dann üben": verständlich, nicht zu lang?

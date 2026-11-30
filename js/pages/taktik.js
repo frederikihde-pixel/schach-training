@@ -13,6 +13,7 @@ import { themeLabel, allThemes } from "../themes.js";
 import { pruefsetName } from "../pruefsets.js";
 import { denkhilfeAktiv, DENKHILFE_TEXT } from "../denkhilfe.js";
 import { registriereUebung } from "../lernen.js";
+import { setFokus } from "../router.js";
 
 const $ = (id) => document.getElementById(id);
 const today = () => dayKey(store.now());
@@ -28,8 +29,11 @@ let pendingTheme = null; // "Dieses Thema üben" von der Statistik-Seite
 let pendingStart = null; // "einstufung" oder "sitzung", von der Statistik-Seite angestoßen
 
 const VIEWS = ["taktik-start", "taktik-lauf", "taktik-zusammenfassung"];
+// Im Rätsel-Lauf (Sitzung, Einstufung, Standortbestimmung) ist die untere Leiste ausgeblendet (Fokus-Modus); oben führt der Zurück-Pfeil
+// zu Heute. Die Sitzung bleibt gespeichert und lässt sich dort fortsetzen.
 function showView(id) {
   for (const v of VIEWS) $(v).hidden = v !== id;
+  setFokus(id === "taktik-lauf", "#/heute");
 }
 
 function setMessage(text, isError = false) {
@@ -472,7 +476,10 @@ export function onShowTaktik() {
     beginRun();
     return;
   }
-  if (running) return;
+  if (running) {
+    setFokus(!$("taktik-lauf").hidden, "#/heute");
+    return;
+  }
   showView("taktik-start");
   renderStart();
   if (pendingStart) {

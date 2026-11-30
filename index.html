@@ -123,30 +123,64 @@
       </div>
 
       <div id="page-lektion" class="page" hidden>
-        <div class="page-inner stack-gross">
-          <p id="lk-fehler" class="message error" role="alert" hidden></p>
-          <div id="lk-inhalt" class="stack-gross" hidden>
-            <p id="lk-fortschritt" class="muted" aria-live="polite"></p>
-            <div id="lk-text" class="stack"></div>
+        <p id="lk-fehler" class="message error page-inner" role="alert" hidden></p>
+        <div id="lk-inhalt" hidden>
+          <div class="fokus-kopf">
+            <span id="lk-fortschritt" aria-live="polite"></span>
+            <span id="lk-seite"></span>
           </div>
-        </div>
-        <div id="lk-brett" hidden>
-          <p id="lk-seite" class="muted lk-seite"></p>
-          <div class="board-row">
-            <div class="board-wrap">
-              <div id="lk-board" class="board"></div>
+          <div id="lk-text" class="fokus-text stack"></div>
+          <div id="lk-brett" hidden>
+            <div class="board-row">
+              <div class="board-wrap">
+                <div id="lk-board" class="board"></div>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="page-inner stack-gross">
-          <p id="lk-meldung" class="run-message" role="status" aria-live="polite"></p>
-          <div class="stack">
+          <p id="lk-meldung" class="lk-meldung" role="status" aria-live="polite"></p>
+          <div class="aktionsleiste">
+            <button id="lk-zurueck" type="button" class="btn-quiet">Zurück</button>
             <button id="lk-zeigen" type="button" class="btn-haupt" hidden>Zug zeigen</button>
+            <button id="lk-loesung" type="button" hidden>Lösung zeigen</button>
             <button id="lk-ueben" type="button" class="btn-haupt" hidden>Üben</button>
             <button id="lk-weiter" type="button" class="btn-haupt">Weiter</button>
-            <button id="lk-loesung" type="button" hidden>Lösung zeigen</button>
-            <button id="lk-zurueck" type="button" class="btn-quiet">Zurück</button>
           </div>
+        </div>
+      </div>
+
+      <div id="page-entwicklung" class="page" hidden>
+        <div id="en-start" class="page-inner stack-gross">
+          <p>Gute Eröffnungszüge folgen den drei Zielen: die Mitte besetzen, Figuren entwickeln und rochieren.</p>
+          <p class="muted">Zehn Stellungen aus den ersten Zügen. Mehrere Züge können richtig sein: alle, die höchstens 0,4 Bauerneinheiten schlechter sind als der beste.</p>
+          <p id="en-zuletzt" class="muted"></p>
+          <button id="en-start-btn" type="button" class="btn-haupt">Durchgang starten</button>
+          <p id="en-meldung" class="message" role="status" aria-live="polite"></p>
+        </div>
+
+        <div id="en-lauf" hidden>
+          <div class="fokus-kopf">
+            <span id="en-fortschritt" aria-live="polite"></span>
+            <span id="en-seite"></span>
+          </div>
+          <div class="fokus-text">
+            <p id="en-frage" class="si-frage">Finde einen guten Eröffnungszug.</p>
+            <p id="en-rueckmeldung" class="si-frage" role="status" aria-live="polite" hidden></p>
+          </div>
+          <div class="board-row">
+            <div class="board-wrap">
+              <div id="en-board" class="board"></div>
+            </div>
+          </div>
+          <div class="aktionsleiste">
+            <button id="en-weiter" type="button" class="btn-haupt" hidden>Weiter</button>
+          </div>
+        </div>
+
+        <div id="en-ende" class="page-inner stack-gross" hidden>
+          <p id="en-ergebnis" class="strength"></p>
+          <p class="muted">Das Ergebnis ist nur für dich. Mach den Durchgang gern später noch einmal, es kommen andere Stellungen.</p>
+          <button id="en-nochmal" type="button" class="btn-haupt">Noch ein Durchgang</button>
+          <a class="btn-link-quiet" href="#/lernen/eroeffnung">Zurück zur Eröffnung</a>
         </div>
       </div>
 
@@ -160,23 +194,25 @@
         </div>
 
         <div id="si-lauf" hidden>
-          <div class="page-inner">
-            <p id="si-fortschritt" class="muted" aria-live="polite"></p>
-            <p id="si-frage" class="lektion-text"></p>
-            <p id="si-seite" class="muted"></p>
+          <div class="fokus-kopf">
+            <span id="si-fortschritt" aria-live="polite"></span>
+            <span id="si-seite"></span>
+          </div>
+          <div class="fokus-text">
+            <p id="si-frage" class="si-frage"></p>
+            <p id="si-rueckmeldung" class="si-frage" role="status" aria-live="polite" hidden></p>
           </div>
           <div class="board-row">
             <div class="board-wrap">
               <div id="si-board" class="board"></div>
             </div>
           </div>
-          <div class="page-inner stack-gross">
-            <div id="si-optionen" class="stack" hidden>
-              <button type="button" class="si-option" data-nr="0"></button>
-              <button type="button" class="si-option" data-nr="1"></button>
-              <button type="button" class="si-option" data-nr="2"></button>
-            </div>
-            <p id="si-rueckmeldung" class="run-message" role="status" aria-live="polite"></p>
+          <div id="si-optionen" class="si-optionen" hidden>
+            <button type="button" class="si-option" data-nr="0"></button>
+            <button type="button" class="si-option" data-nr="1"></button>
+            <button type="button" class="si-option" data-nr="2"></button>
+          </div>
+          <div id="si-aktionen" class="aktionsleiste">
             <button id="si-fertig" type="button" class="btn-haupt">Fertig</button>
             <button id="si-weiter" type="button" class="btn-haupt" hidden>Weiter</button>
           </div>
@@ -275,7 +311,7 @@
           </div>
           <div class="page-inner">
             <p id="lauf-meldung" class="run-message" role="status" aria-live="polite"></p>
-            <div class="stack">
+            <div class="aktionsleiste">
               <button id="btn-weiter" type="button" hidden>Weiter</button>
             </div>
             <div class="stack run-end">
@@ -583,7 +619,7 @@
             <div class="stack-gross">
               <ul id="fl-liste" class="stat-list"></ul>
               <details class="optionen">
-                <summary>Themen im Mittelspiel anzeigen</summary>
+                <summary>Themen anzeigen</summary>
                 <div class="optionen-inhalt">
                   <p id="fl-themen-leer" class="muted">Noch zu wenig Daten: ein Thema braucht mindestens 5 Rätsel.</p>
                   <ul id="fl-themen" class="stat-list"></ul>
@@ -915,7 +951,7 @@
           <h2 id="intro-titel">Was die App kann</h2>
           <ul class="intro-list">
             <li><strong>Brett:</strong> frei spielen, beide Seiten ziehen und Stellungen prüfen.</li>
-            <li><strong>Taktik:</strong> Rätsel lösen, die sich an dich anpassen.</li>
+            <li><strong>Lernen:</strong> kurze Lektionen, Übungen und Rätsel, die sich an dich anpassen.</li>
             <li><strong>Spielen:</strong> Partien gegen den Computer, danach der Rückblick auf deine Fehler.</li>
             <li><strong>Standortbestimmung:</strong> 20 feste Rätsel, die zeigen, wo du stehst.</li>
             <li><strong>Statistik:</strong> dein Verlauf und deine schwächsten Themen.</li>
@@ -986,7 +1022,7 @@
           <ul class="intro-list">
             <li>Zwei bis drei ganze Partien gegen den Computer, ohne Zug zurücknehmen. Danach jeweils den Rückblick ansehen.</li>
             <li>Die Rätsel mit deinen eigenen Fehlern kommen in der täglichen Sitzung von selbst dazu.</li>
-            <li>Grundmatts regelmäßig üben, bis sie in unter 20 Zügen sitzen.</li>
+            <li>Grundmatts (unter Lernen, Endspiel) regelmäßig üben, bis sie in unter 20 Zügen sitzen.</li>
           </ul>
           <p>Und vor jedem Zug, in Partien wie in Rätseln, die vier Fragen:</p>
           <ol class="intro-list">
@@ -995,6 +1031,19 @@
             <li>Ist meine Figur gedeckt?</li>
             <li>Kann ich Schach, Schlagen oder eine Drohung ausführen?</li>
           </ol>
+        </section>
+        <section class="intro-slide" aria-label="Seite 9">
+          <h2>Lernen: erst verstehen, dann üben</h2>
+          <p>Der Reiter Lernen hat drei Bereiche. Jeder besteht aus kurzen Lektionen und Übungen:</p>
+          <ul class="intro-list">
+            <li><strong>Eröffnung:</strong> die drei Ziele (Mitte, Entwicklung, Rochade) und gute Entwicklungszüge.</li>
+            <li><strong>Mittelspiel:</strong> Sicherheits-Check, ungedeckte Figur, Gabel, Fesselung, Matt in 1 und 2 und mehr. Hier liegt der Schwerpunkt.</li>
+            <li><strong>Endspiel:</strong> Dame oder Turm gegen König, Opposition und Endspiel-Rätsel.</li>
+          </ul>
+          <p>
+            So gehst du vor: Erst die Lektion ansehen, sie dauert unter zwei Minuten. Dann üben. Der große Knopf auf der Bereichsseite
+            zeigt den nächsten Schritt, und auf Heute steht er, wenn nichts fällig ist. Du kannst aber jeden Schritt frei öffnen.
+          </p>
         </section>
       </div>
       <div class="intro-nav">

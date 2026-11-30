@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { pruefeBehauptung, pruefeAufbau, pruefeBeispieleOhneEngine, dazwischen, MAX_BILDSCHIRME } from "../../tools/lektionen-lib.mjs";
+import { pruefeBehauptung, pruefeAufbau, pruefeBeispieleOhneEngine, dazwischen, mattZuege, MAX_BILDSCHIRME } from "../../tools/lektionen-lib.mjs";
 import { pruefeAlles, pruefeMitEngine, pruefeIndex, zaehleThemen } from "../../tools/pruefe_lektionen.mjs";
 import { starteEngine } from "../../tools/uci-node.mjs";
 
@@ -144,7 +144,7 @@ test("Engine: guter Zug besteht, schlechter Zug fällt durch, Liste der richtige
 function ordnerMit(lektionen) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lektionen-"));
   for (const l of lektionen) fs.writeFileSync(path.join(dir, `${l.id}.json`), JSON.stringify(l));
-  fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify({ version: 1, lektionen: lektionen.map((l) => ({ id: l.id, datei: `${l.id}.json`, bereich: l.bereich, titel: l.titel })) }));
+  fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify({ version: 1, lektionen: lektionen.map((l) => ({ id: l.id, datei: `${l.id}.json`, bereich: l.bereich, titel: l.titel, thema: l.thema, uebung: l.uebung, ...(l.uebungsart ? { uebungsart: l.uebungsart } : {}) })) }));
   return dir;
 }
 
@@ -169,4 +169,57 @@ test("Übungs-Flag muss zu den Rätselzahlen passen; index.json muss zu den Date
   fs.rmSync(dir, { recursive: true });
   assert.match(pruefeIndex({ lektionen: [{ id: "x", datei: "x.json", bereich: "mittelspiel", titel: "X" }] }, []).join(" "), /keine Lektion/);
   assert.match(pruefeIndex({ lektionen: [] }, [{ id: "y", datei: "y.json" }]).join(" "), /fehlt in index/);
+});
+
+// ---- Fesselung: Linie nicht verlassen, Fesselnden nicht schlagen ----
+// Schwarze Dame f4 ist vom Turm f5 an den König f2 gefesselt. Sie darf entlang der Linie ziehen und den Turm schlagen.
+const FESSEL_DAME = "8/5b2/5k2/3r3p/4pQ2/3p3P/5KP1/8 b - - 3 51";
+// Läufer c8 ist vom Turm b8 an den König g8 gefesselt. Er zieht nur schräg: kein legaler Zug, auch nicht auf b8.
+const FESSEL_LAEUFER = "2b3k1/p1P3P1/8/6r1/3K4/8/1R6/8 w - - 3 48";
+
+test("Fesselung: 'absolut' prüft, dass die gefesselte Figur die Linie nicht verlassen darf", () => {
+  const b = { art: "fesselung", angreifer: "f5", gefesselt: "f4", dahinter: "f2", absolut: true };
+  assert.deepEqual(pruefeBehauptung(FESSEL_DAME, "d5f5", b).fehler, [], "die Dame zieht nur entlang der f-Linie");
+  // Ohne den König dahinter (Turm f1 statt König): keine absolute Fesselung.
+  FALSCH("8/5b2/5k2/3r3p/4pQ2/3p3P/6P1/5R1K b - - 3 51", "d5f5", { ...b, dahinter: "f1" }, /König|nicht mehr wert/);
+});
+
+test("Fesselung: 'kannNichtSchlagen' fällt durch, wenn die gefesselte Figur den Fesselnden schlagen darf", () => {
+  const schlagbar = pruefeBehauptung(FESSEL_DAME, "d5f5", { art: "fesselung", angreifer: "f5", gefesselt: "f4", dahinter: "f2", absolut: true, kannNichtSchlagen: true });
+  assert.equal(schlagbar.ok, false);
+  assert.match(schlagbar.fehler.join(" "), /schlagen/);
+});
+
+test("Fesselung: Läufer an den König gefesselt kann den Turm nicht schlagen und nicht ziehen", () => {
+  const f = OK(FESSEL_LAEUFER, "b2b8", { art: "fesselung", angreifer: "b8", gefesselt: "c8", dahinter: "g8", absolut: true, kannNichtSchlagen: true });
+  assert.deepEqual(f, ["b8", "c8", "g8"]);
+});
+
+test("Index: Thema, Übung und Übungsart müssen zur Lektionsdatei passen", () => {
+  const l = { id: "x", datei: "x.json", bereich: "endspiel", titel: "X", thema: null, uebung: true, uebungsart: "grundmatt-dame" };
+  assert.deepEqual(pruefeIndex({ lektionen: [{ id: "x", datei: "x.json", bereich: "endspiel", titel: "X", thema: null, uebung: true, uebungsart: "grundmatt-dame" }] }, [l]), []);
+  assert.match(pruefeIndex({ lektionen: [{ id: "x", datei: "x.json", bereich: "endspiel", titel: "X", thema: null, uebung: true }] }, [l]).join(" "), /passt nicht/);
+  assert.match(pruefeIndex({ lektionen: [{ id: "x", datei: "x.json", bereich: "endspiel", titel: "X", thema: "endgame", uebung: true, uebungsart: "grundmatt-dame" }] }, [l]).join(" "), /passt nicht/);
+});
+
+test("Opposition: Königszug auf eine Linie mit den Königen, ein Feld dazwischen", () => {
+  // Weiß zieht Kd4 nach e4? Beispiel: Könige e4 und e6 stehen sich nach Ke3-e4 gegenüber (ein Feld dazwischen), Schwarz ist am Zug.
+  const fen = "8/8/4k3/8/8/4K3/4P3/8 w - - 0 1";
+  assert.deepEqual(OK(fen, "e3e4", { art: "opposition" }), ["e4", "e6"]);
+  FALSCH(fen, "e3d3", { art: "opposition" }, /nicht mit genau einem Feld/);
+  FALSCH("8/8/4k3/8/8/3K4/4P3/8 w - - 0 1", "e2e4", { art: "opposition" }, /Königszug/);
+});
+
+test("Matt in 1: Liste 'richtig' wird aus den Regeln geprüft, nicht aus der Engine", async () => {
+  const eng = starteEngine();
+  try {
+    // Dame und König gegen König: jeder Zug behält ein erzwungenes Matt (Engine: alles gleich), aber nur Dg7 setzt sofort matt.
+    const fen = "7k/8/5K2/6Q1/8/8/8/8 w - - 0 1";
+    const ok = await pruefeMitEngine(eng, { fen, zug: "g5g7", behauptung: { art: "matt_in_1" }, richtig: mattZuege(fen) }, { tiefe: 12 });
+    assert.deepEqual(ok.fehler, []);
+    const zuViel = await pruefeMitEngine(eng, { fen, zug: "g5g7", behauptung: { art: "matt_in_1" }, richtig: [...mattZuege(fen), "g5g6"] }, { tiefe: 12 });
+    assert.match(zuViel.fehler.join(" "), /stimmt nicht mit den Zügen überein, die Matt setzen/);
+  } finally {
+    await eng.schliessen();
+  }
 });

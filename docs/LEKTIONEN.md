@@ -20,6 +20,10 @@ Bildschirme: `idee` (`text`: 2 bis 3 kurze Sätze), `beispiel` (`beispiel`: Numm
 hervorgehoben), `aufgabe` (`beispiel`, `aufgabe`: Aufgabentext; "Du bist dran", der Nutzer findet den Zug selbst), `merksatz` (`text`: genau ein Satz),
 `ende` (`uebung`: wie in der Lektion; Knöpfe "Üben" oder "Später").
 
+Bei `ziel` (Eröffnungsaufgabe, zum Beispiel "Besetze die Mitte") besteht `richtig` aus den Zügen, die höchstens 50 Centipawn schlechter sind als der beste **und** diesem Ziel dienen (in ruhigen Eröffnungsstellungen sind viele Züge ähnlich gut).
+Bei `matt_in_1` besteht `richtig` aus allen Zügen, die sofort Matt setzen (aus den Regeln berechnet, denn die Engine bewertet jeden Zug gleich, der ein erzwungenes Matt behält).
+`index.json` führt je Lektion auch `thema`, `uebung` und (falls vorhanden) `uebungsart`; die Prüfung vergleicht sie mit der Lektionsdatei.
+
 Beispiel: `fen`, `zug` (UCI, z. B. `e6c7`), `behauptung`, `markiert` (Felder), `erklaerung`, bei einer Aufgabe zusätzlich `richtig` (alle guten Züge).
 
 ## Behauptungen (werden aus der Stellung berechnet)
@@ -30,8 +34,10 @@ Beispiel: `fen`, `zug` (UCI, z. B. `e6c7`), `behauptung`, `markiert` (Felder), `
 | `matt_in_2` | | Nach dem Zug (kein Matt) gibt es gegen jede Antwort ein Matt im nächsten Zug. |
 | `ungedeckt` | `feld` | Gegnerische Figur (kein König) auf `feld`: angegriffen, ungedeckt, der Zug schlägt sie. |
 | `gabel` | `ziele` (mindestens 2) | Die gezogene Figur greift alle `ziele` an; jedes Ziel ist König, ungedeckt oder mehr wert als die Figur; die Figur ist nicht umsonst zu schlagen. |
-| `fesselung` | `angreifer`, `gefesselt`, `dahinter` | Läufer, Turm oder Dame auf einer Linie; genau eine Figur dazwischen; dahinter der König oder eine wertvollere Figur. |
+| `fesselung` | `angreifer`, `gefesselt`, `dahinter`; optional `absolut`, `kannNichtSchlagen` | Läufer, Turm oder Dame auf einer Linie; genau eine Figur dazwischen; dahinter der König oder eine wertvollere Figur. `absolut: true`: Dahinter steht der König, und jeder legale Zug der gefesselten Figur bleibt auf der Linie (sie darf entlang der Linie ziehen, auch auf den Fesselnden). `kannNichtSchlagen: true`: Die gefesselte Figur hat keinen legalen Zug auf das Feld des Fesselnden. |
 | `spiess` | `angreifer`, `vorne`, `hinten` | Wie Fesselung, aber die vordere Figur ist mehr wert als die hintere. |
+| `opposition` | | Der Zug ist ein Königszug; danach stehen die Könige auf derselben Reihe oder Linie mit genau einem Feld dazwischen, und der Gegner ist am Zug. |
+| `ziel` | `ziel`: `mitte`, `entwicklung` oder `rochade` | Das Eröffnungsziel des Zuges, berechnet in `js/eroeffnung.js`: Rochade (der König rochiert), Mitte (ein Bauer zieht auf d4, e4, d5 oder e5), Entwicklung (ein Springer oder Läufer verlässt die Grundreihe). |
 | `abzugsangriff` | `angreifer`, `ziel` | Die gezogene Figur stand zwischen Läufer, Turm oder Dame und dem Ziel; nach dem Zug greift diese Figur das Ziel an (vorher nicht). |
 
 `markiert` muss genau die betroffenen Felder enthalten (zum Beispiel bei der Gabel: Feld der gezogenen Figur und alle Ziele).

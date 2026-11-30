@@ -1,11 +1,12 @@
 // Prüfung der Lektionen (ohne Engine): Aufbau der Dateien und die Behauptungen zu den Beispielen.
 // Jede Behauptung wird aus der Stellung berechnet (chess.js), nicht geglaubt. Der Aufbau der Dateien steht in docs/LEKTIONEN.md.
 import { Chess } from "../vendor/chess.js/chess.js";
+import { zielDesZuges } from "../js/eroeffnung.js";
 
 export const BEREICHE = ["eroeffnung", "mittelspiel", "endspiel"];
 export const BILDSCHIRM_ARTEN = ["idee", "beispiel", "aufgabe", "merksatz", "ende"];
 export const MAX_BILDSCHIRME = 5;
-export const BEHAUPTUNGEN = ["matt_in_1", "matt_in_2", "ungedeckt", "gabel", "fesselung", "spiess", "abzugsangriff"];
+export const BEHAUPTUNGEN = ["matt_in_1", "matt_in_2", "ungedeckt", "gabel", "fesselung", "spiess", "abzugsangriff", "opposition", "ziel"];
 // Anerkannte Figurenwerte; der König zählt hier wie "unendlich" (nur für Vergleiche bei Fesselung und Spieß).
 const WERT = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 
@@ -97,6 +98,24 @@ export function pruefeBehauptung(fen, uci, b) {
       if (!nachher.isCheckmate()) fehler.push("Der Zug setzt nicht matt.");
       return ergebnis([zug.to, koenigFeld(nachher, er)]);
     }
+    case "ziel": {
+      // Eröffnungsziel des Zuges (js/eroeffnung.js): "mitte", "entwicklung" oder "rochade".
+      const z = zielDesZuges(zug);
+      if (!["mitte", "entwicklung", "rochade"].includes(b.ziel)) fehler.push(`Unbekanntes Ziel "${b.ziel}".`);
+      else if (z !== b.ziel) fehler.push(`Der Zug dient dem Ziel "${z || "keines"}", nicht "${b.ziel}".`);
+      const felder = z === "rochade" ? [zug.to, zug.color === "w" ? (zug.to === "g1" ? "f1" : "d1") : zug.to === "g8" ? "f8" : "d8"] : [zug.to];
+      return ergebnis(felder);
+    }
+    case "opposition": {
+      // Nach dem Zug stehen die Könige auf derselben Linie (Reihe oder Spalte) mit genau einem Feld dazwischen, und der Gegner ist am Zug:
+      // Der ziehende Spieler hat die Opposition.
+      const k1 = koenigFeld(nachher, ich);
+      const k2 = koenigFeld(nachher, er);
+      const linie = dazwischen(k1, k2);
+      if (!linie || linie.art !== "gerade" || linie.felder.length !== 1) fehler.push("Die Könige stehen sich nicht mit genau einem Feld Abstand auf einer Reihe oder Linie gegenüber.");
+      if (zug.piece !== "k") fehler.push("Die Opposition entsteht hier durch einen Königszug.");
+      return ergebnis([k1, k2]);
+    }
     case "matt_in_2": {
       if (nachher.isCheckmate()) fehler.push("Der Zug setzt sofort matt (Matt in 1, nicht Matt in 2).");
       else if (nachher.isGameOver()) fehler.push("Nach dem Zug ist die Partie zu Ende, aber nicht durch Matt.");
@@ -165,6 +184,18 @@ export function pruefeBehauptung(fen, uci, b) {
           const dazw = linie.felder.filter((f) => stuck(nachher, f));
           if (dazw.length !== 1 || dazw[0] !== vorn) fehler.push(`Zwischen ${b.angreifer} und ${hinten} muss genau eine Figur stehen, nämlich auf ${vorn}.`);
           if (b.art === "fesselung" && !(fh.type === "k" || WERT[fh.type] > WERT[fv.type])) fehler.push("Die Figur dahinter ist nicht der König und nicht mehr wert als die gefesselte.");
+          if (b.art === "fesselung") {
+            // Der Gegner ist am Zug. Seine gefesselte Figur darf bei einer Fesselung am König die Linie nicht verlassen; entlang der Linie
+            // (auch auf den Fesselnden) darf sie ziehen, wenn sie diese Zugart hat.
+            const eigene = nachher.moves({ verbose: true }).filter((m) => m.from === vorn);
+            if (b.absolut) {
+              if (fh.type !== "k") fehler.push("Eine absolute Fesselung braucht den König dahinter.");
+              const erlaubt = new Set([...linie.felder, b.angreifer]);
+              const raus = eigene.filter((m) => !erlaubt.has(m.to));
+              if (raus.length) fehler.push(`Die gefesselte Figur dürfte die Linie verlassen (zum Beispiel nach ${raus[0].to}).`);
+            }
+            if (b.kannNichtSchlagen && eigene.some((m) => m.to === b.angreifer)) fehler.push(`Die gefesselte Figur auf ${vorn} kann die fesselnde Figur auf ${b.angreifer} schlagen.`);
+          }
           if (b.art === "spiess" && !(WERT[fv.type] > WERT[fh.type])) fehler.push("Beim Spieß muss die vordere Figur mehr wert sein als die hintere.");
         }
       }
@@ -287,6 +318,18 @@ export function pruefeBeispieleOhneEngine(l) {
     }
     return { index, fehler };
   });
+}
+
+// Alle legalen Züge, die sofort Matt setzen (UCI), sortiert.
+export function mattZuege(fen) {
+  const chess = new Chess(fen);
+  const out = [];
+  for (const z of chess.moves({ verbose: true })) {
+    chess.move(z);
+    if (chess.isCheckmate()) out.push(z.from + z.to + (z.promotion || ""));
+    chess.undo();
+  }
+  return out.sort();
 }
 
 // Alle legalen Züge einer Stellung in UCI-Schreibweise.
