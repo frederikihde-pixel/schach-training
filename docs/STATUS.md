@@ -38,7 +38,7 @@ Pull Request 1 bis 10 sind gemergt (Pull Request 10 = Lernpfad Teil A bis C). Au
 | Lernpfad, Vorab-Abschnitt: Korrekturen an Lektionen, Fokus-Modus | fertig, emuliert getestet (Pull Request 2 des Lernpfads, in Arbeit) |
 | Lernpfad, Teil D: Bereich Endspiel (3 Lektionen, Grundmatt-Übungen, Opposition, Endspiel-Rätsel, Stand) | fertig, emuliert getestet (Pull Request 2 des Lernpfads, in Arbeit) |
 | Tagessitzung (Pull Request 13, Teil B): Heute-Hauptknopf, feste Zusammenstellung, Lektion zuerst, kurzer Check, Für heute erledigt | fertig, emuliert getestet (in Arbeit); Handytest offen |
-| Endspiel, mehr Erklärung (Pull Request 12, Teil A): 7 Dame- und Turm-Lektionen mit Engine-geprüften Aufgaben, Methode-Karte | fertig, emuliert getestet (Pull Request in Arbeit); Teil B (Tagessitzung) folgt nach "weiter" |
+| Endspiel, mehr Erklärung (Pull Request 12, Teil A): 7 Dame- und Turm-Lektionen mit Engine-geprüften Aufgaben, Methode-Karte | fertig, gemergt (Pull Request 12), emuliert getestet |
 | Lernpfad, Teil E und F: Eröffnung (2 Lektionen, Gute Entwicklungszüge, Stand), Einführung (Seite 9) | fertig, emuliert getestet (Pull Request 2 des Lernpfads) |
 | Phase 3 (Partien von Chess.com holen) | nicht begonnen; die Analyse dafür ist fertig und quellenunabhängig |
 | Phase 4 (Eröffnung und Endspiel) | wird durch den Lernpfad umgesetzt (Teil D bis F, in Arbeit); festes Eröffnungssystem später |

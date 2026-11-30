@@ -192,3 +192,73 @@ test("Heute erledigt: nach dem Eintrag mit dem Datum von heute", () => {
   d.tagessitzung.erledigt.push({ datum: HEUTE, n: 10, ok: 7 });
   assert.equal(heuteErledigt(d, HEUTE), true);
 });
+
+// ---- Speicherformat 9 ----
+import { migrate, validate, parseImport, createStore, DataError } from "../../js/storage.js";
+
+test("Umstellung 8 auf 9: Einstellung und Bereich mit Standardwerten, vorhandene Daten bleiben", () => {
+  const alt = defaults(JETZT);
+  alt.version = 8;
+  delete alt.tagessitzung;
+  delete alt.einstellungen.tagessitzung;
+  alt.taktik.versuche.push({ id: "x", t: JETZT.toISOString(), ok: true, ms: 1, r: 500 });
+  const neu = migrate(structuredClone(alt), { now: JETZT });
+  assert.equal(neu.version, 9);
+  assert.equal(neu.einstellungen.tagessitzung, "normal");
+  assert.deepEqual(neu.tagessitzung, { rueckstau: false, schwaeche: [], lektionDatum: null, lauf: null, erledigt: [] });
+  assert.equal(neu.taktik.versuche.length, 1, "alte Versuche (ohne Themen) bleiben");
+  assert.doesNotThrow(() => validate(neu));
+});
+
+test("Umstellung 8 auf 9: eine gültige Einstellung bleibt, eine ungültige wird 'normal'", () => {
+  const a = defaults(JETZT);
+  a.version = 8;
+  a.einstellungen.tagessitzung = "lang";
+  assert.equal(migrate(structuredClone(a), { now: JETZT }).einstellungen.tagessitzung, "lang");
+  a.einstellungen.tagessitzung = "riesig";
+  assert.equal(migrate(structuredClone(a), { now: JETZT }).einstellungen.tagessitzung, "normal");
+});
+
+test("Prüfung: ungültige Tagessitzungs-Daten werden abgelehnt", () => {
+  const ok = defaults(JETZT);
+  assert.doesNotThrow(() => validate(structuredClone(ok)));
+  const e1 = structuredClone(ok);
+  e1.einstellungen.tagessitzung = "x";
+  assert.throws(() => validate(e1), DataError);
+  const e2 = structuredClone(ok);
+  e2.tagessitzung.erledigt = {};
+  assert.throws(() => validate(e2), DataError);
+  const e3 = structuredClone(ok);
+  e3.tagessitzung.lauf = { phase: "raetsel" };
+  assert.throws(() => validate(e3), DataError);
+  const e4 = structuredClone(ok);
+  delete e4.tagessitzung;
+  assert.throws(() => validate(e4), DataError);
+});
+
+test("Export und Import: die Tagessitzung (Lauf, erledigte Tage) bleibt erhalten", () => {
+  const map = new Map();
+  const backend = { persistent: true, getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v), removeItem: (k) => void map.delete(k) };
+  const store = createStore({ backend, now: () => JETZT });
+  store.update((d) => {
+    d.einstellungen.tagessitzung = "kurz";
+    d.tagessitzung.rueckstau = true;
+    d.tagessitzung.schwaeche.push({ datum: HEUTE, tag: "fork" });
+    d.tagessitzung.lauf = { datum: HEUTE, phase: "check", lektion: null, check: { anzahl: 3, status: "offen" }, ergebnis: { n: 6, ok: 5 } };
+    d.tagessitzung.erledigt.push({ datum: "2026-11-29", n: 10, ok: 8 });
+    d.taktik.versuche.push({ id: "x", t: JETZT.toISOString(), ok: false, ms: 1, r: 500, th: ["fork"] });
+  });
+  const text = store.exportJson();
+  const geladen = parseImport(text, { now: JETZT });
+  assert.equal(geladen.einstellungen.tagessitzung, "kurz");
+  assert.equal(geladen.tagessitzung.lauf.phase, "check");
+  assert.deepEqual(geladen.tagessitzung.erledigt, [{ datum: "2026-11-29", n: 10, ok: 8 }]);
+  assert.deepEqual(geladen.taktik.versuche[0].th, ["fork"]);
+});
+
+test("Versuche speichern die Themen des Rätsels (für die Schwäche der letzten 30 Tage)", async () => {
+  const { recordAttempt } = await import("../../js/taktik-state.js");
+  const d = defaults(JETZT);
+  recordAttempt(d.taktik, { puzzle: { id: "p", themen: ["fork", "middlegame"], rating: 500 }, art: "neu", solved: true, ms: 4000, today: HEUTE, nowIso: JETZT.toISOString() });
+  assert.deepEqual(d.taktik.versuche[0].th, ["fork", "middlegame"]);
+});

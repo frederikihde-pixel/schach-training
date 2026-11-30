@@ -61,7 +61,10 @@ async function beispieldaten(page) {
     await beispieldaten(page);
     await page.evaluate(async () => {
       const { store } = await import("./js/storage.js");
-      store.update((d) => d.lernen.sicherheit.push({ t: new Date().toISOString(), richtig: 7, von: 10, ids: [] }));
+      store.update((d) => {
+        d.lernen.sicherheit.push({ t: new Date().toISOString(), richtig: 7, von: 10, ids: [] });
+        d.tagessitzung.erledigt.push({ datum: new Date().toLocaleDateString("sv-SE"), n: 10, ok: 8 }); // die Tagessitzung von heute ist erledigt: Heute zeigt den Lernschritt
+      });
     });
     await page.reload();
     await page.waitForSelector("#heute-haupt");
