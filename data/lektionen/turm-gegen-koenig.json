@@ -1,17 +1,17 @@
 {
  "id": "turm-gegen-koenig",
  "bereich": "endspiel",
- "titel": "Turm und König gegen König",
+ "titel": "Turm: Überblick",
  "thema": null,
- "uebung": true,
+ "uebung": false,
  "uebungsart": "grundmatt-turm",
  "bildschirme": [
   {
    "art": "idee",
    "text": [
     "Mit Turm und König gewinnst du auch gegen den blanken König.",
-    "Der Turm schneidet dem König eine ganze Reihe oder Linie ab.",
-    "Am Rand setzt der Turm Matt, wenn dein König mithilft."
+    "Der Turm allein reicht nicht, dein König muss helfen.",
+    "Die Methode hat fünf Schritte, und die nächsten Lektionen üben sie einzeln."
    ]
   },
   {
@@ -24,41 +24,72 @@
    "aufgabe": "Du bist dran. Weiß setzt in einem Zug Matt."
   },
   {
+   "art": "aufgabe",
+   "beispiel": 2,
+   "aufgabe": "Du bist dran. Weiß setzt in drei Zügen Matt."
+  },
+  {
    "art": "merksatz",
    "text": "Am Rand setzt der Turm nur dann Matt, wenn dein König ihm hilft."
   },
   {
    "art": "ende",
-   "uebung": true
+   "uebung": false
   }
  ],
  "beispiele": [
   {
    "fen": "7k/8/7K/1R6/8/8/8/8 w - - 0 1",
    "zug": "b5b8",
-   "behauptung": {
-    "art": "matt_in_1"
-   },
+   "behauptung": [
+    {
+     "art": "matt_in_1"
+    }
+   ],
    "markiert": [
     "b8",
     "h8"
    ],
-   "erklaerung": "Der Turm geht nach b8 und gibt Schach. Der König auf h6 nimmt dem Gegner die Felder g7 und h7."
+   "erklaerung": "Der Turm geht nach b8 und gibt Schach. Der König auf h6 nimmt dem Gegner die Felder g7 und h7.",
+   "mattIn": 1
   },
   {
    "fen": "k7/8/K7/8/8/2R5/8/8 w - - 0 1",
    "zug": "c3c8",
-   "behauptung": {
-    "art": "matt_in_1"
-   },
+   "behauptung": [
+    {
+     "art": "matt_in_1"
+    }
+   ],
    "markiert": [
     "a8",
     "c8"
    ],
    "erklaerung": "Der Turm geht nach c8 und gibt Schach. Der König auf a6 nimmt dem Gegner die Felder a7 und b7.",
+   "mattIn": 1,
    "richtig": [
     "c3c8"
    ]
+  },
+  {
+   "fen": "7k/6R1/7K/8/8/8/8/8 w - - 0 1",
+   "zug": "g7f7",
+   "behauptung": [
+    {
+     "art": "kein_patt",
+     "fluchtfelder": 1
+    }
+   ],
+   "markiert": [
+    "f7",
+    "h8"
+   ],
+   "erklaerung": "Der Turm geht nach f7, und der Gegner hat noch einen Zug. Der Turm auf g6 wäre Patt.",
+   "mattIn": 3,
+   "richtig": [
+    "g7f7"
+   ],
+   "pattZug": "g7g6"
   }
  ]
 }

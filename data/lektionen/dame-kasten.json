@@ -43,21 +43,21 @@
  ],
  "beispiele": [
   {
-   "fen": "8/8/3k4/8/K7/8/2Q5/8 w - - 0 1",
-   "zug": "c2e4",
+   "fen": "8/8/5Q2/8/8/8/7K/3k4 w - - 0 1",
+   "zug": "f6b2",
    "behauptung": [
     {
      "art": "kasten",
-     "vorher": 25,
-     "nachher": 10
+     "vorher": 20,
+     "nachher": 3
     }
    ],
    "markiert": [
-    "d6",
-    "e4"
+    "b2",
+    "d1"
    ],
-   "erklaerung": "Die Dame geht nach e4, einen Springerzug vom König auf d6 entfernt. Der Kasten sinkt von 25 auf 10 Felder.",
-   "mattIn": 6
+   "erklaerung": "Die Dame geht nach b2, einen Springerzug vom König auf d1 entfernt. Der Kasten sinkt von 20 auf 3 Felder.",
+   "mattIn": 4
   },
   {
    "fen": "5K2/2k5/8/8/4Q3/8/8/8 w - - 0 1",

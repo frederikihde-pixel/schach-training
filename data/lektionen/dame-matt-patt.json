@@ -43,19 +43,19 @@
  ],
  "beispiele": [
   {
-   "fen": "6K1/8/8/4k3/2Q5/8/8/8 w - - 0 1",
-   "zug": "g8f7",
+   "fen": "8/8/8/8/8/k7/6Q1/3K4 w - - 0 1",
+   "zug": "d1c2",
    "behauptung": [
     {
      "art": "koenig_naeher"
     }
    ],
    "markiert": [
-    "e5",
-    "f7"
+    "a3",
+    "c2"
    ],
-   "erklaerung": "Der König geht nach f7 und kommt dem Gegner näher.",
-   "mattIn": 5
+   "erklaerung": "Der König geht nach c2 und kommt dem Gegner näher.",
+   "mattIn": 4
   },
   {
    "fen": "7k/8/5K2/8/8/8/6Q1/8 w - - 0 1",

@@ -14,6 +14,7 @@
 // Ausgang: 0 = alles bestanden, 1 = mindestens ein Fehler.
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { Chess } from "../vendor/chess.js/chess.js";
 import { zielDesZuges } from "../js/eroeffnung.js";
@@ -121,8 +122,9 @@ export async function pruefeMattSchnell(eng, ex, { tiefe } = {}) {
   const legale = legaleZuege(ex.fen);
   // Matt in N braucht eine Suchtiefe von deutlich mehr als 2N Halbzügen; bei zu kleiner Tiefe meldet die Engine ein längeres Matt. Darum wird mit zwei Tiefen
   // gerechnet, und beide müssen dasselbe ergeben (Länge und schnellste Züge).
-  const t1 = tiefe || Math.max(26, 2 * (ex.mattIn || 1) + 12);
+  const t1 = tiefe || Math.max(26, 2 * (ex.mattIn || 1) + 6);
   const rechne = async (t) => {
+    // Alle legalen Züge (MultiPV): Mit weniger Linien meldet die Engine oft ein zu langes Matt (gemessen), nur die volle Liste ist verlässlich.
     const linien = await eng.analysiere(ex.fen, { tiefe: t, multipv: legale.length });
     const matte = linien.filter((x) => x.score && x.score.type === "mate" && x.score.value > 0);
     if (!matte.length) return null;
@@ -150,37 +152,48 @@ export async function pruefeAlles({ ordner = path.join(WURZEL, "data/lektionen")
   let beispiele = 0;
   let durchgefallen = 0;
   for (const f of pruefeIndex(index, lektionen)) berichte.push({ lektion: "(index.json)", fehler: [f] });
-  let eng = null;
-  // Die Engine startet erst, wenn ein Beispiel sie wirklich braucht.
-  const engine = async () => {
-    if (!mitEngine) return null;
-    if (!eng) eng = (await import("./uci-node.mjs")).starteEngine();
-    return eng;
-  };
-  try {
-    for (const l of lektionen) {
-      const fehlerLektion = [...pruefeAufbau(l), ...pruefeUebungsFlag(l, zaehler)];
-      if (fehlerLektion.length) berichte.push({ lektion: l.id, fehler: fehlerLektion });
-      if (fehlerLektion.some((t) => /fen|Stellung/.test(t))) continue; // ungültige Stellung: Beispiele nicht weiter prüfen
-      const einzel = pruefeBeispieleOhneEngine(l);
-      for (const { index: i, fehler } of einzel) {
-        beispiele += 1;
-        const ex = l.beispiele[i];
-        const alle = [...fehler];
-        if (mitEngine && alle.length === 0) {
-          const r = await pruefeMitEngine(await engine(), ex, { tiefe });
-          alle.push(...r.fehler);
-          if (ex.mattIn !== undefined) alle.push(...(await pruefeMattSchnell(await engine(), ex)).fehler);
-          if (vorschlag) log(`  ${l.id} Beispiel ${i}: gute Züge laut Engine: ${r.gut.join(" ")} (bester ${r.beste && r.beste.zug}, Bewertung ${r.beste && r.beste.cp})`);
-        }
-        if (alle.length) {
-          durchgefallen += 1;
-          berichte.push({ lektion: l.id, beispiel: i, fehler: alle });
-        }
-      }
+  // Erst alles ohne Engine prüfen und die Beispiele sammeln, die die Engine brauchen; dann mit mehreren Engines gleichzeitig (höchstens 4, je ein Prozess).
+  const aufgaben = [];
+  const ergebnisse = []; // in der Reihenfolge der Beispiele
+  for (const l of lektionen) {
+    const fehlerLektion = [...pruefeAufbau(l), ...pruefeUebungsFlag(l, zaehler)];
+    if (fehlerLektion.length) berichte.push({ lektion: l.id, fehler: fehlerLektion });
+    if (fehlerLektion.some((t) => /fen|Stellung/.test(t))) continue; // ungültige Stellung: Beispiele nicht weiter prüfen
+    for (const { index: i, fehler } of pruefeBeispieleOhneEngine(l)) {
+      beispiele += 1;
+      const eintrag = { lektion: l.id, beispiel: i, ex: l.beispiele[i], fehler: [...fehler], hinweis: "" };
+      ergebnisse.push(eintrag);
+      if (mitEngine && eintrag.fehler.length === 0) aufgaben.push(eintrag);
     }
-  } finally {
-    if (eng) await eng.schliessen();
+  }
+  if (aufgaben.length) {
+    const { starteEngine } = await import("./uci-node.mjs");
+    const anzahl = Math.max(1, Math.min(4, os.cpus().length, aufgaben.length));
+    const engines = Array.from({ length: anzahl }, () => starteEngine());
+    let naechste = 0;
+    try {
+      await Promise.all(
+        engines.map(async (eng) => {
+          for (;;) {
+            const eintrag = aufgaben[naechste++];
+            if (!eintrag) return;
+            const r = await pruefeMitEngine(eng, eintrag.ex, { tiefe });
+            eintrag.fehler.push(...r.fehler);
+            if (eintrag.ex.mattIn !== undefined) eintrag.fehler.push(...(await pruefeMattSchnell(eng, eintrag.ex)).fehler);
+            if (vorschlag) eintrag.hinweis = `  ${eintrag.lektion} Beispiel ${eintrag.beispiel}: gute Züge laut Engine: ${r.gut.join(" ")} (bester ${r.beste && r.beste.zug}, Bewertung ${r.beste && r.beste.cp})`;
+          }
+        }),
+      );
+    } finally {
+      await Promise.all(engines.map((e) => e.schliessen()));
+    }
+  }
+  for (const e of ergebnisse) {
+    if (e.hinweis) log(e.hinweis);
+    if (e.fehler.length) {
+      durchgefallen += 1;
+      berichte.push({ lektion: e.lektion, beispiel: e.beispiel, fehler: e.fehler });
+    }
   }
   return { lektionen: lektionen.length, beispiele, bestanden: beispiele - durchgefallen, durchgefallen, berichte, mitEngine: !!mitEngine };
 }
