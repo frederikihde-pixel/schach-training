@@ -170,3 +170,27 @@ test("Übungs-Flag muss zu den Rätselzahlen passen; index.json muss zu den Date
   assert.match(pruefeIndex({ lektionen: [{ id: "x", datei: "x.json", bereich: "mittelspiel", titel: "X" }] }, []).join(" "), /keine Lektion/);
   assert.match(pruefeIndex({ lektionen: [] }, [{ id: "y", datei: "y.json" }]).join(" "), /fehlt in index/);
 });
+
+// ---- Fesselung: Linie nicht verlassen, Fesselnden nicht schlagen ----
+// Schwarze Dame f4 ist vom Turm f5 an den König f2 gefesselt. Sie darf entlang der Linie ziehen und den Turm schlagen.
+const FESSEL_DAME = "8/5b2/5k2/3r3p/4pQ2/3p3P/5KP1/8 b - - 3 51";
+// Läufer c8 ist vom Turm b8 an den König g8 gefesselt. Er zieht nur schräg: kein legaler Zug, auch nicht auf b8.
+const FESSEL_LAEUFER = "2b3k1/p1P3P1/8/6r1/3K4/8/1R6/8 w - - 3 48";
+
+test("Fesselung: 'absolut' prüft, dass die gefesselte Figur die Linie nicht verlassen darf", () => {
+  const b = { art: "fesselung", angreifer: "f5", gefesselt: "f4", dahinter: "f2", absolut: true };
+  assert.deepEqual(pruefeBehauptung(FESSEL_DAME, "d5f5", b).fehler, [], "die Dame zieht nur entlang der f-Linie");
+  // Ohne den König dahinter (Turm f1 statt König): keine absolute Fesselung.
+  FALSCH("8/5b2/5k2/3r3p/4pQ2/3p3P/6P1/5R1K b - - 3 51", "d5f5", { ...b, dahinter: "f1" }, /König|nicht mehr wert/);
+});
+
+test("Fesselung: 'kannNichtSchlagen' fällt durch, wenn die gefesselte Figur den Fesselnden schlagen darf", () => {
+  const schlagbar = pruefeBehauptung(FESSEL_DAME, "d5f5", { art: "fesselung", angreifer: "f5", gefesselt: "f4", dahinter: "f2", absolut: true, kannNichtSchlagen: true });
+  assert.equal(schlagbar.ok, false);
+  assert.match(schlagbar.fehler.join(" "), /schlagen/);
+});
+
+test("Fesselung: Läufer an den König gefesselt kann den Turm nicht schlagen und nicht ziehen", () => {
+  const f = OK(FESSEL_LAEUFER, "b2b8", { art: "fesselung", angreifer: "b8", gefesselt: "c8", dahinter: "g8", absolut: true, kannNichtSchlagen: true });
+  assert.deepEqual(f, ["b8", "c8", "g8"]);
+});

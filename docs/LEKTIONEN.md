@@ -30,7 +30,7 @@ Beispiel: `fen`, `zug` (UCI, z. B. `e6c7`), `behauptung`, `markiert` (Felder), `
 | `matt_in_2` | | Nach dem Zug (kein Matt) gibt es gegen jede Antwort ein Matt im nächsten Zug. |
 | `ungedeckt` | `feld` | Gegnerische Figur (kein König) auf `feld`: angegriffen, ungedeckt, der Zug schlägt sie. |
 | `gabel` | `ziele` (mindestens 2) | Die gezogene Figur greift alle `ziele` an; jedes Ziel ist König, ungedeckt oder mehr wert als die Figur; die Figur ist nicht umsonst zu schlagen. |
-| `fesselung` | `angreifer`, `gefesselt`, `dahinter` | Läufer, Turm oder Dame auf einer Linie; genau eine Figur dazwischen; dahinter der König oder eine wertvollere Figur. |
+| `fesselung` | `angreifer`, `gefesselt`, `dahinter`; optional `absolut`, `kannNichtSchlagen` | Läufer, Turm oder Dame auf einer Linie; genau eine Figur dazwischen; dahinter der König oder eine wertvollere Figur. `absolut: true`: Dahinter steht der König, und jeder legale Zug der gefesselten Figur bleibt auf der Linie (sie darf entlang der Linie ziehen, auch auf den Fesselnden). `kannNichtSchlagen: true`: Die gefesselte Figur hat keinen legalen Zug auf das Feld des Fesselnden. |
 | `spiess` | `angreifer`, `vorne`, `hinten` | Wie Fesselung, aber die vordere Figur ist mehr wert als die hintere. |
 | `abzugsangriff` | `angreifer`, `ziel` | Die gezogene Figur stand zwischen Läufer, Turm oder Dame und dem Ziel; nach dem Zug greift diese Figur das Ziel an (vorher nicht). |
 

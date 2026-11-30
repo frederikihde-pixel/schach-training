@@ -165,6 +165,18 @@ export function pruefeBehauptung(fen, uci, b) {
           const dazw = linie.felder.filter((f) => stuck(nachher, f));
           if (dazw.length !== 1 || dazw[0] !== vorn) fehler.push(`Zwischen ${b.angreifer} und ${hinten} muss genau eine Figur stehen, nämlich auf ${vorn}.`);
           if (b.art === "fesselung" && !(fh.type === "k" || WERT[fh.type] > WERT[fv.type])) fehler.push("Die Figur dahinter ist nicht der König und nicht mehr wert als die gefesselte.");
+          if (b.art === "fesselung") {
+            // Der Gegner ist am Zug. Seine gefesselte Figur darf bei einer Fesselung am König die Linie nicht verlassen; entlang der Linie
+            // (auch auf den Fesselnden) darf sie ziehen, wenn sie diese Zugart hat.
+            const eigene = nachher.moves({ verbose: true }).filter((m) => m.from === vorn);
+            if (b.absolut) {
+              if (fh.type !== "k") fehler.push("Eine absolute Fesselung braucht den König dahinter.");
+              const erlaubt = new Set([...linie.felder, b.angreifer]);
+              const raus = eigene.filter((m) => !erlaubt.has(m.to));
+              if (raus.length) fehler.push(`Die gefesselte Figur dürfte die Linie verlassen (zum Beispiel nach ${raus[0].to}).`);
+            }
+            if (b.kannNichtSchlagen && eigene.some((m) => m.to === b.angreifer)) fehler.push(`Die gefesselte Figur auf ${vorn} kann die fesselnde Figur auf ${b.angreifer} schlagen.`);
+          }
           if (b.art === "spiess" && !(WERT[fv.type] > WERT[fh.type])) fehler.push("Beim Spieß muss die vordere Figur mehr wert sein als die hintere.");
         }
       }
