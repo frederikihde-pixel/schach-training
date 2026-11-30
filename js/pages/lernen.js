@@ -12,6 +12,7 @@ let indexListe = [];
 let indexFertig = false;
 
 export const lektionenIndexGeladen = () => indexFertig;
+export const lektionenIndexListe = () => indexListe;
 
 // Liste der Lektionen (ohne Inhalt). Ohne lesbare Datei bleibt die Liste leer; die Seite funktioniert dann trotzdem.
 export function ladeLektionenIndex() {

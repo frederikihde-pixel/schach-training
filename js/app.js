@@ -13,6 +13,7 @@ import { initEntwicklung, onShowEntwicklung } from "./pages/entwicklung.js";
 import { onShowEinstellungen, initEinstellungen } from "./pages/einstellungen.js";
 import { initSpielen, onShowSpielen } from "./pages/spielen.js";
 import { initHeute, onShowHeute } from "./pages/heute.js";
+import { initTagessitzung, onShowTagesende } from "./pages/tagessitzung.js";
 import { initRueckblick } from "./pages/rueckblick.js";
 import { initFortschritt } from "./pages/fortschritt.js";
 import { rueckblick } from "./rueckblick.js";
@@ -22,6 +23,7 @@ import { store, requestPersistence } from "./storage.js";
 
 // Hauptorte (untere Leiste): Heute, Lernen, Spielen, Fortschritt. Einstellungen über das Zahnrad.
 addRoute("heute", { page: "page-heute", tab: "heute", title: "Heute", onShow: onShowHeute });
+addRoute("heute/erledigt", { page: "page-tagesende", tab: "heute", title: "Für heute erledigt", onShow: onShowTagesende, parent: "heute" });
 addRoute("lernen", { page: "page-taktik", tab: "lernen", title: "Lernen", onShow: (p) => (onShowTaktik(p), onShowLernenKarten()) });
 addRoute("lernen/themen", { page: "page-themen", tab: "lernen", title: "Themen", onShow: onShowThemen, parent: "lernen" });
 addRoute("lernen/eroeffnung", { page: "page-bereich", tab: "lernen", title: "Eröffnung", onShow: onShowBereich, parent: "lernen" });
@@ -76,6 +78,7 @@ initSicherheit();
 initEntwicklung();
 initSpielen();
 initHeute();
+initTagessitzung();
 initRueckblick();
 initFortschritt();
 initFortschrittSeite();

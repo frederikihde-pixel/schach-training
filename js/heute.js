@@ -2,17 +2,20 @@
 // Die Regeln stehen in docs/HEUTE.md. Der erste zutreffende Fall gilt:
 //   0 etwas läuft (Sitzung, Einstufung, Standortbestimmung oder Partie)  -> Fortsetzen
 //   a noch keine Einstufung                                            -> Einstufung starten
-//   b fällige Wiederholungen oder eigene Fehler                         -> Sitzung starten (N fällig)
+//   b fällige Wiederholungen oder eigene Fehler                         -> Tagessitzung (ist sie heute schon erledigt: Sitzung starten, N fällig)
 //   c ein Rückblick ist offen                                           -> Rückblick ansehen
 //   d letzte Partie liegt 3 Tage oder länger zurück (oder keine)         -> Partie spielen
 //   e Standortbestimmung nach 4 Wochen fällig                           -> Standortbestimmung
-//   f sonst: ist ein Lernschritt offen (Lernpfad, js/lernpfad.js)      -> Weiter mit: <Schritt>, zum Beispiel "Gabel, Lektion"
-//     sonst (alles erledigt, oder noch keine Lektionen geladen)         -> Sitzung starten
+//   f sonst: Tagessitzung (heute noch nicht erledigt); ist sie erledigt:
+//       ist ein Lernschritt offen (Lernpfad, js/lernpfad.js)           -> Weiter mit: <Schritt>, zum Beispiel "Gabel, Lektion"
+//       sonst (alles erledigt, oder noch keine Lektionen geladen)       -> Sitzung starten
+// Die Tagessitzung (js/tagessitzung.js) gilt erst nach der Einstufung. Läuft sie schon, heißt der Knopf "Tagessitzung fortsetzen".
 
 import { dayKey, dueCards } from "./leitner.js";
 import { offeneRueckblicke } from "./rueckblick.js";
 import { standortReminder } from "./storage.js";
 import { empfohlenerSchritt } from "./lernpfad.js";
+import { groesseVon, heuteErledigt, lektionVorschlag, checkNoetig, dauerMinuten } from "./tagessitzung.js";
 
 export const PARTIE_PAUSE_TAGE = 3;
 export const MAX_NEBENZEILEN = 2;
@@ -46,11 +49,31 @@ export function naechsterSchritt(d, now = new Date(), lektionen = []) {
   const standortFaellig = standortReminder(d, now) !== null;
   const partieNoetig = tage === null || tage >= PARTIE_PAUSE_TAGE;
   const lern = empfohlenerSchritt(d, lektionen);
-  const zahlen = { faellig: faellig.length, eigeneFaellig, offeneRueckblicke: offen.length, tageSeitPartie: tage, standortFaellig, lernschritt: lern ? lern.schritt.id : null };
+  const erledigt = heuteErledigt(d, heute);
+  const lauf = d.tagessitzung.lauf;
+  const checkOffen = !t.aktiv && !!lauf && lauf.datum === heute && lauf.phase === "check";
+  const tagLektion = lektionVorschlag(lern, d.tagessitzung.lektionDatum, heute);
+  const tagCheck = checkNoetig(t.staerke);
+  const tagMinuten = dauerMinuten({ anzahl: groesseVon(d.einstellungen.tagessitzung), lektion: !!tagLektion, check: tagCheck });
+  const zahlen = { tagMinuten, faellig: faellig.length, eigeneFaellig, offeneRueckblicke: offen.length, tageSeitPartie: tage, standortFaellig, lernschritt: lern ? lern.schritt.id : null };
 
+  function tagText() {
+    const teile = [];
+    if (faellig.length > 0) teile.push(`${faellig.length} ${mehrzahl(faellig.length, "Wiederholung ist", "Wiederholungen sind")} fällig${eigeneFaellig ? `, ${eigeneFaellig} davon aus eigenen Fehlern` : ""}.`);
+    else teile.push("Heute ist nichts fällig. Die Sitzung bringt Neues und dein schwächstes Thema.");
+    if (tagLektion) teile.push(`Zuerst eine kurze Lektion: ${tagLektion.titel}.`);
+    return teile.join(" ");
+  }
   const rueckblickAktion = { typ: "rueckblick", id: offen.length === 1 ? offen[0].id : offen.length ? offen[0].id : null };
   const alle = {
     sitzungFortsetzen: { fall: "fortsetzen", knopf: "Sitzung fortsetzen", text: "Du hast eine Sitzung angefangen. Mach dort weiter.", aktion: { typ: "sitzung-fortsetzen" } },
+    tagFortsetzen: { fall: "fortsetzen", knopf: "Tagessitzung fortsetzen", text: "Du hast die Tagessitzung angefangen. Mach dort weiter.", aktion: { typ: "tagessitzung-fortsetzen" } },
+    tagessitzung: {
+      fall: "t",
+      knopf: `Tagessitzung (ca. ${tagMinuten} ${mehrzahl(tagMinuten, "Minute", "Minuten")})`,
+      text: tagText(),
+      aktion: { typ: "tagessitzung" },
+    },
     partieFortsetzen: { fall: "fortsetzen", knopf: "Partie fortsetzen", text: "Du hast eine Partie angefangen. Mach dort weiter.", aktion: { typ: "partie-fortsetzen" } },
     einstufung: { fall: "a", knopf: "Einstufung starten", text: "Zehn Rätsel zeigen, wo du stehst. Danach passt sich alles an dich an.", aktion: { typ: "einstufung" } },
     faellig: {
@@ -82,22 +105,24 @@ export function naechsterSchritt(d, now = new Date(), lektionen = []) {
   };
 
   let haupt;
-  if (t.aktiv) haupt = alle.sitzungFortsetzen;
+  if (t.aktiv) haupt = t.aktiv.tag ? alle.tagFortsetzen : alle.sitzungFortsetzen;
+  else if (checkOffen) haupt = alle.tagFortsetzen;
   else if (d.spielen.aktiv) haupt = alle.partieFortsetzen;
   else if (!t.eingestuft) haupt = alle.einstufung;
-  else if (faellig.length > 0) haupt = alle.faellig;
+  else if (faellig.length > 0) haupt = erledigt ? alle.faellig : alle.tagessitzung;
   else if (offen.length > 0) haupt = alle.rueckblick;
   else if (partieNoetig) haupt = alle.partie;
   else if (standortFaellig) haupt = alle.standort;
-  else haupt = alle.lernschritt || alle.sitzung;
+  else haupt = erledigt ? alle.lernschritt || alle.sitzung : alle.tagessitzung;
 
   // Höchstens zwei ruhige Nebenzeilen, nie dasselbe wie der Hauptknopf. Reihenfolge: Rückblick, Standortbestimmung, Partie, Sitzung.
   const kandidaten = [];
+  if (haupt.fall === "t" && tagLektion) kandidaten.push({ fall: "t", text: "Ohne Lektion starten", aktion: { typ: "tagessitzung", ohneLektion: true } });
   if (offen.length > 0) kandidaten.push({ fall: "c", text: `Rückblick offen: ${offen.length}`, aktion: rueckblickAktion });
   if (standortFaellig && t.eingestuft) kandidaten.push({ fall: "e", text: "Standortbestimmung ist fällig", aktion: { typ: "standort" } });
   if (t.eingestuft) kandidaten.push({ fall: "d", text: "Partie spielen", aktion: { typ: "partie" } });
   if (t.eingestuft) kandidaten.push({ fall: "s", text: "Sitzung starten", aktion: { typ: "sitzung" } });
-  const neben = kandidaten.filter((k) => k.fall !== haupt.fall && !(haupt.aktion.typ === "sitzung" && k.aktion.typ === "sitzung")).slice(0, MAX_NEBENZEILEN).map(({ text, aktion }) => ({ text, aktion }));
+  const neben = kandidaten.filter((k) => (k.fall !== haupt.fall || (k.fall === "t" && k.aktion.ohneLektion)) && !(haupt.aktion.typ === "sitzung" && k.aktion.typ === "sitzung") && !(haupt.fall === "t" && k.fall === "s")).slice(0, MAX_NEBENZEILEN).map(({ text, aktion }) => ({ text, aktion }));
   // Läuft etwas, ist die Fortsetzung der Hauptknopf; die Nebenzeilen bleiben dieselben.
   return { ...haupt, neben, zahlen };
 }

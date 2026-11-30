@@ -144,14 +144,25 @@ function zeige() {
   $("lk-weiter").className = $("lk-zeigen").hidden && $("lk-ueben").hidden ? "btn-haupt" : "";
 }
 
+// Gehört diese Lektion zur Tagessitzung von heute (Lektion zuerst)? Dann führt das Ende zu den Rätseln.
+function imTagesablauf() {
+  const lauf = store.get().tagessitzung.lauf;
+  return !!lauf && lauf.phase === "lektion" && !!lauf.lektion && lauf.lektion.id === lektion.id;
+}
+
 function zeigeEnde() {
   const ueben = $("lk-ueben");
-  ueben.hidden = !lektion.uebung;
-  $("lk-weiter").textContent = lektion.uebung ? "Später" : "Fertig";
+  const tag = imTagesablauf();
+  ueben.hidden = tag || !lektion.uebung;
+  $("lk-weiter").textContent = tag ? "Weiter mit den Rätseln" : lektion.uebung ? "Später" : "Fertig";
 }
 
 function weiter() {
   if (lektion.bildschirme[nr].art === "ende") {
+    if (imTagesablauf()) {
+      document.dispatchEvent(new CustomEvent("tagessitzung-lektion-fertig"));
+      return;
+    }
     location.hash = `#/lernen/${lektion.bereich}`;
     return;
   }

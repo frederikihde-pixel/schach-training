@@ -4,7 +4,8 @@ import { store } from "../storage.js";
 import { naechsterSchritt } from "../heute.js";
 import { pruefsetStandard } from "../standards.js";
 import { startFromStatistik, startStandortbestimmung, fortsetzenSitzung } from "./taktik.js";
-import { ladeLektionenIndex, lektionenIndexGeladen, fuehreSchrittAus } from "./lernen.js";
+import { startTagessitzung, fortsetzen as fortsetzenTagessitzung } from "./tagessitzung.js";
+import { ladeLektionenIndex, lektionenIndexGeladen, lektionenIndexListe, fuehreSchrittAus } from "./lernen.js";
 
 const $ = (id) => document.getElementById(id);
 let schritt = null;
@@ -20,6 +21,15 @@ async function fuehreAus(aktion) {
       return void fortsetzenSitzung();
     case "partie-fortsetzen":
       location.hash = "#/spielen/lauf";
+      return;
+    case "tagessitzung-fortsetzen":
+      return void fortsetzenTagessitzung();
+    case "tagessitzung":
+      try {
+        if (!(await startTagessitzung({ ohneLektion: !!aktion.ohneLektion }))) meldung("Dazu gibt es gerade keine passenden Rätsel.");
+      } catch (err) {
+        meldung("Die Rätsel konnten nicht geladen werden. Beim ersten Mal wird eine Internetverbindung gebraucht.");
+      }
       return;
     case "einstufung":
       return void startFromStatistik("einstufung");
@@ -69,7 +79,10 @@ function render() {
 export function onShowHeute() {
   // Die Liste der Lektionen bestimmt, welcher Lernschritt der nächste ist. Beim ersten Mal wird erst gerechnet, wenn sie da ist
   // (lokale Datei, Millisekunden), damit der Hauptknopf nicht erst etwas anderes zeigt und dann springt.
-  if (lektionenIndexGeladen()) return render();
+  if (lektionenIndexGeladen()) {
+    lektionen = lektionenIndexListe();
+    return render();
+  }
   ladeLektionenIndex().then((liste) => {
     lektionen = liste;
     if (!$("page-heute").hidden) render();

@@ -3,6 +3,8 @@
 import { store } from "../storage.js";
 import { startStufe, stufenName } from "../stufen.js";
 import { warnungStandard, warnungIstAutomatisch, WARNUNG_AUTOMATISCH_PARTIEN } from "../standards.js";
+import { baueAuswahl } from "../ui/auswahl.js";
+import { GROESSEN, GROESSEN_NAMEN } from "../tagessitzung.js";
 import { PRUEFSETS, recommendedPruefset, pruefsetName } from "../pruefsets.js";
 import { onShowDarstellung } from "./darstellung.js";
 
@@ -59,8 +61,23 @@ function pruefsetGruppe(d) {
   }
 }
 
+function tagessitzungGruppe(d) {
+  baueAuswahl(
+    $("set-tagessitzung"),
+    Object.keys(GROESSEN).map((k) => ({ wert: k, text: GROESSEN_NAMEN[k], zusatz: `${GROESSEN[k]} Rätsel`, label: `${GROESSEN_NAMEN[k]}, ${GROESSEN[k]} Rätsel` })),
+    {
+      wert: d.einstellungen.tagessitzung,
+      onChange: (k) =>
+        store.update((x) => {
+          x.einstellungen.tagessitzung = k;
+        }),
+    },
+  );
+}
+
 function render() {
   const d = store.get();
+  tagessitzungGruppe(d);
   schalter("set-denkhilfe", d.einstellungen.denkhilfe);
   schalter("set-zuruecknahme", d.einstellungen.zuruecknahme);
   schalter("set-warnung", warnungStandard(d));

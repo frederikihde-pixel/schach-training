@@ -119,12 +119,13 @@ async function addPlacementPuzzle(a) {
   store.update((d) => d.taktik.aktiv.plan.push({ art: "neu", puzzle, target }));
 }
 
-async function planSession(size, filter) {
+// Neue Rätsel im Wertungsfenster um die Taktikstärke (noch nicht gesehen, ohne Wiederholungskarten), optional nur mit einem Thema.
+// Wird auch von der Tagessitzung genutzt (js/pages/tagessitzung.js).
+export async function holeKandidaten(filter, size) {
   const t = taktik();
-  const strength = t.staerke;
   const known = new Set([...Object.keys(t.gesehen), ...Object.keys(t.karten)]);
   let candidates = [];
-  const win = sessionWindow(strength);
+  const win = sessionWindow(t.staerke);
   for (const widen of [0, 100, 250, 500]) {
     const all = await puzzleStore.inRange(win.low - widen, win.high + widen);
     candidates = all.filter((p) => !known.has(p.id) && (!filter || p.themen.includes(filter)));
@@ -135,6 +136,12 @@ async function planSession(size, filter) {
     const all = await puzzleStore.inRange(win.low - 100, win.high + 100);
     candidates = all.filter((p) => !t.karten[p.id] && (!filter || p.themen.includes(filter)));
   }
+  return candidates;
+}
+
+async function planSession(size, filter) {
+  const t = taktik();
+  const candidates = await holeKandidaten(filter, size);
   const weak = weakestThemes(t.themen, 3).map((x) => x.tag);
   return buildSession({ size, due: dueCards(t.karten, today()), candidates, weakThemes: weak, themeFilter: filter || null });
 }
@@ -301,6 +308,7 @@ function artText(a, item) {
   if (a.typ === "einstufung") return "Einstufung";
   if (a.typ === "standort") return "Standortbestimmung";
   if (item.puzzle.eigen) return `Eigener Fehler (Zug ${item.puzzle.nr})`;
+  if (item.etikett) return item.etikett;
   return item.art === "wiederholung" ? "Wiederholung" : "";
 }
 
@@ -434,6 +442,12 @@ async function finishRun() {
     t.aktiv = null;
   });
   document.dispatchEvent(new CustomEvent("daten-geaendert"));
+  if (a.tag) {
+    // Tagessitzung: Die Seite der Tagessitzung geht weiter (kurzer Sicherheits-Check oder "Für heute erledigt").
+    running = false;
+    document.dispatchEvent(new CustomEvent("tagessitzung-raetsel-fertig", { detail: { summary, vorzeitig: false } }));
+    return;
+  }
   showSummary(a.typ, summary);
 }
 
@@ -458,11 +472,13 @@ async function endEarly() {
       d.taktik.aktiv = null;
     });
     document.dispatchEvent(new CustomEvent("daten-geaendert"));
+    if (a.tag) document.dispatchEvent(new CustomEvent("tagessitzung-raetsel-fertig", { detail: { summary, vorzeitig: true } }));
     showSummary("sitzung", summary);
     return;
   }
   store.update((d) => {
     d.taktik.aktiv = null;
+    if (a.tag) d.tagessitzung.lauf = null;
   });
   showView("taktik-start");
   renderStart();
@@ -523,6 +539,7 @@ export function initTaktik() {
   }));
   $("btn-verwerfen").addEventListener("click", () => {
     store.update((d) => {
+      if (d.taktik.aktiv && d.taktik.aktiv.tag) d.tagessitzung.lauf = null;
       d.taktik.aktiv = null;
     });
     renderStart();

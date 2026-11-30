@@ -10,6 +10,7 @@ import { baueDurchgang, eigeneStellungen, figurenInGefahr, bewerteGefahr, aufgab
 
 const $ = (id) => document.getElementById(id);
 const ANZAHL = 10;
+const KURZ_ANZAHL = 3;
 
 let daten = null; // Promise der Stellungen
 let aufgaben = [];
@@ -19,6 +20,14 @@ let cg = null;
 let aktuell = null; // { art, fen, spieler, gefahr | b }
 let getippt = new Set();
 let beantwortet = false;
+let kurz = false; // kurzer Durchgang der Tagessitzung (3 Aufgaben, kein Eintrag im Lernpfad)
+let kurzAngefordert = false;
+
+// Von der Tagessitzung: einen kurzen Durchgang mit 3 Aufgaben starten.
+export function startKurzCheck() {
+  kurzAngefordert = true;
+  location.hash = "#/lernen/mittelspiel/sicherheit";
+}
 
 function ladeStellungen() {
   daten ||= fetch("data/lektionen/sicherheit.json")
@@ -45,7 +54,15 @@ function zuletztText() {
 }
 
 export function onShowSicherheit() {
+  if (kurzAngefordert) {
+    kurzAngefordert = false;
+    kurz = true;
+    aufgaben = [];
+    startDurchgang();
+    return;
+  }
   if (aufgaben.length && nr < aufgaben.length) return; // laufender Durchgang bleibt stehen
+  kurz = false;
   $("si-zuletzt").textContent = zuletztText();
   $("si-meldung").textContent = "";
   zeige("si-start");
@@ -62,7 +79,7 @@ async function startDurchgang() {
   }
   const d = store.get();
   const kuerzlich = sicherheitLetzte(d, 2).flatMap((x) => x.ids || []);
-  aufgaben = baueDurchgang(stellungen.map((s) => ({ ...s, quelle: "puzzle" })), { eigene: eigeneStellungen(d.spielen.partien), anzahl: ANZAHL, kuerzlich });
+  aufgaben = baueDurchgang(stellungen.map((s) => ({ ...s, quelle: "puzzle" })), { eigene: eigeneStellungen(d.spielen.partien), anzahl: kurz ? KURZ_ANZAHL : ANZAHL, kuerzlich });
   nr = 0;
   richtige = 0;
   zeigeAufgabe();
@@ -204,6 +221,12 @@ function auswertenB(i) {
 function weiter() {
   nr += 1;
   if (nr < aufgaben.length) return zeigeAufgabe();
+  if (kurz) {
+    // Kurzer Durchgang der Tagessitzung: zählt nicht als Durchgang des Lernpfads, das Ergebnis geht an die Tagessitzung.
+    kurz = false;
+    document.dispatchEvent(new CustomEvent("tagessitzung-check-fertig", { detail: { richtig: richtige, von: aufgaben.length } }));
+    return;
+  }
   store.update((d) => registriereSicherheit(d, richtige, aufgaben.length, store.now(), aufgaben.map((a) => a.id)));
   zeige("si-ende");
   $("si-ergebnis").textContent = `${richtige} von ${aufgaben.length}`;
