@@ -15,6 +15,8 @@ import { denkhilfeAktiv, DENKHILFE_TEXT } from "../denkhilfe.js";
 import { registriereUebung } from "../lernen.js";
 import { setFokus } from "../router.js";
 import { themaZeile } from "../ui/thema-zeile.js";
+import { aktualisiereRueckstau, RUECKSTAU_HINWEIS, happenText, waehleHappen } from "../tagessitzung.js";
+import { mitSitzungsFrage } from "../ui/sitzung-frage.js";
 
 const $ = (id) => document.getElementById(id);
 const today = () => dayKey(store.now());
@@ -58,14 +60,15 @@ function renderStart() {
   const aktiv = t.aktiv;
 
   $("taktik-staerke").textContent = t.eingestuft && t.staerke !== null ? `Taktikstärke: ${Math.round(t.staerke)}` : "Noch nicht eingestuft";
+  // Nie die Gesamtzahl der fälligen Wiederholungen. Nur wenn viele warten (Rückstau), steht ein ruhiger Hinweis mit dem kleinen Happen.
   const due = dueCards(t.karten, today()).length;
-  let info = "";
-  if (t.eingestuft) {
-    info = Object.keys(t.karten).length
-      ? `Fällige Wiederholungen: ${due}`
-      : "Noch keine Wiederholungen.";
+  const rueckstau = t.eingestuft && !aktiv && aktualisiereRueckstau(store.get().tagessitzung.rueckstau, due);
+  $("taktik-info").textContent = t.eingestuft && !Object.keys(t.karten).length ? "Noch keine Wiederholungen." : "";
+  $("taktik-rueckstau").hidden = !rueckstau;
+  if (rueckstau) {
+    $("taktik-rueckstau-text").textContent = RUECKSTAU_HINWEIS;
+    $("btn-happen").textContent = happenText(due);
   }
-  $("taktik-info").textContent = info;
 
   $("neu-einstufen-frage").hidden = true;
   $("btn-neu-einstufen").hidden = false;
@@ -224,6 +227,20 @@ export function startEigenesRaetsel(puzzle) {
   });
   autoRun = true;
   location.hash = "#/lernen";
+}
+
+// Der kleine Happen: bis zu 5 fällige Wiederholungen (eigene Fehler zuerst, dann die ältesten), ohne neue Rätsel. Zählt nicht als Tagessitzung.
+export function startHappen() {
+  mitSitzungsFrage("Wiederholungen üben", () => {
+    const plan = waehleHappen(dueCards(taktik().karten, today()));
+    if (!plan.length) return;
+    store.update((d) => {
+      d.taktik.aktiv = { typ: "sitzung", plan, index: 0, ergebnisse: [], filter: "", start: nowIso() };
+    });
+    autoRun = true;
+    if (/^#\/lernen\/?$/.test(location.hash)) onShowTaktik();
+    else location.hash = "#/lernen";
+  });
 }
 
 // Wird von der Startseite "Spielen" aufgerufen: die fälligen eigenen Rätsel üben (auch ohne Einstufung). Gibt false zurück,
@@ -531,6 +548,7 @@ export function onShowTaktik() {
 export function initTaktik() {
   $("btn-einstufung").addEventListener("click", startEinstufung);
   $("btn-sitzung").addEventListener("click", startSitzung);
+  $("btn-happen").addEventListener("click", startHappen);
   $("btn-neu-einstufen").addEventListener("click", () => {
     $("neu-einstufen-frage").hidden = false;
     $("btn-neu-einstufen").hidden = true;

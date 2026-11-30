@@ -10,7 +10,7 @@ import { offeneRueckblicke } from "../rueckblick.js";
 import { istGesehen } from "../lernen.js";
 import { bereiteVor, baueListe, mehrUeben, CHECK_ANZAHL } from "../tagessitzung.js";
 import { ladeLektionenIndex, fuehreSchrittAus } from "./lernen.js";
-import { holeKandidaten, fortsetzenSitzung, startFromStatistik } from "./taktik.js";
+import { holeKandidaten, fortsetzenSitzung, startFromStatistik, startHappen } from "./taktik.js";
 import { startKurzCheck } from "./sicherheit.js";
 import { themaZeile } from "../ui/thema-zeile.js";
 import { tageSeitLetzterPartie, PARTIE_PAUSE_TAGE } from "../heute.js";
@@ -108,6 +108,7 @@ function zeichneMehr() {
     lern: empfohlenerSchritt(d, lektionenIndex),
     partieNoetig: tage === null || tage >= PARTIE_PAUSE_TAGE,
     rueckblickOffen: offeneRueckblicke(d.spielen).length,
+    faelligZahl: dueCards(d.taktik.karten, heute()).length,
   });
   const ul = $("te-mehr-liste");
   ul.replaceChildren();
@@ -118,7 +119,8 @@ function zeichneMehr() {
     b.className = "neben";
     b.textContent = m.text;
     b.addEventListener("click", () => {
-      if (m.id === "sitzung") startFromStatistik("sitzung");
+      if (m.id === "wiederholungen") startHappen();
+      else if (m.id === "sitzung") startFromStatistik("sitzung");
       else if (m.id === "lernschritt") fuehreSchrittAus(m.schritt);
       else if (m.id === "rueckblick") location.hash = "#/fortschritt";
       else location.hash = "#/spielen";

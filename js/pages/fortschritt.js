@@ -114,7 +114,6 @@ function render() {
   const e = eigeneZahlen(d, dayKey(store.now()));
   leeren("fs-eigene-zahlen");
   zeile($("fs-eigene-zahlen"), "Gespeicherte eigene Rätsel", String(e.anzahl));
-  zeile($("fs-eigene-zahlen"), "Fällig", String(e.faellig));
   zeile($("fs-eigene-zahlen"), "Lösungsquote", e.versuche >= MIN_PARTIEN ? `${prozent(e.quote)} (${e.richtig} von ${e.versuche})` : `zu wenig Daten (${e.versuche} ${e.versuche === 1 ? "Versuch" : "Versuche"}, mindestens ${MIN_PARTIEN})`);
 
   // Grundmatts

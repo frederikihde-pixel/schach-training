@@ -21,6 +21,9 @@ export const MINUTEN_CHECK = 2;
 export const CHECK_BIS_STAERKE = 1000; // der kurze Sicherheits-Check kommt nur unter dieser Taktikstärke
 export const CHECK_ANZAHL = 3;
 export const MEHR_UEBEN_MAX = 3;
+export const HAPPEN_ANZAHL = 5; // der kleine Happen: bis zu 5 Wiederholungen, keine neuen Rätsel
+export const MINUTEN_PRO_WIEDERHOLUNG = 0.6; // bekannte Rätsel gehen schneller: 5 Wiederholungen sind etwa 3 Minuten
+export const RUECKSTAU_HINWEIS = "Einige Wiederholungen warten. Eine kurze Runde reicht.";
 
 export const groesseVon = (einstellung) => GROESSEN[einstellung] || GROESSEN.normal;
 
@@ -40,8 +43,8 @@ export function aktualisiereRueckstau(alt, faelligZahl) {
 }
 
 // Erst die eigenen Fehler (höchstens 3), dann die übrigen fälligen Karten, die ältesten zuerst. `faellig` ist schon nach Alter sortiert (dueCards).
-export function waehleWiederholungen(faellig, max) {
-  const eigene = faellig.filter((c) => c.raetsel.eigen).slice(0, Math.min(EIGENE_MAX, max));
+export function waehleWiederholungen(faellig, max, { eigeneMax = EIGENE_MAX } = {}) {
+  const eigene = faellig.filter((c) => c.raetsel.eigen).slice(0, Math.min(eigeneMax, max));
   const ids = new Set(eigene.map((c) => c.raetsel.id));
   const rest = faellig.filter((c) => !ids.has(c.raetsel.id)).slice(0, Math.max(0, max - eigene.length));
   return [...eigene, ...rest].map((c) => ({
@@ -50,6 +53,29 @@ export function waehleWiederholungen(faellig, max) {
     etikett: c.raetsel.eigen ? "Eigener Fehler" : "Wiederholung",
     quelle: "wiederholung",
   }));
+}
+
+// Der kleine Happen: bis zu 5 Wiederholungen ohne neue Rätsel, zuerst alle eigenen Fehler (bis zu 5), dann die ältesten fälligen Karten.
+// Gibt die Rätsel-Liste für eine Sitzung zurück (leer, wenn nichts fällig ist).
+export function waehleHappen(faellig) {
+  return waehleWiederholungen(faellig, HAPPEN_ANZAHL, { eigeneMax: HAPPEN_ANZAHL });
+}
+
+export const happenMinuten = (anzahl) => Math.max(1, Math.round(anzahl * MINUTEN_PRO_WIEDERHOLUNG));
+
+// Beschriftung des Happens, ohne die Gesamtzahl der fälligen Karten: "Noch 5 Wiederholungen (ca. 3 Minuten)". null, wenn nichts fällig ist.
+export function happenText(faelligZahl) {
+  const n = Math.min(HAPPEN_ANZAHL, faelligZahl);
+  if (n <= 0) return null;
+  const m = happenMinuten(n);
+  return `Noch ${n} ${n === 1 ? "Wiederholung" : "Wiederholungen"} (ca. ${m} ${m === 1 ? "Minute" : "Minuten"})`;
+}
+
+// Die heutige Portion für Heute: so viele Wiederholungen, wie die Tagessitzung wirklich nimmt (höchstens 4 oder 6), und davon eigene Fehler.
+export function heutigePortion(d, faellig) {
+  const q = quoten(groesseVon(d.einstellungen.tagessitzung), aktualisiereRueckstau(d.tagessitzung.rueckstau, faellig.length));
+  const items = waehleWiederholungen(faellig, q.wiederholung);
+  return { n: items.length, eigene: items.filter((i) => i.puzzle.eigen).length };
 }
 
 // Die drei schwächsten Themen der letzten 30 Tage: mindestens 5 Versuche, niedrigste Trefferquote zuerst. Versuche ohne Themen
@@ -121,7 +147,7 @@ export function bereiteVor(d, { heute, faellig, lern, lektionen = [], ohneLektio
   return {
     groesse,
     rueckstau,
-    hinweis: rueckstau ? `Es liegen viele Wiederholungen an. Heute sind es bis zu ${q.wiederholung}, damit sie sich in Ruhe abbauen.` : "",
+    hinweis: rueckstau ? RUECKSTAU_HINWEIS : "",
     quoten: q,
     wiederholungen: waehleWiederholungen(faellig, q.wiederholung),
     schwaecheTag: waehleSchwaeche(schwacheThemen(d.taktik.versuche, heute), d.tagessitzung.schwaeche, heute),
@@ -157,8 +183,11 @@ export function baueListe(vor, { neuLernschritt = [], neuAllgemein = [], schwaec
 }
 
 // Was nach der Tagessitzung zur Wahl steht ("Mehr üben"): höchstens drei ruhige Vorschläge. lern: nächster offener Lernschritt oder null.
-export function mehrUeben({ lern = null, partieNoetig = false, rueckblickOffen = 0 } = {}) {
-  const liste = [{ id: "sitzung", text: "Noch eine Sitzung mit neuen Rätseln" }];
+export function mehrUeben({ lern = null, partieNoetig = false, rueckblickOffen = 0, faelligZahl = 0 } = {}) {
+  const liste = [];
+  const happen = happenText(faelligZahl);
+  if (happen) liste.push({ id: "wiederholungen", text: happen });
+  liste.push({ id: "sitzung", text: "Noch eine Sitzung mit neuen Rätseln" });
   if (lern) liste.push({ id: "lernschritt", text: `Weiter mit: ${lern.schritt.titel}`, schritt: lern.schritt });
   if (rueckblickOffen > 0) liste.push({ id: "rueckblick", text: "Einen Rückblick ansehen" });
   if (partieNoetig || liste.length < MEHR_UEBEN_MAX) liste.push({ id: "partie", text: "Eine Partie spielen" });

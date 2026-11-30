@@ -77,6 +77,20 @@ Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/
 - Getestet: `tests/e2e/themen-zeilen.cjs` (17 Prüfungen: Fortschritt, Zusammenfassung, Für heute erledigt, Rückfrage mit zwei Knöpfen, Escape, Verwerfen löscht auch den Lauf der Tagessitzung, 44 px, kein Überlauf);
   angepasst: `statistik.cjs`, `themen.cjs`, `fortschritt-lernen.cjs` (Zeilenform statt Extra-Knopf, Rückfrage statt Text).
 
+### Abschnitt 3: Keine Gesamtzahl fälliger Wiederholungen (fertig)
+
+- **Entfernt:** "Sitzung starten (N fällig)" (Heute, Fall b), "N Wiederholungen sind fällig" in der Begründung der Tagessitzung, "Fällige Wiederholungen: N" auf Lernen und die Zeile "Fällig" bei den eigenen
+  Rätseln auf Fortschritt. Heute nennt nur die heutige Portion ("Heute dabei: 3 Wiederholungen, davon 1 aus eigenen Fehlern ..."), höchstens 4, bei Rückstau 6, oder gar keine Zahl (`heutigePortion`).
+- **Fall b nach der Tagessitzung:** Ist sie erledigt, gibt es auf Heute keinen Fall "fällig" mehr. Heute zeigt den nächsten Lernschritt oder "Sitzung starten"; die Texte sagen "Die Tagessitzung ist erledigt."
+  (vorher "Heute ist nichts fällig", was bei offenen Wiederholungen nicht stimmte).
+- **Kleiner Happen** (`waehleHappen`, `startHappen`): "Noch 5 Wiederholungen (ca. 3 Minuten)", nur wenn welche offen sind. Bis zu 5 Wiederholungen, eigene Fehler zuerst (bis zu 5, anders als die 3 der Tagessitzung), dann die
+  ältesten, keine neuen Rätsel, zählt nicht als Tagessitzung. Er steht in "Mehr üben" (vorn) und bei Rückstau auf Lernen.
+- **Rückstands-Hinweis** (mehr als 20 fällig, bis weniger als 10): "Einige Wiederholungen warten. Eine kurze Runde reicht." ohne Zahl, nur auf Lernen, mit dem Happen darunter.
+- **Unverändert:** Leitner 1, 3, 7, 21, Reihenfolge, Nichtverfallen (jetzt auch in `docs/TAGESSITZUNG.md` beschrieben und mit einem Logik-Test belegt).
+- Getestet: `tests/e2e/faellig-zahlen.cjs` (38 Prüfungen: mit 0, 3 und 37 fälligen Karten steht nirgends eine Gesamtzahl: Heute vor und nach der Tagessitzung, Lernen, Fortschritt, Für heute erledigt, Mehr üben; der Happen nimmt 5,
+  eigene Fehler zuerst, keine neuen Rätsel; kein Überlauf, 44 px); 10 neue Logik-Tests. Angepasst, weil sich Texte ändern: `tests/unit/heute.test.mjs` (Fall b neu), `tests/unit/tagessitzung.test.mjs` (Hinweis),
+  `heute.cjs` (Fall b), `leer.cjs` und `taktik-session.cjs` (die Seite zeigt keine Zahl mehr, die Zahl der Fälligen wird aus den Daten geprüft), `eigene-raetsel.cjs` (Rückfrage statt Text).
+
 ## Tagessitzung (Pull Request 13, Teil B)
 
 Ziel: Ein Knopf auf Heute, der aus vorhandenen Bausteinen eine feste Tagesfolge baut. Keine neuen Funktionsbereiche. Regeln: `docs/TAGESSITZUNG.md`.

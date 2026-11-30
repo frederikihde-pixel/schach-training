@@ -23,8 +23,19 @@ werden die freien Plätze mit neuen Rätseln aufgefüllt. Ein Rätsel kommt nie 
 **Etikett je Rätsel** (steht über dem Brett): "Wiederholung", "Eigener Fehler (Zug N)", "Neu: <Thema>", "Neu" oder "Schwäche: <Thema>".
 
 **Rückstau:** Liegen mehr als 20 Wiederholungen an, sind bis zu 6 Wiederholungen pro Tag erlaubt (statt 4), bis weniger als 10 anliegen. Dazwischen bleibt der
-Zustand, wie er war (`tagessitzung.rueckstau`). Darüber steht auf der Seite kein Alarm; der Hinweis ist ruhig: "Es liegen viele Wiederholungen an. Heute sind es
-bis zu 6, damit sie sich in Ruhe abbauen."
+Zustand, wie er war (`tagessitzung.rueckstau`). Der Hinweis nennt keine Zahl und steht nur auf der Seite Lernen (nicht auf Heute): "Einige Wiederholungen warten. Eine kurze
+Runde reicht." Darunter steht der kleine Happen (siehe unten).
+
+**Wiederholungen verfallen nie, und Leitner bleibt unverändert.** Eine Karte, die nicht drankommt, bleibt fällig, bis sie dran war; es geht nichts verloren und nichts wird
+übersprungen oder gelöscht. Die Reihenfolge (älteste zuerst, eigene Fehler vorn) und die Abstände (nach einer richtigen Antwort 1, 3, 7 und 21 Tage, nach einer falschen zurück auf
+1 Tag) ändern sich durch Tagessitzung, Rückstau und Happen nicht (`js/leitner.js`).
+
+**Keine Gesamtzahl.** Nirgends (Heute, Lernen, Fortschritt, Zusammenfassungen) steht, wie viele Wiederholungen insgesamt fällig sind. Heute nennt nur die heutige Portion
+("Heute dabei: 3 Wiederholungen ..."), oder gar keine Zahl.
+
+**Der kleine Happen** ("Noch 5 Wiederholungen (ca. 3 Minuten)"): nach "Für heute erledigt" unter "Mehr üben" und bei Rückstau auf Lernen, nur wenn noch Wiederholungen offen sind. Er nimmt bis zu
+5 Wiederholungen, zuerst alle eigenen Fehler (bis zu 5), dann die ältesten, und keine neuen Rätsel. Er ist eine gewöhnliche Sitzung: Er zählt nicht als Tagessitzung. Die Minuten rechnen
+mit 0,6 je Wiederholung (bekannte Rätsel gehen schneller).
 
 **Schwaches Thema:** Es zählen die Versuche der letzten 30 Tage (jeder Versuch speichert seit Version 9 seine Themen, Feld `th`). Ein Thema braucht mindestens 5
 Versuche. Unter den **drei schwächsten** (niedrigste Trefferquote) wird gewechselt: Das Thema von gestern ist heute nicht dran (wenn es ein anderes gibt),

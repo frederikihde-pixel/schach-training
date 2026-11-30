@@ -38,18 +38,22 @@ const band = (b) => JSON.parse(fs.readFileSync(path.join(ROOT, `data/puzzles/ban
   const card = (p, stufe, faellig) => ({ stufe, faellig, raetsel: p });
   const pool = band(1500);
 
+  // Zahl der fälligen Karten aus den Daten (die Seite selbst nennt nie die Gesamtzahl)
+  const faellig = (page) => page.evaluate(async () => { const { store } = await import("./js/storage.js"); const { dayKey, dueCards } = await import("./js/leitner.js"); return dueCards(store.get().taktik.karten, dayKey(new Date())).length; });
+  const infoOhneZahl = async (page) => !/\d|ällig/.test(await page.textContent("#taktik-info"));
+
   // ---- Fällige Wiederholungen hängen vom Datum ab ----
   {
     const { page } = await newPage(browser).then((x) => x);
     const cards = { [pool[0].id]: card(pool[0], 1, "2026-11-13"), [pool[1].id]: card(pool[1], 2, "2026-11-16") };
     await prepare(page, { cards });
-    r.check("Heute (12.11.): keine Wiederholung fällig", (await page.textContent("#taktik-info")) === "Fällige Wiederholungen: 0");
+    r.check("Heute (12.11.): keine Wiederholung fällig; die Seite nennt keine Zahl", (await faellig(page)) === 0 && (await infoOhneZahl(page)));
     await page.clock.setFixedTime(day(1));
     await page.reload(); await page.waitForTimeout(500);
-    r.check("Am 13.11.: 1 Wiederholung fällig (Stufe 1 nach 1 Tag)", (await page.textContent("#taktik-info")) === "Fällige Wiederholungen: 1");
+    r.check("Am 13.11.: 1 Wiederholung fällig (Stufe 1 nach 1 Tag)", (await faellig(page)) === 1 && (await infoOhneZahl(page)));
     await page.clock.setFixedTime(day(4));
     await page.reload(); await page.waitForTimeout(500);
-    r.check("Am 16.11.: 2 fällig (Stufe 2 nach 3 Tagen)", (await page.textContent("#taktik-info")) === "Fällige Wiederholungen: 2");
+    r.check("Am 16.11.: 2 fällig (Stufe 2 nach 3 Tagen)", (await faellig(page)) === 2 && (await infoOhneZahl(page)));
     r.check("keine Skriptfehler (Datum)", page.__errors.length === 0, page.__errors.join("; "));
   }
 
@@ -59,7 +63,7 @@ const band = (b) => JSON.parse(fs.readFileSync(path.join(ROOT, `data/puzzles/ban
     const cards = {};
     pool.slice(0, 5).forEach((p, i) => (cards[p.id] = card(p, 1, "2026-11-11")));
     await prepare(page, { cards });
-    r.check("5 fällige Wiederholungen angezeigt", (await page.textContent("#taktik-info")) === "Fällige Wiederholungen: 5");
+    r.check("5 fällige Wiederholungen in den Daten; die Seite nennt keine Zahl", (await faellig(page)) === 5 && (await infoOhneZahl(page)));
     await page.evaluate(() => { document.getElementById("taktik-optionen").open = true; });
     await page.selectOption("#sel-groesse", "10");
     await page.click("#btn-sitzung");
