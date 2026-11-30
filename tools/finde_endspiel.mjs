@@ -3,7 +3,7 @@
 // zu den höchstens zwei Zügen gehört, die das Matt am schnellsten erzwingen (Matt in N aus der Engine). Die Behauptungen werden aus der Stellung berechnet
 // (tools/lektionen-lib.mjs). Das Ergebnis sind Kandidaten; ob sie in eine Lektion kommen, entscheidet danach tools/pruefe_lektionen.mjs.
 //
-// Aufruf: node tools/finde_endspiel.mjs --figur=q --behauptung='[{"art":"kasten"}]' --n=4-9 [--anzahl=6] [--zugfigur=q] [--versuche=3000] [--seed=1] [--patt]
+// Aufruf: node tools/finde_endspiel.mjs --figur=q --behauptung='[{"art":"kasten"}]' --n=4-9 [--anzahl=6] [--zugfigur=q] [--versuche=3000] [--seed=1] [--patt] [--alle]
 import { Chess } from "../vendor/chess.js/chess.js";
 import { pruefeBehauptung, kastenGroesse } from "./lektionen-lib.mjs";
 import { pruefeMattSchnell } from "./pruefe_lektionen.mjs";
@@ -17,6 +17,8 @@ const anzahl = Number(arg("anzahl", 6));
 const zugfigur = arg("zugfigur", "");
 const versuche = Number(arg("versuche", 4000));
 const mitPatt = process.argv.includes("--patt");
+// Mit --alle müssen ALLE schnellsten Mattzüge die Behauptungen erfüllen (für Aufgaben, deren Text genau diese Art Zug verlangt).
+const alleZuege = process.argv.includes("--alle");
 let seed = Number(arg("seed", 1)) >>> 0;
 const zufall = () => {
   seed = (seed + 0x6d2b79f5) >>> 0;
@@ -77,6 +79,7 @@ for (let i = 0; i < versuche && gefunden < anzahl; i++) {
   if (schnell.length > 2) continue;
   const zug = schnell.find((u) => passend.includes(u));
   if (!zug) continue;
+  if (alleZuege && !schnell.every((u) => passend.includes(u))) continue;
   const nach = new Chess(fen);
   nach.move({ from: zug.slice(0, 2), to: zug.slice(2, 4), promotion: zug[4] });
   const b = behauptung.map((x) => (x.art === "kasten" ? { ...x, vorher: kastenGroesse(new Chess(fen), "w"), nachher: kastenGroesse(nach, "w") } : x));
