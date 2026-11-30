@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { defaults } from "../../js/storage.js";
+import { markiereGesehen, registriereUebung, registriereSicherheit } from "../../js/lernen.js";
 import { naechsterSchritt, tageSeitLetzterPartie, PARTIE_PAUSE_TAGE, MAX_NEBENZEILEN } from "../../js/heute.js";
 
 const JETZT = new Date("2026-11-23T10:00:00");
@@ -130,11 +131,58 @@ test("Fall e wird von d verdeckt, solange keine Partie gespielt wurde (Reihenfol
   assert.ok(naechsterSchritt(d, JETZT).neben.some((n) => n.aktion.typ === "standort"), "die Erinnerung bleibt als Nebenzeile sichtbar");
 });
 
-test("Fall f: sonst 'Sitzung starten'", () => {
-  const s = naechsterSchritt(basis(), JETZT);
+// Alle Lernschritte erledigt (Sicherheits-Check gemacht, beide Grundmatt-Übungen mit je 5 Versuchen, keine Lektionen offen).
+function allesGelernt() {
+  const d = basis();
+  registriereSicherheit(d, 8, 10, JETZT);
+  for (const art of ["dame", "turm"]) for (let i = 0; i < 5; i++) d.spielen.versuche.push({ id: `${art}${i}`, modus: "grundmatt", art, matt: true, mattIn: 9, datum: vorTagen(1) });
+  return d;
+}
+const LEKTIONEN = [
+  { id: "matt-in-1", bereich: "mittelspiel", titel: "Matt in 1", thema: "mateIn1", uebung: true },
+  { id: "gabel", bereich: "mittelspiel", titel: "Gabel", thema: "fork", uebung: true },
+];
+
+test("Fall f: nichts fällig und alles gelernt -> 'Sitzung starten'", () => {
+  const s = naechsterSchritt(allesGelernt(), JETZT);
   assert.equal(s.fall, "f");
   assert.equal(s.knopf, "Sitzung starten");
   assert.deepEqual(s.aktion, { typ: "sitzung" });
+});
+
+test("Fall f: nichts fällig, aber ein Lernschritt offen -> 'Weiter mit: <Schritt>' statt Sitzung starten", () => {
+  const s = naechsterSchritt(basis(), JETZT);
+  assert.equal(s.fall, "f");
+  assert.equal(s.knopf, "Weiter mit: Sicherheits-Check");
+  assert.equal(s.aktion.typ, "lernschritt");
+  assert.equal(s.aktion.schritt.art, "sicherheit");
+  const d = allesGelernt();
+  const l = naechsterSchritt(d, JETZT, LEKTIONEN);
+  assert.equal(l.knopf, "Weiter mit: Matt in 1, Lektion");
+  assert.deepEqual([l.aktion.typ, l.aktion.schritt.art, l.aktion.schritt.lektionId], ["lernschritt", "lektion", "matt-in-1"]);
+  markiereGesehen(d, "matt-in-1");
+  assert.equal(naechsterSchritt(d, JETZT, LEKTIONEN).knopf, "Weiter mit: Matt in 1, Übung");
+  markiereGesehen(d, "gabel");
+  for (let i = 0; i < 10; i++) registriereUebung(d, "mateIn1", true);
+  assert.equal(naechsterSchritt(d, JETZT, LEKTIONEN).knopf, "Weiter mit: Gabel, Übung");
+  for (let i = 0; i < 10; i++) registriereUebung(d, "fork", true);
+  assert.equal(naechsterSchritt(d, JETZT, LEKTIONEN).knopf, "Sitzung starten");
+});
+
+test("Der Lernschritt ersetzt nur Fall f: Wiederholungen, Rückblick, Partie und Standort gehen vor", () => {
+  const b = basis();
+  b.taktik.karten.a = karte("a", "2026-11-22");
+  assert.equal(naechsterSchritt(b, JETZT, LEKTIONEN).fall, "b");
+  const c = basis();
+  c.spielen.partien.push({ id: "p2", datum: vorTagen(1), modus: "partie" });
+  assert.equal(naechsterSchritt(c, JETZT, LEKTIONEN).fall, "c");
+  const dd = basis();
+  dd.spielen.partien[0].datum = vorTagen(4);
+  assert.equal(naechsterSchritt(dd, JETZT, LEKTIONEN).fall, "d");
+  const e = basis();
+  e.taktik.standort[0].datum = vorTagen(40);
+  assert.equal(naechsterSchritt(e, JETZT, LEKTIONEN).fall, "e");
+  assert.equal(naechsterSchritt(defaults(JETZT), JETZT, LEKTIONEN).fall, "a");
 });
 
 test("Etwas läuft: Fortsetzen geht allen Fällen voraus", () => {
@@ -159,9 +207,12 @@ test("Höchstens zwei Nebenzeilen, nie dasselbe wie der Hauptknopf, keine Doppel
   assert.ok(s.neben.length <= MAX_NEBENZEILEN);
   assert.deepEqual(s.neben.map((n) => n.text), ["Rückblick offen: 1", "Standortbestimmung ist fällig"]);
   assert.ok(!s.neben.some((n) => n.aktion.typ === "sitzung"));
-  // Fall f: Nebenzeilen Partie spielen kommt, Sitzung nicht doppelt
-  const f = naechsterSchritt(basis(), JETZT);
+  // Fall f ohne offenen Lernschritt: Nebenzeile Partie spielen kommt, Sitzung nicht doppelt
+  const f = naechsterSchritt(allesGelernt(), JETZT);
   assert.deepEqual(f.neben.map((n) => n.text), ["Partie spielen"]);
+  // Fall f mit offenem Lernschritt: Die Sitzung ist nicht mehr der Hauptknopf und bleibt als Nebenzeile erreichbar.
+  const g = naechsterSchritt(basis(), JETZT);
+  assert.deepEqual(g.neben.map((n) => n.text), ["Partie spielen", "Sitzung starten"]);
 });
 
 test("Keine Gamification: kein Wort zu Serien, Punkten oder Auszeichnungen in den Texten", () => {

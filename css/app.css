@@ -1350,3 +1350,99 @@ details.optionen > summary {
   color: var(--text-muted);
   font-size: 1rem;
 }
+
+/* Lernen: Karten untereinander, Liste der Schritte */
+.karten.karten-spalte {
+  grid-template-columns: 1fr;
+}
+
+.schritte {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.schritt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 0;
+  border-radius: 12px;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.schritt[data-empfohlen] {
+  outline: 2px solid var(--accent, currentColor);
+  outline-offset: -2px;
+}
+
+.schritt-status {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Lektion */
+.lektion-text {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.lektion-merksatz {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.lk-seite {
+  margin: 0 0 8px;
+  padding: 0 16px;
+}
+
+/* Sicherheits-Check */
+.si-option {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  text-align: left;
+  line-height: 1.35;
+}
+
+.si-option[data-ergebnis="richtig"] {
+  border-color: var(--focus);
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.si-option[data-ergebnis="falsch"] {
+  border-color: var(--danger);
+}
+
+.si-option:disabled {
+  color: var(--text);
+  opacity: 1;
+  cursor: default;
+}
+
+.fl-zeile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+}
+
+.fl-zeile span {
+  color: var(--text-muted);
+}

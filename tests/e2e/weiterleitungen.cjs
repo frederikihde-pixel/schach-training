@@ -8,6 +8,9 @@ const TABELLE = [
   ["#/spielen/fortschritt", "#/fortschritt", "page-fortschritt", "Fortschritt"],
   ["#/spielen/liste", "#/fortschritt", "page-fortschritt", "Fortschritt"],
   ["#/spielen/partie", "#/spielen", "page-spielen", "Spielen"],
+  ["#/taktik", "#/lernen", "page-taktik", "Lernen"],
+  ["#/taktik/themen", "#/lernen/themen", "page-themen", "Themen"],
+  ["#/spielen/grundmatt", "#/lernen/endspiel/grundmatt", "page-spielen", "Grundmatts üben"],
   ["#/mehr", "#/einstellungen", "page-einstellungen", "Einstellungen"],
   ["#/mehr/einstellungen", "#/einstellungen", "page-einstellungen", "Einstellungen"],
   ["#/mehr/darstellung", "#/einstellungen", "page-einstellungen", "Einstellungen"],
@@ -49,9 +52,9 @@ const TABELLE = [
   r.check("Adresse mit Parameter (Rückblick) bleibt gültig und zeigt Zurück-Pfeil", (await page.evaluate(() => location.hash)) === "#/spielen/rueckblick/gibt-es-nicht" && (await page.evaluate(() => !document.getElementById("btn-zurueck").hidden)));
 
   // Kopfzeile: Zurück-Pfeil nur auf Unterseiten, Zahnrad immer, beide mindestens 44 px
-  await page.goto(url + "index.html#/taktik");
+  await page.goto(url + "index.html#/lernen");
   await page.waitForTimeout(300);
-  r.check("Hauptort Taktik: kein Zurück-Pfeil, Zahnrad sichtbar", await page.evaluate(() => document.getElementById("btn-zurueck").hidden && !!document.getElementById("link-einstellungen").offsetParent));
+  r.check("Hauptort Lernen: kein Zurück-Pfeil, Zahnrad sichtbar", await page.evaluate(() => document.getElementById("btn-zurueck").hidden && !!document.getElementById("link-einstellungen").offsetParent));
   await page.goto(url + "index.html#/einstellungen/info");
   await page.waitForTimeout(300);
   const box = await page.evaluate(() => { const a = document.getElementById("btn-zurueck").getBoundingClientRect(); const g = document.getElementById("link-einstellungen").getBoundingClientRect(); return { a: [a.width, a.height, a.left], g: [g.width, g.height, g.right] }; });
@@ -63,7 +66,7 @@ const TABELLE = [
 
   // Untere Leiste: vier Orte, jeder mindestens 44 px hoch und breit, keine zweite Reihe
   const leiste = await page.evaluate(() => [...document.querySelectorAll(".tabbar a")].map((a) => [a.textContent.trim(), Math.round(a.getBoundingClientRect().width), Math.round(a.getBoundingClientRect().height)]));
-  r.check("Untere Leiste: Heute, Taktik, Spielen, Fortschritt, je mindestens 44 px", leiste.map((x) => x[0]).join() === "Heute,Taktik,Spielen,Fortschritt" && leiste.every(([, w, h]) => w >= 44 && h >= 44), JSON.stringify(leiste));
+  r.check("Untere Leiste: Heute, Lernen, Spielen, Fortschritt, je mindestens 44 px", leiste.map((x) => x[0]).join() === "Heute,Lernen,Spielen,Fortschritt" && leiste.every(([, w, h]) => w >= 44 && h >= 44), JSON.stringify(leiste));
   r.check("Keine zweite Reihe von Unterreitern auf irgendeiner Seite", (await page.evaluate(() => document.querySelectorAll(".subnav").length)) === 0);
   r.check("Kein Textlink 'Zurück' mehr (der Zug-zurück-Knopf des freien Bretts ist ein Knopf, kein Link)", (await page.evaluate(() => [...document.querySelectorAll("a")].filter((e) => e.textContent.trim() === "Zurück").length)) === 0);
   r.check("Keine Seitenfehler", page.__errors.length === 0, page.__errors.join(" | "));

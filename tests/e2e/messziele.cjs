@@ -5,7 +5,7 @@
 // - je Seite höchstens eine Überschrift und höchstens ein ausgefüllter Hauptknopf
 const { startServer, launch, newPage, reporter } = require("./lib.cjs");
 
-const SEITEN = ["heute", "taktik", "taktik/themen", "spielen", "spielen/vorteil", "spielen/grundmatt", "fortschritt", "einstellungen", "einstellungen/daten", "einstellungen/brett", "einstellungen/info"];
+const SEITEN = ["heute", "lernen", "lernen/themen", "lernen/mittelspiel", "lernen/endspiel", "lernen/eroeffnung", "lernen/mittelspiel/sicherheit", "lernen/lektion/gabel", "spielen", "spielen/vorteil", "lernen/endspiel/grundmatt", "fortschritt", "einstellungen", "einstellungen/daten", "einstellungen/brett", "einstellungen/info"];
 
 async function beispieldaten(page) {
   await page.evaluate(async () => {
@@ -38,16 +38,41 @@ async function beispieldaten(page) {
     await beispieldaten(page);
     await page.reload();
     await page.waitForSelector("#heute-haupt");
+    // Mit einem Lernschritt als Hauptknopf (nichts fällig) geht die Rätsel-Sitzung über den Reiter Lernen: Reiter, "Rätsel-Sitzung" = 2 Tipps.
     let tipps = 0;
-    await page.tap("#heute-haupt");
+    await page.tap("#tab-lernen");
+    tipps++;
+    await page.waitForSelector("#btn-sitzung", { state: "visible" });
+    await page.tap("#btn-sitzung");
     tipps++;
     let typ = null;
     for (let i = 0; i < 100 && !typ; i++) {
       await page.waitForTimeout(150);
       typ = await page.evaluate(async () => (await import("./js/storage.js")).store.get().taktik.aktiv?.typ || null);
     }
-    r.check("Vom Start zur Rätsel-Sitzung: höchstens 2 Tipps", tipps <= 2 && /sitzung|standort|ersteinstufung/.test(typ), `${tipps} Tipp(s), Typ ${typ}`);
+    r.check("Vom Start zur Rätsel-Sitzung (Reiter Lernen): höchstens 2 Tipps", tipps <= 2 && /sitzung|standort|ersteinstufung/.test(typ), `${tipps} Tipp(s), Typ ${typ}`);
     r.check("Keine Seitenfehler (Sitzung)", page.__errors.length === 0, page.__errors.join(" | "));
+  }
+
+  // ---- Tipps von Heute bis zu einer Lektion ----
+  {
+    const { page } = await newPage(browser);
+    await page.goto(url + "index.html#/heute");
+    await beispieldaten(page);
+    await page.evaluate(async () => {
+      const { store } = await import("./js/storage.js");
+      store.update((d) => d.lernen.sicherheit.push({ t: new Date().toISOString(), richtig: 7, von: 10, ids: [] }));
+    });
+    await page.reload();
+    await page.waitForSelector("#heute-haupt");
+    await page.waitForFunction(() => /^Weiter mit: /.test(document.getElementById("heute-haupt").textContent));
+    const knopf = await page.textContent("#heute-haupt");
+    let tipps = 0;
+    await page.tap("#heute-haupt");
+    tipps++;
+    await page.waitForSelector("#lk-inhalt:not([hidden])", { timeout: 10000 });
+    r.check("Von Heute bis zu einer Lektion: höchstens 2 Tipps", tipps <= 2 && /Lektion/.test(knopf), `${tipps} Tipp(s), Knopf "${knopf}"`);
+    r.check("Keine Seitenfehler (Lektion)", page.__errors.length === 0, page.__errors.join(" | "));
   }
 
   // ---- Tipps bis zur laufenden Partie ----

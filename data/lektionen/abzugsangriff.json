@@ -1,0 +1,69 @@
+{
+ "id": "abzugsangriff",
+ "bereich": "mittelspiel",
+ "titel": "Abzugsangriff",
+ "thema": "discoveredAttack",
+ "uebung": true,
+ "bildschirme": [
+  {
+   "art": "idee",
+   "text": [
+    "Beim Abzugsangriff zieht eine Figur weg.",
+    "Dadurch greift eine Figur dahinter plötzlich an.",
+    "Die ziehende Figur kann dabei selbst Schach geben."
+   ]
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 0
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 1,
+   "aufgabe": "Du bist dran. Finde den Abzugsangriff."
+  },
+  {
+   "art": "merksatz",
+   "text": "Zieht eine Figur mit Schach weg, kann die Figur dahinter Beute machen."
+  },
+  {
+   "art": "ende",
+   "uebung": true
+  }
+ ],
+ "beispiele": [
+  {
+   "fen": "6k1/5p1p/1b2p1p1/1q6/8/1P1RN2P/4BPP1/6K1 w - - 1 35",
+   "zug": "d3d8",
+   "behauptung": {
+    "art": "abzugsangriff",
+    "angreifer": "e2",
+    "ziel": "b5"
+   },
+   "markiert": [
+    "b5",
+    "d8",
+    "e2"
+   ],
+   "erklaerung": "Der Turm geht nach d8 und gibt Schach. Dadurch greift der Läufer auf e2 die Dame auf b5 an."
+  },
+  {
+   "fen": "1k2r3/p1pn2pp/1p6/4B3/3P4/1PP3P1/7P/4R1K1 w - - 1 26",
+   "zug": "e5c7",
+   "behauptung": {
+    "art": "abzugsangriff",
+    "angreifer": "e1",
+    "ziel": "e8"
+   },
+   "markiert": [
+    "c7",
+    "e1",
+    "e8"
+   ],
+   "erklaerung": "Der Läufer schlägt auf c7 und gibt Schach. Dadurch greift der Turm auf e1 den Turm auf e8 an.",
+   "richtig": [
+    "e5c7"
+   ]
+  }
+ ]
+}

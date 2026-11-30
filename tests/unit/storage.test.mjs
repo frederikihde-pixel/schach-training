@@ -359,7 +359,7 @@ test("Migration 6 auf 7: drei neue Einstellungen mit dem bisherigen Verhalten al
   v6.spielen.partien.push({ id: "p1", pgn: "1. e4 e5" });
   v6.taktik.staerke = 640;
   const m = migrate(structuredClone(v6), { now: t0 });
-  assert.equal(m.version, 7);
+  assert.equal(m.version, SCHEMA_VERSION);
   assert.equal(m.einstellungen.zuruecknahme, false);
   assert.equal(m.einstellungen.patzerWarnung, null);
   assert.equal(m.einstellungen.pruefset, null);

@@ -7,8 +7,8 @@ const { startServer, launch, newPage } = require("./lib.cjs");
 
 const PHASE = process.argv[2] || "nachher";
 const ROUTEN = {
-  vorher: ["brett", "taktik", "taktik/statistik", "taktik/themen", "spielen", "spielen/partie", "spielen/grundmatt", "spielen/vorteil", "spielen/liste", "spielen/fortschritt", "mehr", "mehr/einstellungen", "mehr/darstellung", "mehr/daten", "mehr/info"],
-  nachher: ["heute", "taktik", "taktik/themen", "spielen", "spielen/vorteil", "spielen/grundmatt", "fortschritt", "einstellungen", "einstellungen/daten", "einstellungen/brett", "einstellungen/info"],
+  vorher: ["brett", "taktik", "taktik/statistik", "taktik/themen", "spielen", "spielen/partie", "lernen/endspiel/grundmatt", "spielen/vorteil", "spielen/liste", "spielen/fortschritt", "mehr", "mehr/einstellungen", "mehr/darstellung", "mehr/daten", "mehr/info"],
+  nachher: ["heute", "taktik", "taktik/themen", "spielen", "spielen/vorteil", "lernen/endspiel/grundmatt", "fortschritt", "einstellungen", "einstellungen/daten", "einstellungen/brett", "einstellungen/info"],
 };
 
 // Gleiche Beispieldaten für Vorher und Nachher: eingestuft, 8 Partien, 6 Analysen, Rätselzähler.

@@ -5,6 +5,7 @@ import { offeneRueckblicke } from "../rueckblick.js";
 import { onShowStatistik } from "./statistik.js";
 import { onShowFortschritt } from "./fortschritt.js";
 import { renderListe } from "./partien-liste.js";
+import { onShowLernenFortschritt } from "./lernen.js";
 
 const $ = (id) => document.getElementById(id);
 let ziel = null;
@@ -21,6 +22,7 @@ export function onShowFortschrittSeite() {
   onShowFortschritt();
   renderListe();
   offenZeile();
+  onShowLernenFortschritt();
 }
 
 export function initFortschrittSeite() {

@@ -7,7 +7,7 @@ const { startServer, launch, newPage, currentPuzzle, waitForSide, playUci, repor
   const browser = await launch();
   const { context, page } = await newPage(browser);
 
-  await page.goto(url + "index.html#/taktik");
+  await page.goto(url + "index.html#/lernen");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForTimeout(500);
   await page.evaluate(async () => {
@@ -69,7 +69,7 @@ const { startServer, launch, newPage, currentPuzzle, waitForSide, playUci, repor
     const { store } = await import("./js/storage.js");
     store.update((d) => { d.taktik.staerke = 2400; });
   });
-  await page.goto(url + "index.html#/taktik");
+  await page.goto(url + "index.html#/lernen");
   await page.reload();
   await page.waitForTimeout(600);
   await page.click("#btn-sitzung");

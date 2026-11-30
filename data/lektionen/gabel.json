@@ -1,0 +1,73 @@
+{
+ "id": "gabel",
+ "bereich": "mittelspiel",
+ "titel": "Gabel",
+ "thema": "fork",
+ "uebung": true,
+ "bildschirme": [
+  {
+   "art": "idee",
+   "text": [
+    "Eine Gabel greift zwei Figuren zugleich an.",
+    "Der Gegner kann nur eine davon retten.",
+    "Der Springer gabelt oft, weil er in L-Form springt."
+   ]
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 0
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 1,
+   "aufgabe": "Du bist dran. Finde die Gabel."
+  },
+  {
+   "art": "merksatz",
+   "text": "Suche ein Feld, von dem eine Figur zwei gegnerische Figuren zugleich angreift."
+  },
+  {
+   "art": "ende",
+   "uebung": true
+  }
+ ],
+ "beispiele": [
+  {
+   "fen": "q3k3/8/4N3/8/8/8/PP6/4K3 w - - 0 1",
+   "zug": "e6c7",
+   "behauptung": {
+    "art": "gabel",
+    "ziele": [
+     "e8",
+     "a8"
+    ]
+   },
+   "markiert": [
+    "a8",
+    "c7",
+    "e8"
+   ],
+   "erklaerung": "Der Springer geht nach c7. Er gibt Schach und greift die Dame auf a8 an. Der König muss ausweichen, dann fällt die Dame."
+  },
+  {
+   "fen": "2q3k1/8/8/5N2/8/8/PP6/4K3 w - - 0 1",
+   "zug": "f5e7",
+   "behauptung": {
+    "art": "gabel",
+    "ziele": [
+     "g8",
+     "c8"
+    ]
+   },
+   "markiert": [
+    "c8",
+    "e7",
+    "g8"
+   ],
+   "erklaerung": "Der Springer geht nach e7. Er gibt Schach und greift die Dame auf c8 an.",
+   "richtig": [
+    "f5e7"
+   ]
+  }
+ ]
+}

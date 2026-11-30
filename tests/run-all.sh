@@ -6,6 +6,8 @@ fail=0
 node --test "tests/unit/*.test.mjs" 2>&1 | grep -E "^# (tests|pass|fail)" || fail=1
 echo "== Python (Rätsel-Skript)"
 python3 -m unittest discover -s tests/python 2>&1 | tail -3 || fail=1
+echo "== Lektionen (maschinelle Prüfung mit Stockfish in Node)"
+node tools/pruefe_lektionen.mjs || fail=1
 # QUICK=1 überspringt die langen Browsertests (mehrere Minuten, spielen ganze Sitzungen durch).
 SLOW="taktik.cjs taktik-session.cjs statistik.cjs stufen-staerke.cjs stufen-verlust.cjs analyse-dauer.cjs"
 for t in tests/e2e/*.cjs; do

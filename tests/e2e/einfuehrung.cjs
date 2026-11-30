@@ -61,7 +61,7 @@ const { startServer, launch, newPage, reporter } = require("./lib.cjs");
   r.check(
     "Die App darunter ist nicht bedienbar (Einführung liegt darüber)",
     await page.evaluate(() => {
-      const t = document.getElementById("tab-taktik").getBoundingClientRect();
+      const t = document.getElementById("tab-lernen").getBoundingClientRect();
       const el = document.elementFromPoint(t.x + t.width / 2, t.y + t.height / 2);
       return !!el.closest("#intro");
     }),
@@ -133,7 +133,7 @@ const { startServer, launch, newPage, reporter } = require("./lib.cjs");
 
   // ---- Überspringen zählt als gesehen ----
   const b = await newPage(browser, { seed: false });
-  await b.page.goto(url + "index.html#/taktik");
+  await b.page.goto(url + "index.html#/lernen");
   await b.page.waitForTimeout(500);
   r.check("Neuer Nutzer: Einführung erscheint auch auf einer anderen Startseite", await visible(b.page));
   await b.page.click("#intro-ueberspringen");

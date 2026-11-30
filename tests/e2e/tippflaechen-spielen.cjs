@@ -43,7 +43,7 @@ const { startServer, launch, newPage, reporter } = require("./lib.cjs");
   await pruefe("Fortschritt", "#/fortschritt");
   await pruefe("Spielen: Partie starten", "#/spielen");
   await pruefe("Vorteil verwerten", "#/spielen/vorteil");
-  await pruefe("Grundmatts: Auswahl", "#/spielen/grundmatt");
+  await pruefe("Grundmatts: Auswahl", "#/lernen/endspiel/grundmatt");
   await pruefe("Partie läuft", "#/spielen/lauf", async () => {
     await page.click("#sp-btn-aufgeben");
   });

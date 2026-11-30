@@ -9,7 +9,7 @@ async function setze(page, js) {
     const { store } = await import("./js/storage.js");
     const { dayKey, addDays } = await import("./js/leitner.js");
     const heute = dayKey(new Date());
-    const karte = (id, faellig, eigen = false) => ({ stufe: 1, faellig, raetsel: { id, eigen, themen: eigen ? ["eigenerFehler"] : ["fork"], fen: "x", zuege: "a b", rating: 800 } });
+    const karte = (id, faellig, eigen = false) => ({ stufe: 1, faellig, raetsel: { id, eigen, themen: eigen ? ["eigenerFehler"] : ["fork"], fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", zuege: "e2e4 e7e5 g1f3", rating: 800 } });
     const partie = (id, tage) => ({ id, datum: new Date(Date.now() - tage * 86400000).toISOString(), modus: "partie", farbe: "w", stufe: 2, stufenversion: 2, ausgang: "verloren", grund: "Aufgabe", zuege: 3, pgn: "1. e4 e5", warnung: false });
     store.reset();
     store.update((d) => {
@@ -18,7 +18,7 @@ async function setze(page, js) {
   }, js);
 }
 const seite = async (page) => {
-  await page.goto(page.__url + "index.html#/taktik");
+  await page.goto(page.__url + "index.html#/lernen");
   await page.goto(page.__url + "index.html#/heute");
   await page.waitForTimeout(300);
   return page.evaluate(() => ({ knopf: document.getElementById("heute-haupt").textContent.trim(), text: document.getElementById("heute-text").textContent.trim(), fall: document.getElementById("heute-haupt").dataset.fall, neben: [...document.querySelectorAll("#heute-neben .neben")].map((b) => b.textContent.trim()) }));
@@ -109,10 +109,27 @@ const RUHIG = EINGESTUFT + " d.spielen.partien.push(partie('p1', 1)); d.spielen.
   r.check("Reihenfolge: d geht vor e, die Erinnerung bleibt als Nebenzeile", s.fall === "d" && s.neben[0] === "Standortbestimmung ist fällig", JSON.stringify(s));
   r.check("Höchstens zwei Nebenzeilen", s.neben.length <= 2);
 
-  // Fall f
+  // Fall f: nichts fällig -> der empfohlene Lernschritt statt "Sitzung starten"
   await setze(page, RUHIG);
   s = await seite(page);
-  r.check("f: sonst 'Sitzung starten'", s.fall === "f" && s.knopf === "Sitzung starten" && s.neben.join() === "Partie spielen", JSON.stringify(s));
+  r.check("f: nichts fällig -> 'Weiter mit: Sicherheits-Check' statt 'Sitzung starten', Sitzung bleibt als Nebenzeile", s.fall === "f" && s.knopf === "Weiter mit: Sicherheits-Check" && s.neben.join() === "Partie spielen,Sitzung starten", JSON.stringify(s));
+  await page.click("#heute-haupt");
+  await page.waitForSelector("#si-start:not([hidden])", { timeout: 10000 });
+  r.check("f: ein Tipp öffnet den Sicherheits-Check", (await page.evaluate(() => location.hash)) === "#/lernen/mittelspiel/sicherheit");
+  const SICHER = " d.lernen.sicherheit.push({ t: new Date().toISOString(), richtig: 7, von: 10, ids: [] });";
+  await setze(page, RUHIG + SICHER);
+  s = await seite(page);
+  r.check("f: danach 'Weiter mit: Matt in 1, Lektion'", s.fall === "f" && s.knopf === "Weiter mit: Matt in 1, Lektion", JSON.stringify(s));
+  await page.click("#heute-haupt");
+  await page.waitForSelector("#lk-inhalt:not([hidden])", { timeout: 10000 });
+  r.check("f: ein Tipp öffnet die Lektion (Von Heute bis zur Lektion höchstens 2 Tipps)", (await page.evaluate(() => location.hash)) === "#/lernen/lektion/matt-in-1" && (await page.textContent("#app-titel")) === "Matt in 1");
+  await setze(page, RUHIG + SICHER + " d.lernen.lektionen['matt-in-1'] = { gesehen: new Date().toISOString(), zuletzt: new Date().toISOString(), anzahl: 1 };");
+  s = await seite(page);
+  r.check("f: nach der Lektion 'Weiter mit: Matt in 1, Übung'", s.knopf === "Weiter mit: Matt in 1, Übung", JSON.stringify(s));
+  const ALLES = SICHER + " for (const id of ['matt-in-1','ungedeckte-figur','gabel','fesselung','spiess','matt-in-2','abzugsangriff']) d.lernen.lektionen[id] = { gesehen: new Date().toISOString(), zuletzt: new Date().toISOString(), anzahl: 1 }; for (const t of ['mateIn1','hangingPiece','fork','pin','mateIn2','discoveredAttack']) d.lernen.uebungen[t] = Array.from({ length: 10 }, () => ({ t: new Date().toISOString(), ok: true })); for (const art of ['dame','turm']) for (let i = 0; i < 5; i++) d.spielen.versuche.push({ id: art + i, modus: 'grundmatt', art, matt: true, mattIn: 9, datum: new Date().toISOString(), stufenversion: 2 });";
+  await setze(page, RUHIG + ALLES);
+  s = await seite(page);
+  r.check("f: alles gelernt -> wieder 'Sitzung starten'", s.fall === "f" && s.knopf === "Sitzung starten" && s.neben.join() === "Partie spielen", JSON.stringify(s));
   await page.click("#heute-haupt");
   await page.waitForSelector("#taktik-lauf:not([hidden])", { timeout: 45000 });
   r.check("f: ein Tipp startet eine Sitzung", (await page.evaluate(async () => (await import("./js/storage.js")).store.get().taktik.aktiv.typ)) === "sitzung");

@@ -107,11 +107,11 @@ const { startServer, launch, newPage, tapMove, dragMove, reporter } = require(".
   }
   // Seitenwechsel behält die Partie und das Brett bleibt bedienbar
   {
-    const p = await fresh("#/taktik");
+    const p = await fresh("#/lernen");
     await p.evaluate(() => { location.hash = "#/einstellungen/brett"; });
     await p.waitForTimeout(300);
     await tapMove(p, "e2", "e4");
-    await p.click("#tab-taktik");
+    await p.click("#tab-lernen");
     await p.waitForTimeout(150);
     await p.evaluate(() => { location.hash = "#/einstellungen/brett"; });
     await p.waitForTimeout(300);

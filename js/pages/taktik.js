@@ -12,6 +12,7 @@ import { recordAttempt, finishSession, applyPlacement, recordStandort } from "..
 import { themeLabel, allThemes } from "../themes.js";
 import { pruefsetName } from "../pruefsets.js";
 import { denkhilfeAktiv, DENKHILFE_TEXT } from "../denkhilfe.js";
+import { registriereUebung } from "../lernen.js";
 
 const $ = (id) => document.getElementById(id);
 const today = () => dayKey(store.now());
@@ -193,14 +194,14 @@ export async function startStandortbestimmung(id = "fortgeschritten") {
     };
   });
   autoRun = true;
-  location.hash = "#/taktik";
+  location.hash = "#/lernen";
 }
 
 // Wird von der Startseite "Heute" aufgerufen: die angefangene Sitzung (auch Einstufung oder Standortbestimmung) fortsetzen.
 export function fortsetzenSitzung() {
   if (!taktik().aktiv) return false;
   autoRun = true;
-  location.hash = "#/taktik";
+  location.hash = "#/lernen";
   return true;
 }
 
@@ -210,7 +211,7 @@ export function startEigenesRaetsel(puzzle) {
     d.taktik.aktiv = { typ: "sitzung", plan: [{ art: "wiederholung", puzzle }], index: 0, ergebnisse: [], filter: "", start: nowIso() };
   });
   autoRun = true;
-  location.hash = "#/taktik";
+  location.hash = "#/lernen";
 }
 
 // Wird von der Startseite "Spielen" aufgerufen: die fälligen eigenen Rätsel üben (auch ohne Einstufung). Gibt false zurück,
@@ -226,20 +227,26 @@ export function startFaelligeEigene() {
     d.taktik.aktiv = { typ: "sitzung", plan, index: 0, ergebnisse: [], filter: "eigenerFehler", start: nowIso() };
   });
   autoRun = true;
-  location.hash = "#/taktik";
+  location.hash = "#/lernen";
   return true;
 }
 
 // Wird von der Statistik-Seite aufgerufen (leerer Zustand): Einstufung oder Sitzung starten.
 export function startFromStatistik(kind) {
   pendingStart = kind;
-  location.hash = "#/taktik";
+  location.hash = "#/lernen";
 }
 
 // Wird von der Statistik-Seite aufgerufen: eine Sitzung nur mit diesem Thema starten.
 export function practiceTheme(tag) {
   pendingTheme = tag;
-  location.hash = "#/taktik";
+  location.hash = "#/lernen";
+}
+
+// Aus dem Lernpfad: eine Sitzung nur mit diesem Thema ("Üben"). Ersetzt die Adresse, damit "Zurück" nicht gleich wieder startet.
+export function startThemenUebung(tag) {
+  pendingTheme = tag;
+  location.replace("#/lernen");
 }
 
 // ---------- Ablauf ----------
@@ -333,6 +340,8 @@ async function runLoop() {
             placement: cur.typ === "einstufung",
           });
         }
+        // Themen-Übung (Sitzung mit Themenfilter): Das Ergebnis zählt für "Übung: 7 von 10" im Lernpfad. Die Stärke ist davon unberührt.
+        if (cur.typ === "sitzung" && cur.filter) registriereUebung(d, cur.filter, result.solved, store.now());
         cur.ergebnisse.push({ id: item.puzzle.id, themen: item.puzzle.themen, ok: result.solved, ms: result.ms, art: item.art });
         if (cur.typ === "einstufung") cur.placement.push({ target: item.target, rating: item.puzzle.rating, solved: result.solved });
         cur.index += 1;
@@ -480,6 +489,7 @@ export function onShowTaktik() {
     pendingTheme = null;
     $("sel-thema").value = tag;
     if (!taktik().aktiv && taktik().eingestuft) startSitzung();
+    else if (!taktik().eingestuft) setMessage("Für die Übung braucht die App deine Taktikstärke. Mache zuerst die Einstufung.");
   }
 }
 

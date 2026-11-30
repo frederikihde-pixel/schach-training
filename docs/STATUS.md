@@ -1,10 +1,12 @@
 # Status
 
 Diese Datei wird zu Beginn jeder Sitzung zuerst gelesen und nach jedem
-Abschnitt aktualisiert. Stand: 28.11.2026.
+Abschnitt aktualisiert. Stand: 29.11.2026.
 
 ## Nächste Schritte
 
+00. **Pull Request Lernpfad, Teil A bis C prüfen** (Reiter Lernen, Mittelspiel mit Lektionen, Übungen und Sicherheits-Check, Heute-Regel) und auf dem Handy die Liste im Abschnitt
+   "Auf dem echten Handy prüfen" unter "Lernpfad" durchgehen. Danach "weiter" sagen: Pull Request 2 (Teil D bis F: Endspiel, Eröffnung, Einführung) folgt.
 0. **Pull Request 9 (Stufenversion 2) prüfen und auf dem Handy die Stufen 1 bis 3 beurteilen** (Liste im Abschnitt "Stufenversion 2"). Offene Entscheidung: Stufe 6 und 7 übersehen ein Matt in 1 in etwa jedem zweiten Fall (nicht geändert).
 
 1. **Pull Request 7 prüfen und mergen** (Teil E bis H: Analyse, Rückblick, eigene Fehler als Rätsel, Fortschritt, Einführung;
@@ -31,6 +33,7 @@ Abschnitt aktualisiert. Stand: 28.11.2026.
 | Taktik für Einsteiger (Wertung um 440): leichtere Bänder, Prüfset Einsteiger, Einstufung ab 700, Denkhilfe, Themen-Seite | fertig, gemergt (Pull Request 5), emuliert getestet |
 | Computergegner, Teil A bis D: Engine, 8 Stufen, Spielen, Grundmatts, Vorteil verwerten, Partien speichern | fertig, gemergt (Pull Request 6), emuliert getestet |
 | Computergegner, Teil E bis H: Analyse, Rückblick, eigene Fehler als Rätsel, Fortschritt, Einführung | fertig, emuliert getestet (Pull Request 7, noch nicht gemergt) |
+| Lernpfad, Teil A bis C: Reiter Lernen, Lektionen-Format mit Prüfung, Mittelspiel (7 Lektionen, Übungen, Sicherheits-Check), Heute, Fortschritt | fertig, emuliert getestet (Pull Request offen); Teil D bis F (Endspiel, Eröffnung, Einführung) folgt |
 | Phase 3 (Partien von Chess.com holen) | nicht begonnen; die Analyse dafür ist fertig und quellenunabhängig |
 | Phase 4 und 5 | nicht begonnen |
 
@@ -38,6 +41,157 @@ Alle Tests: `tests/run-all.sh` (Logik, Python, Browser mit 390 px und Touch-Emul
 `QUICK=1` überspringt die langen Tests, sonst etwa 40 Minuten). Stand 19.11.2026: 151 Logik-Tests
 (davon 10 Kontrast-Tests), 31 Python-Tests und 575 Browser-Prüfungen in 30 Dateien, alle bestanden.
 Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/screenshots/`).
+
+## Lernpfad (Branch `claude/chess-learning-path-middlegame-wr51fe`, Pull Request 1: Teil A bis C)
+
+Ziel: Reiter "Lernen" mit drei Bereichen (Eröffnung, Mittelspiel, Endspiel), Lektionen (erst verstehen), Übungen und ruhigem Stand. Keine
+Sperren, keine Gamification. Pull Request 1 enthält Struktur, Lektionen-Format und Mittelspiel; Pull Request 2 (Endspiel, Eröffnung,
+Einführung) folgt nach dem "weiter".
+
+### Abschnitt 1: Lernstand und Speicherformat 8 (fertig)
+
+- `js/storage.js`: Speicherformat **Version 8** mit Migration 7 auf 8 (nur ein zusätzlicher Bereich `lernen`; alles andere unverändert).
+  `lernen.lektionen` (je Lektions-Id: erste Ansicht, zuletzt, Anzahl), `lernen.uebungen` (je Thema die letzten 10 Ergebnisse, daraus
+  "Übung: 7 von 10"), `lernen.sicherheit` (Durchgänge des Sicherheits-Checks, höchstens 20). Prüfung beim Import, Obergrenzen beim Speichern.
+  Alte Sicherungsdateien (Version 7 und älter) lassen sich weiter importieren; Export und Import nehmen den Lernstand mit.
+- `js/lernen.js`: Rechenlogik ohne DOM (gesehen markieren, Übungsstand, Sicherheits-Check). Eingetragen in `PRECACHE`; Cache-Version 4.
+- Getestet: 10 neue Logik-Tests `tests/unit/lernen.test.mjs` (Migration, Obergrenzen, Neuladen, Export und Import, ungültige Daten).
+  Alle 188 Logik-Tests bestehen.
+- **Anpassungen an alten Tests** (nur Zahl der Version): `tests/unit/storage.test.mjs` (Migration 6 auf 7 prüft die aktuelle Version),
+  `tests/e2e/daten.cjs`, `tests/e2e/pruefsets.cjs`, `tests/e2e/storage.cjs` (Version 8 statt 7).
+
+### Abschnitt 2: Lektionen-Format und Prüfwerkzeug (fertig)
+
+- Format: `docs/LEKTIONEN.md` (Dateien unter `data/lektionen/`, `index.json`, höchstens 5 Bildschirme: Idee, Beispiel, Aufgabe, Merksatz, Ende).
+  Noch keine Lektion geschrieben (Abschnitt 4); der Ordner `data/lektionen/` ist angelegt.
+- `tools/lektionen-lib.mjs`: berechnet die Behauptungen aus der Stellung (Matt in 1, Matt in 2, ungedeckte Figur, Gabel, Fesselung, Spieß,
+  Abzugsangriff) und prüft Aufbau, Satzlänge (höchstens 18 Wörter) und markierte Felder. `tools/uci-node.mjs`: dieselbe Stockfish-Datei wie die App,
+  als Kindprozess in Node. `tools/pruefe_lektionen.mjs`: Gesamtprüfung inklusive Engine (gezeigter Zug höchstens 50 Centipawn schlechter als der beste;
+  bei Aufgaben muss `richtig` genau die guten Züge enthalten) und der Regel "Übung nur bei mindestens 150 Rätseln in den Bändern 400 bis 900". Läuft in
+  `tests/run-all.sh`.
+- Gefunden beim Testen: Eine Gabel "Springer gegen König und Turm" mit sonst leerem Brett ist nach der Engine nur Remis (Turm gegen Springer getauscht);
+  die Engine-Prüfung zeigt solche Beispiele an. Für die Lektionen werden deshalb Stellungen gewählt, in denen die Gabel Material gewinnt.
+- Getestet: 16 Logik-Tests `lektionen-pruefung.test.mjs` (jede Behauptung richtig und falsch, Aufbau-Regeln, Engine mit gutem und schlechtem Zug,
+  Liste der richtigen Züge, Gesamtlauf, Übungs-Flag, Index).
+
+### Abschnitt 3: Struktur, Reiter "Lernen" (fertig)
+
+- Der Reiter "Taktik" heißt **Lernen** (`#/lernen`). Oben stehen weiter die Taktikstärke und der Hauptknopf (jetzt "Rätsel-Sitzung", sonst unverändert:
+  Einstufung, Fortsetzen, Mehr Optionen), darunter drei Karten **Eröffnung, Mittelspiel, Endspiel** mit einer Zeile "Stand" ("Noch nicht begonnen", sonst
+  "3 von 15 Schritten erledigt"). Die Seite ist technisch dieselbe wie vorher (`page-taktik`), damit Einstufung und Üben unverändert laufen.
+- **Bereichsseiten** `#/lernen/eroeffnung`, `#/lernen/mittelspiel`, `#/lernen/endspiel` (`js/pages/lernen.js`, Logik `js/lernpfad.js`): geordnete Liste der
+  Schritte (Lektion, Übung), Status als schlichtes Wort ("neu", "gesehen", "Übung: 7 von 10"), Hauptknopf "Weiter: ..." für den ersten noch nicht erledigten
+  Schritt. **Keine Sperren:** jeder Schritt ist antippbar. Erledigt heißt: Lektion gesehen; Übung zu einem Thema ab 10 Rätseln (die Anzeige "7 von 10" zählt die
+  letzten bis zu 10 Rätsel); Grundmatt-Übung ab 5 Versuchen; Sicherheits-Check ab einem Durchgang. Die Liste der Lektionen kommt aus `data/lektionen/index.json`
+  (in der Vorab-Liste des Service Workers).
+- **Grundmatts** wandern nach **Lernen > Endspiel** (`#/lernen/endspiel/grundmatt`, Zurück-Pfeil zum Endspiel). Die Karte auf der Seite Spielen ist entfallen, "Vorteil
+  verwerten" bleibt dort. Daten und Statistik der Grundmatts sind unverändert (`spielen.versuche`). Bis zu den Lektionen in Pull Request 2 stehen sie im Endspiel als
+  zwei Übungs-Schritte. Die Partie-Seiten der Grundmatt-Übung (`#/spielen/lauf`, `#/spielen/ende`) bleiben unter Spielen (Zurück-Pfeil führt dort zu Spielen).
+- **Weiterleitungen:** `#/taktik` nach `#/lernen`, `#/taktik/themen` nach `#/lernen/themen`, `#/spielen/grundmatt` nach `#/lernen/endspiel/grundmatt` (und die
+  früheren, z. B. `#/taktik/statistik`).
+- Eröffnung und Mittelspiel haben noch keine Schritte ("Hier gibt es noch keine Schritte"); sie füllen sich mit Abschnitt 4 und mit Pull Request 2.
+- Getestet: 9 Logik-Tests `lernpfad.test.mjs`, `tests/e2e/lernen.cjs` (25 Prüfungen: Karten, Stand, Bereichsseiten, Status, Grundmatts im Endspiel, Spielen ohne Karte,
+  Lektionen-Liste mit Status und Empfehlung, kein Überlauf, Tippflächen mindestens 44 px), `weiterleitungen.cjs` um drei Adressen erweitert.
+- **Anpassungen an alten Tests** (nur Beschriftungen und Wege): überall `#/taktik` zu `#/lernen`, `#tab-taktik` zu `#tab-lernen` und `#/spielen/grundmatt` zu
+  `#/lernen/endspiel/grundmatt` (`brett`, `denkhilfe`, `design`, `eigene-raetsel`, `einfuehrung`, `heute`, `leer`, `messziele`, `navigation`, `overflow`,
+  `seiten-messen`, `spielen`, `statistik`, `taktik-offline`, `taktik-session`, `taktik`, `themen`, `tippflaechen-spielen`, `uebungen`); `navigation` und
+  `weiterleitungen` erwarten die Leiste "Heute, Lernen, Spielen, Fortschritt"; `spielen` erwartet nur noch die Karte "Vorteil verwerten"; `leer` erwartet den Knopf
+  "Rätsel-Sitzung" statt "Sitzung starten".
+
+### Abschnitt 4: Mittelspiel, Lektionen und Übungen (fertig; Sicherheits-Check folgt in Abschnitt 5)
+
+- **Lektionen-Ansicht** (`#/lernen/lektion/<id>`, `js/pages/lektion.js`): Bildschirm 1 Idee (3 kurze Sätze), 2 Beispiel mit "Zug zeigen" (der Zug wird
+  abgespielt, die betroffenen Felder werden gelb umrandet, die Erklärung erscheint; "Noch einmal" stellt die Stellung wieder her), 3 "Du bist dran" (der Nutzer zieht
+  selbst; jeder Zug aus `richtig` zählt; ein falscher Zug wird ruhig zurückgenommen, nach zwei falschen Versuchen erscheint "Lösung zeigen"), 4 Merksatz, 5 "Üben"
+  oder "Später" (bei Lektionen ohne Übung "Fertig"). "Zurück" und "Weiter" gehen jederzeit. Gesehen wird gespeichert, sobald der letzte Bildschirm erreicht ist.
+  Dasselbe Chessground-Brett und dieselben Designs wie überall (`keepBoundsFresh`).
+- **Sieben Lektionen** unter `data/lektionen/` (in der Vorab-Liste des Service Workers): Matt in 1, Ungedeckte Figur, Gabel, Fesselung, Spieß, Matt in 2,
+  Abzugsangriff; je 2 Beispiele (eines zum Zeigen, eines als Aufgabe). Die Dateien entstanden mit einem einmaligen Hilfsskript; `markiert` (betroffene Felder) und
+  `richtig` (alle Züge höchstens 50 Centipawn schlechter als der beste) kommen aus der Prüfung, nicht aus meiner Schätzung.
+- **Übungen** (`#/lernen/uebung/<thema>`): startet eine Sitzung mit Themenfilter (Gabel `fork` und so weiter) mit der bisherigen Sitzungslogik; die Adresse wird ersetzt,
+  damit "Zurück" nichts neu startet. Ohne Einstufung steht ein ruhiger Hinweis ("Mache zuerst die Einstufung"). Jedes Rätsel einer Sitzung mit Themenfilter zählt in
+  `lernen.uebungen` (letzte 10, daraus "Übung: 7 von 10"); die Taktikstärke wird davon nicht anders berührt als bei jeder Sitzung.
+- **Spieß hat keine Übung:** nur 148 Rätsel in den Bändern 400 bis 900 (Mindestzahl 150). Abzugsangriff hat 156 (knapp darüber), Fesselung 488, Gabel 692,
+  ungedeckte Figur 808, Matt in 2 1417, Matt in 1 2268. Das Prüfwerkzeug erzwingt diese Regel.
+- **Maschinelle Prüfung (Pflicht):** 7 Lektionen, 14 Beispiele, alle bestanden. **Ersetzt werden mussten:** 1 Beispiel nach der Prüfung (die Aufgabe "Matt in 1"
+  mit Dame und König gegen König: Stockfish zählt 24 Züge als gleich gut, weil jeder Zug zum Matt führt; ersetzt durch den Schäfermatt-Zug Dame auf f7). Davor
+  habe ich beim Entwerfen vier Stellungen verworfen, bevor sie in die Datei kamen (zwei Endspiele ohne Gewinn: Läufer gegen Springer ist Remis, die Gabel Springer
+  gegen König und Turm tauscht nur den Turm gegen den Springer; Gabel mit zwei Türmen für Schwarz; eine Fesselung ohne klaren Gewinn). `tools/finde_beispiele.mjs`
+  (Suche nach Kandidaten in den Rätselbändern, mit Engine-Prüfung) lieferte die Stellungen für Fesselung, Spieß, Abzugsangriff und Matt in 2.
+- **Fachliche Aussagen in den Lektionen** sind entweder aus der Stellung berechnet (Gabel, Fesselung, Matt ...) oder allgemein anerkannt. Der Satz "Der Springer
+  gabelt oft, weil er in L-Form springt" ist eine allgemeine Aussage; bitte prüfen (Liste "Entscheidungen von mir").
+- Getestet: `tests/e2e/lektionen.cjs` (40 Prüfungen: alle Bildschirme der Gabel, Zug zeigen mit Markierung und richtigem Feld, Aufgabe falsch, richtig und Lösung zeigen,
+  Lernstand, Neuladen, Reihenfolge im Mittelspiel, jede Lektion höchstens 5 Bildschirme ohne Überlauf mit Tippflächen ab 44 px, Üben mit und ohne Einstufung, Zählung
+  der Übung, unbekannte Lektion), `tools/pruefe_lektionen.mjs` im Gesamtlauf.
+
+### Abschnitt 5: Sicherheits-Check (fertig, braucht keine Engine)
+
+- Seite `#/lernen/mittelspiel/sicherheit` (`js/pages/sicherheit.js`), erster Schritt im Mittelspiel. Ein Durchgang hat 10 Aufgaben, **leichte zuerst** (Stufe 1, 2, 3
+  nach Rätselwertung und Zahl der Figuren), abwechselnd **A** ("Tippe alle Figuren von dir an, die der Gegner schlagen kann, ohne etwas zu verlieren"; Bauern
+  zählen nicht; ist keine in Gefahr, gleich "Fertig") und **B** ("Welcher Zug des Gegners droht?", drei Züge in einfachem Deutsch zur Auswahl). Rückmeldung am
+  Brett: bei A grüner Ring (getroffen), gelb (übersehen), rot (zu viel angetippt) und je Figur ein Satz ("Der Springer auf c3 war in Gefahr (ungedeckt)"); bei B
+  grüner Pfeil für die Drohung, roter Pfeil für die gewählte falsche Antwort. Ergebnis ruhig als "7 von 10". Ein Durchgang wird nicht gespeichert, bis er fertig ist.
+- **Rechnung** (`js/sicherheit.js`, ohne DOM): Der Spieler ist am Zug; für die Rechnung bekommt der Gegner gedanklich den Zug (nicht möglich, wenn der Spieler im Schach
+  steht). "In Gefahr" heißt: Der Gegner gewinnt auf dem Feld Material, wenn beide Seiten richtig weiterschlagen (Tauschrechnung mit den **legalen** Zügen von chess.js,
+  also mit Fesselungen und weiteren Angreifern; Werte Bauer 1, Springer und Läufer 3, Turm 5, Dame 9). Das deckt "ungedeckt" und "zu schwach gedeckt" ab (zum Beispiel
+  Springer vom Läufer gedeckt, aber vom Bauern angegriffen). Die Drohung bei B ist der Zug des Gegners mit dem höchsten Gewinn (Matt in 1 zählt am meisten); die zwei
+  anderen Auswahlzüge gewinnen nichts und geben kein Schach.
+- **Stellungen:** 96 Stellungen in `data/lektionen/sicherheit.json` (32 je Stufe), gewählt mit `tools/baue_sicherheit.mjs` aus den Rätselbändern 400 bis 900 (Stellung nach dem
+  Gegnerzug; Lichess, CC0); davon 72 mit Aufgabe B und 30 ohne Figur in Gefahr (damit "keine" nicht von selbst klar ist). Gespeichert sind nur Stellung, Id und Stufe; die
+  Antworten rechnet die App aus. Leichte Stellungen haben höchstens 14 Figuren. Stellungen der letzten zwei Durchgänge werden gemieden (Ids werden mitgespeichert).
+- **Eigene Partien:** Gibt es gespeicherte Partien, kommen bis zu 2 Aufgaben je Durchgang aus Stellungen vor einem eigenen Zug (ab Halbzug 8), in denen eine Figur in Gefahr ist
+  ("aus deiner Partie" steht über der Aufgabe). Partien ohne solche Stellung ändern nichts.
+- **Bekannte Grenzen:** Die Tauschrechnung kennt keine Drohungen im Voraus (Gabel nach einem Zug), nur das direkte Schlagen und Matt in 1. Bauern sind aus A ausgenommen, weil
+  fast jede Stellung ungedeckte Bauern hat und die Aufgabe sonst unübersichtlich wird (steht in der Aufgabe).
+- Getestet: 18 Logik-Tests `sicherheit.test.mjs` (bekannte Stellungen: ungedeckt, gedeckt, vom Bauern angegriffen, zweimal angegriffen, gefesselter Angreifer, Schach, Drohung
+  Matt und Schlagen, Ablenker, Zugtexte, Durchgang, eigene Partien), 6 Logik-Tests `sicherheit-daten.test.mjs` (mindestens 60 Stellungen, Stufen, Angaben stimmen mit der
+  Rechnung überein), `tests/e2e/sicherheit.cjs` (25 Prüfungen: A und B richtig und falsch mit Rückmeldung am Brett, "7 von 10", Lernstand, andere Stellungen im zweiten
+  Durchgang, Neuladen, eigene Partie, echte Daten).
+- **Anpassungen an Tests:** `lernpfad.test.mjs`, `lernen.cjs` und `lektionen.cjs` erwarten den Sicherheits-Check als ersten Schritt im Mittelspiel.
+
+### Abschnitt 6: Heute schlägt den nächsten Lernschritt vor (fertig)
+
+- Regel f in `js/heute.js` und `docs/HEUTE.md`: Ist nichts fällig (Fälle a bis e treffen nicht zu) und ein Lernschritt offen, heißt der Hauptknopf
+  "Weiter mit: <Schritt>" (zum Beispiel "Weiter mit: Gabel, Lektion"), mit dem Satz "Heute ist nichts fällig. Du kannst mit dem nächsten Lernschritt weitermachen."
+  Sind alle Schritte erledigt, bleibt es bei "Sitzung starten". **Alle anderen Regeln sind unverändert** (0, a, b, c, d, e in derselben Reihenfolge). Die Rätsel-Sitzung
+  bleibt als Nebenzeile "Sitzung starten" erreichbar (nach "Partie spielen"), wenn der Hauptknopf ein Lernschritt ist.
+- Der Lernschritt kommt aus dem Lernpfad: erster nicht erledigter Schritt, Reihenfolge Mittelspiel, Endspiel, Eröffnung. Ein Tipp öffnet ihn (Lektion, Sicherheits-Check,
+  Grundmatt-Seite) oder startet die Themen-Übung. Beim ersten Öffnen der App wartet Heute kurz auf die Lektionen-Liste (lokale Datei), damit der Knopf nicht springt.
+- Getestet: `heute.test.mjs` (jetzt 16 Tests: Lernschritt statt Sitzung, Reihenfolge der Schritte, alles gelernt, andere Fälle gehen vor, Nebenzeilen),
+  `tests/e2e/heute.cjs` (33 Prüfungen), `messziele.cjs` (50): **von Heute bis zu einer Lektion ein Tipp** (Grenze 2).
+- **Anpassungen an alten Tests:** `heute.test.mjs` und `heute.cjs` (Fall f: "Sitzung starten" gilt nur noch, wenn alles gelernt ist; ein Lernschritt ist sonst der Hauptknopf);
+  `messziele.cjs` (die Rätsel-Sitzung wird über den Reiter Lernen und "Rätsel-Sitzung" gestartet, zwei Tipps). **Zufall im Test beseitigt:** In `heute.cjs` hatten die
+  künstlichen fälligen Karten die Stellung "x"; kam so eine Karte als erstes Rätsel, brach die Sitzung sofort ab und der Test schlug unregelmäßig fehl. Die Karten
+  haben jetzt eine gültige Stellung.
+
+### Abschnitt 7: Fortschritt, Abschnitt "Lernen" (fertig, keine neue Seite)
+
+- Auf `#/fortschritt` steht zwischen Taktik und Partien der Abschnitt **Lernen** mit einer Zeile je Bereich (`js/lernpfad.js`: `bereichStandZeile`). Eröffnung und Endspiel: "Noch
+  nicht begonnen." oder "x von y Schritten erledigt." **Mittelspiel** zusätzlich: Trefferquote der themenbezogenen Rätsel (nur Themen der Lektionen mit mindestens 5 Versuchen,
+  zusammengerechnet; sonst "noch zu wenig Daten") und die letzten drei Ergebnisse des Sicherheits-Checks ("5, 8, 7 von 10", ältestes zuerst). Eingeklappt darunter:
+  "Themen im Mittelspiel anzeigen" (je Thema "Gabel: 5 von 8 richtig").
+- Die Trefferquote kommt aus den Zählern der Taktik (`taktik.themen`), also aus allen gespielten Rätseln des Themas, nicht nur aus der Übung im Lernpfad (die zählt separat
+  für "Übung: 7 von 10" auf der Bereichsseite). Das ist so gewollt: Die Quote soll zeigen, wie sicher ein Thema sitzt.
+- Getestet: 3 weitere Logik-Tests in `lernpfad.test.mjs`, `tests/e2e/fortschritt-lernen.cjs` (10 Prüfungen). Keine alten Tests geändert.
+
+### Abschnitt 8: Messziele, Screenshots, Abschluss von Teil A bis C (fertig)
+
+- **Teststand (29.11.2026), vollständiger Lauf von `tests/run-all.sh` mit den langen Tests, alle bestanden:** 241 Logik-Tests (vorher 151 laut älterem Stand; neu u. a. `lernen`,
+  `lernpfad`, `lektionen-pruefung`, `sicherheit`, `sicherheit-daten`), 31 Python-Tests, 787 Browser-Prüfungen in 38 Dateien (dazu die Messläufe der Stufen und der Analyse),
+  die Lektionen-Prüfung mit Engine (7 Lektionen, 14 Beispiele, 14 bestanden). Neue Browser-Dateien: `lernen` (25), `lektionen` (40), `sicherheit` (25), `fortschritt-lernen` (10);
+  `messziele` (70), `heute` (33) erweitert.
+
+- **Messziele** (`tests/e2e/messziele.cjs`, 70 Prüfungen, alle bestanden; `lektionen.cjs`, `sicherheit.cjs`, `lernen.cjs`):
+  - Von Heute bis zu einer Lektion: **1 Tipp** (Grenze 2). Von Heute bis zur Rätsel-Sitzung über den Reiter Lernen: 2 Tipps.
+  - Jede Lektion hat **höchstens 5 Bildschirme** (alle 7 Lektionen: 5).
+  - Keine neue Seite höher als das **2,5-Fache der Bildschirmhöhe** bei 390 x 844 (gemessen: Lernen, Themen, Mittelspiel, Endspiel, Eröffnung, Sicherheits-Check, Lektion Gabel),
+    **kein Seitenüberlauf**, **alle Tippflächen mindestens 44 x 44 px**, höchstens ein ausgefüllter Hauptknopf je Seite.
+  - Alle Lektionsbeispiele bestehen die maschinelle Prüfung (14 von 14, im Gesamtlauf und in `lektionen-pruefung.test.mjs`).
+- **Screenshots** der neuen Seiten bei 390 px unter `tests/screenshots/lernen-*.png` (Heute, Lernen, Mittelspiel, Endspiel, Eröffnung, Fortschritt, die fünf Bildschirme einer Lektion,
+  Sicherheits-Check Start, Aufgabe A und B mit Rückmeldung); erzeugt mit `node tests/e2e/screenshots-lernen.cjs` (Werkzeug, kein Test).
+- **Ehrlich zu den Bildern:** Auf dem Beispiel- und Aufgaben-Bildschirm einer Lektion liegt der Hauptknopf unter dem Brett; bei der kleineren Bildfläche echter Handys (Browserleiste)
+  muss man dafür etwas scrollen. Das ist bei Brett plus Text nicht zu vermeiden; bitte auf dem Handy beurteilen.
+- Alle bisherigen Tests laufen weiter (Anpassungen: siehe die Abschnitte 1, 3, 5 und 6 oben).
 
 ## Phase 1 — Ein Brett, auf dem ich beide Seiten spielen kann
 
@@ -767,3 +921,17 @@ Brett-Designs und Einführung (Pull Request 4, gemergt):
   verständlich.
 - **Wischen in der Einführung** (iOS-Safari und Android-Chrome): rastet die Seite sauber ein,
   funktioniert "Weiter" und "Überspringen" mit dem Daumen, sind die Texte gut lesbar.
+
+Lernpfad (Teil A bis C):
+- **Reiter Lernen:** Sind die drei Karten mit "Stand" verständlich? Findest du die Rätsel-Sitzung (großer Knopf oben) sofort?
+- **Bereichsseite Mittelspiel:** Ist klar, was "neu", "gesehen" und "Übung: 7 von 10" heißt? Hilft der Hauptknopf "Weiter: ..." oder stört die Reihenfolge?
+- **Lektionen** (Matt in 1, Ungedeckte Figur, Gabel, Fesselung, Spieß, Matt in 2, Abzugsangriff): Sind die Sätze verständlich und kurz genug? Dauert eine Lektion unter
+  zwei Minuten? "Zug zeigen": Sind die gelben Ringe um die betroffenen Figuren gut zu sehen (auch in den drei Brett-Designs, draußen)? Ist die Erklärung unter dem Brett lesbar,
+  ohne dass der Knopf "Weiter" aus dem Bild rutscht (Browserleiste)?
+- **Aufgabe "Du bist dran":** Trifft der Finger das richtige Feld beim Ziehen? Ist die Rückmeldung bei einem falschen Zug ruhig genug? Sind die Aufgaben zu leicht oder zu schwer?
+- **Üben:** Startet "Üben" aus der Lektion eine Sitzung mit dem richtigen Thema? Sind die Rätsel zu dem Thema machbar (Wertung um 440 bis 500)? Hinweis ohne Einstufung verständlich?
+- **Sicherheits-Check:** Lässt sich eine Figur mit dem Finger sicher antippen (auch am Brettrand, mit schwarzer Sicht)? Sind die Aufgaben verständlich ("ohne etwas zu verlieren",
+  "Bauern zählen hier nicht")? Passt die Schwierigkeit (leichte zuerst)? Die Rückmeldung am Brett (grün, gelb, rot) gut zu unterscheiden? Sind die Sätze zu den Zügen in Aufgabe B klar?
+- **Heute:** Wirkt "Weiter mit: Gabel, Lektion" richtig statt "Sitzung starten"? Ist die Sitzung als Nebenzeile noch gut zu finden?
+- **Fortschritt, Abschnitt Lernen:** Sind die Zeilen je Bereich verständlich, nicht zu dicht?
+- **Offline:** Lektionen und Sicherheits-Check nach dem ersten Öffnen im Flugmodus (die Dateien liegen im Zwischenspeicher der App).

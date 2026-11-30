@@ -25,7 +25,7 @@ const { startServer, launch, newPage, currentPuzzle, waitForSide, playUci, repor
   // ---- Neuer Nutzer: Einstufung zeigt die Zeile ----
   {
     const { page } = await newPage(browser);
-    await page.goto(url + "index.html#/taktik");
+    await page.goto(url + "index.html#/lernen");
     await page.waitForTimeout(500);
     await page.click("#btn-einstufung");
     await page.waitForSelector("#taktik-lauf:not([hidden])", { timeout: 15000 });
@@ -39,7 +39,7 @@ const { startServer, launch, newPage, currentPuzzle, waitForSide, playUci, repor
   // ---- Platz bleibt reserviert: das Brett springt nicht, wenn die Zeile endet ----
   {
     const { page } = await newPage(browser);
-    await page.goto(url + "index.html#/taktik");
+    await page.goto(url + "index.html#/lernen");
     await page.waitForTimeout(500);
     const ids = Array.from({ length: 9 }, (_, i) => `"g${i}":1`).join(",");
     await mutate(page, `d.taktik.staerke = 500; d.taktik.eingestuft = true; d.taktik.gesehen = {${ids}};`);
@@ -64,7 +64,7 @@ const { startServer, launch, newPage, currentPuzzle, waitForSide, playUci, repor
   // ---- Keine Zeile: Stärke ab 900, schon 10 gesehen, Standortbestimmung ----
   {
     const { page } = await newPage(browser);
-    await page.goto(url + "index.html#/taktik");
+    await page.goto(url + "index.html#/lernen");
     await page.waitForTimeout(500);
     await mutate(page, "d.taktik.staerke = 1200; d.taktik.eingestuft = true;");
     await page.reload(); await page.waitForTimeout(500);
@@ -102,7 +102,7 @@ const { startServer, launch, newPage, currentPuzzle, waitForSide, playUci, repor
     r.check("Schalter Denkhilfe steht auf 'an' (Standard), mindestens 44 px", sw.text === "an" && sw.on === "true" && sw.ok, JSON.stringify(sw));
     await page.click("#set-denkhilfe");
     r.check("Antippen schaltet ab und speichert", (await page.textContent("#set-denkhilfe")) === "aus" && (await page.getAttribute("#set-denkhilfe", "aria-checked")) === "false" && (await page.evaluate(async () => (await import("./js/storage.js")).store.get().einstellungen.denkhilfe)) === false);
-    await page.goto(url + "index.html#/taktik");
+    await page.goto(url + "index.html#/lernen");
     await page.waitForTimeout(500);
     await page.click("#btn-einstufung");
     await page.waitForSelector("#taktik-lauf:not([hidden])", { timeout: 15000 });

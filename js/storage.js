@@ -6,7 +6,7 @@ import { PRUEFSET_IDS, DEFAULT_PRUEFSET } from "./pruefsets.js";
 
 export const APP_ID = "schach-training";
 export const STORAGE_KEY = "schach-training";
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 export const EXPORT_REMINDER_DAYS = 14;
 
 // Begrenzungen, damit die Daten klein bleiben (localStorage hat etwa 5 MB).
@@ -16,6 +16,10 @@ export const CAPS = { versuche: 500, verlauf: 500, sitzungen: 200, standort: 100
 // Analysen: höchstens 50 fertige Rückblicke (je etwa 2 bis 5 KB); eigene Rätsel: höchstens 300 (Kurzangaben, die
 // Rätsel selbst liegen als Karten im Wiederholungssystem).
 export const SPIELEN_CAPS = { partien: 30, versuche: 100, analysen: 50, eigene: 300 };
+
+// Lernen: je Thema die letzten 10 Übungsergebnisse (Anzeige "Übung: 7 von 10"), die letzten 20 Durchgänge des Sicherheits-Checks.
+// Lektionen: ein kleiner Eintrag je gesehener Lektion (es gibt nur wenige Dutzend).
+export const LERNEN_CAPS = { uebung: 10, sicherheit: 20 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -42,6 +46,11 @@ export function defaults(now = new Date()) {
       analysen: [], // fertige Rückblicke (js/analyse.js), je Partie einer
       analyseLauf: null, // laufende Analyse mit den bisherigen Ergebnissen (wird nach jeder Stellung gespeichert)
       eigene: [], // Kurzangaben zu eigenen Rätseln aus Fehlern (Herkunft, Datum); die Rätsel liegen in taktik.karten
+    },
+    lernen: {
+      lektionen: {}, // je Lektions-Id: { gesehen: ISO-Datum der ersten Ansicht, zuletzt: ISO-Datum, anzahl }
+      uebungen: {}, // je Thema die letzten Übungsergebnisse: [{ t: ISO-Datum, ok: true/false }]
+      sicherheit: [], // Durchgänge des Sicherheits-Checks: { t, richtig, von }
     },
     taktik: {
       staerke: null, // geschätzte Taktikstärke, null bis zur Einstufung
@@ -143,6 +152,19 @@ export const MIGRATIONS = {
       einstellungen: { ...e, zuruecknahme: e.zuruecknahme ?? false, patzerWarnung: e.patzerWarnung ?? null, pruefset: e.pruefset ?? null },
     };
   },
+  // Version 8: Lernpfad (Lektionen gesehen, Übungsergebnisse je Thema, Sicherheits-Check). Nur ein zusätzlicher Bereich.
+  7(data) {
+    const l = data.lernen || {};
+    return {
+      ...data,
+      version: 8,
+      lernen: {
+        lektionen: l.lektionen && typeof l.lektionen === "object" && !Array.isArray(l.lektionen) ? l.lektionen : {},
+        uebungen: l.uebungen && typeof l.uebungen === "object" && !Array.isArray(l.uebungen) ? l.uebungen : {},
+        sicherheit: Array.isArray(l.sicherheit) ? l.sicherheit : [],
+      },
+    };
+  },
 };
 
 export class DataError extends Error {}
@@ -201,6 +223,18 @@ export function validate(data) {
   if (sp.analyseLauf !== null && (typeof sp.analyseLauf !== "object" || Array.isArray(sp.analyseLauf) || !Array.isArray(sp.analyseLauf.ergebnisse))) fail("Die laufende Analyse ist ungültig.");
   if (typeof sp.gestartet !== "number") fail('Partien-Daten: "gestartet" ist ungültig.');
   if (sp.aktiv !== null && (typeof sp.aktiv !== "object" || Array.isArray(sp.aktiv) || !Array.isArray(sp.aktiv.zuege))) fail("Die laufende Partie ist ungültig.");
+  const le = data.lernen;
+  if (!le || typeof le !== "object") fail('In der Datei fehlen die Lern-Daten ("lernen").');
+  for (const key of ["lektionen", "uebungen"]) {
+    if (le[key] === null || typeof le[key] !== "object" || Array.isArray(le[key])) fail(`Lern-Daten: "${key}" ist ungültig.`);
+  }
+  if (!Array.isArray(le.sicherheit)) fail('Lern-Daten: "sicherheit" ist ungültig.');
+  for (const [id, x] of Object.entries(le.lektionen)) {
+    if (x === null || typeof x !== "object" || typeof x.gesehen !== "string") fail(`Lern-Daten: Lektion "${id}" ist ungültig.`);
+  }
+  for (const [thema, liste] of Object.entries(le.uebungen)) {
+    if (!Array.isArray(liste)) fail(`Lern-Daten: Übung "${thema}" ist ungültig.`);
+  }
   for (const e of t.standort) {
     if (e === null || typeof e !== "object" || !PRUEFSET_IDS.includes(e.pruefset)) fail("Ein Ergebnis der Standortbestimmung hat kein gültiges Prüfset.");
   }
@@ -228,6 +262,13 @@ export function trim(state) {
     for (const key of Object.keys(SPIELEN_CAPS)) {
       if (sp[key].length > SPIELEN_CAPS[key]) sp[key] = sp[key].slice(-SPIELEN_CAPS[key]);
     }
+  }
+  const le = state.lernen;
+  if (le) {
+    for (const thema of Object.keys(le.uebungen)) {
+      if (le.uebungen[thema].length > LERNEN_CAPS.uebung) le.uebungen[thema] = le.uebungen[thema].slice(-LERNEN_CAPS.uebung);
+    }
+    if (le.sicherheit.length > LERNEN_CAPS.sicherheit) le.sicherheit = le.sicherheit.slice(-LERNEN_CAPS.sicherheit);
   }
   return state;
 }

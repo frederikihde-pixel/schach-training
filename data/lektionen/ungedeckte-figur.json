@@ -1,0 +1,65 @@
+{
+ "id": "ungedeckte-figur",
+ "bereich": "mittelspiel",
+ "titel": "Ungedeckte Figur",
+ "thema": "hangingPiece",
+ "uebung": true,
+ "bildschirme": [
+  {
+   "art": "idee",
+   "text": [
+    "Eine Figur ist ungedeckt, wenn keine andere Figur sie beschützt.",
+    "Du kannst sie dann schlagen, ohne etwas zu verlieren.",
+    "Prüfe das auch bei deinen eigenen Figuren."
+   ]
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 0
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 1,
+   "aufgabe": "Du bist dran. Schlage die ungedeckte Figur."
+  },
+  {
+   "art": "merksatz",
+   "text": "Frage bei jeder Figur: Wird sie angegriffen, und wird sie beschützt?"
+  },
+  {
+   "art": "ende",
+   "uebung": true
+  }
+ ],
+ "beispiele": [
+  {
+   "fen": "4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1",
+   "zug": "d1d5",
+   "behauptung": {
+    "art": "ungedeckt",
+    "feld": "d5"
+   },
+   "markiert": [
+    "d1",
+    "d5"
+   ],
+   "erklaerung": "Die Dame auf d5 ist ungedeckt. Der Turm schlägt sie, und niemand schlägt zurück."
+  },
+  {
+   "fen": "4k3/8/8/8/2b5/8/8/2R1K3 w - - 0 1",
+   "zug": "c1c4",
+   "behauptung": {
+    "art": "ungedeckt",
+    "feld": "c4"
+   },
+   "markiert": [
+    "c1",
+    "c4"
+   ],
+   "erklaerung": "Der Läufer auf c4 ist ungedeckt. Der Turm schlägt ihn ohne Verlust.",
+   "richtig": [
+    "c1c4"
+   ]
+  }
+ ]
+}

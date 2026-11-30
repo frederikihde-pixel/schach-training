@@ -1,0 +1,63 @@
+{
+ "id": "matt-in-2",
+ "bereich": "mittelspiel",
+ "titel": "Matt in 2",
+ "thema": "mateIn2",
+ "uebung": true,
+ "bildschirme": [
+  {
+   "art": "idee",
+   "text": [
+    "Bei Matt in 2 setzt du im zweiten Zug matt.",
+    "Dein erster Zug zwingt den Gegner zu einer Antwort.",
+    "Egal wie er antwortet: Du hast danach ein Matt in einem Zug."
+   ]
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 0
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 1,
+   "aufgabe": "Du bist dran. Schwarz setzt in zwei Zügen Matt."
+  },
+  {
+   "art": "merksatz",
+   "text": "Suche einen Schachzug, nach dem jede Antwort ein Matt zulässt."
+  },
+  {
+   "art": "ende",
+   "uebung": true
+  }
+ ],
+ "beispiele": [
+  {
+   "fen": "8/8/8/8/6R1/1k5r/8/1K6 b - - 6 56",
+   "zug": "h3h1",
+   "behauptung": {
+    "art": "matt_in_2"
+   },
+   "markiert": [
+    "b1",
+    "h1"
+   ],
+   "erklaerung": "Der Turm gibt Schach auf h1. Weiß kann nur den Turm nach g1 stellen. Dann schlägt Schwarz auf g1: Matt."
+  },
+  {
+   "fen": "5k2/5p2/R4P1p/1r5P/5K2/8/8/8 w - - 1 53",
+   "zug": "a6a8",
+   "behauptung": {
+    "art": "matt_in_2"
+   },
+   "markiert": [
+    "a8",
+    "f8"
+   ],
+   "erklaerung": "Der Turm gibt Schach auf a8. Schwarz kann nur den Turm nach b8 stellen. Dann schlägt Weiß auf b8: Matt.",
+   "richtig": [
+    "a6a8"
+   ]
+  }
+ ]
+}

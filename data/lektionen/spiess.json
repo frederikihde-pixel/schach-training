@@ -1,0 +1,71 @@
+{
+ "id": "spiess",
+ "bereich": "mittelspiel",
+ "titel": "Spieß",
+ "thema": "skewer",
+ "uebung": false,
+ "bildschirme": [
+  {
+   "art": "idee",
+   "text": [
+    "Beim Spieß wird zuerst die wertvolle Figur angegriffen.",
+    "Sie muss ausweichen, dann wird die Figur dahinter geschlagen.",
+    "Läufer, Turm und Dame können spießen."
+   ]
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 0
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 1,
+   "aufgabe": "Du bist dran. Finde den Spieß."
+  },
+  {
+   "art": "merksatz",
+   "text": "Greife die wertvolle Figur an, damit die Figur dahinter ungeschützt bleibt."
+  },
+  {
+   "art": "ende",
+   "uebung": false
+  }
+ ],
+ "beispiele": [
+  {
+   "fen": "2k2r2/R7/1p2p3/8/6P1/2P3K1/Pr4P1/8 w - - 3 43",
+   "zug": "a7a8",
+   "behauptung": {
+    "art": "spiess",
+    "angreifer": "a8",
+    "vorne": "c8",
+    "hinten": "f8"
+   },
+   "markiert": [
+    "a8",
+    "c8",
+    "f8"
+   ],
+   "erklaerung": "Der Turm geht nach a8 und gibt Schach. Der König muss ausweichen, dann schlägt der Turm auf f8."
+  },
+  {
+   "fen": "8/5pk1/6pp/1P5r/8/6P1/5P2/1R3K2 b - - 0 37",
+   "zug": "h5h1",
+   "behauptung": {
+    "art": "spiess",
+    "angreifer": "h1",
+    "vorne": "f1",
+    "hinten": "b1"
+   },
+   "markiert": [
+    "b1",
+    "f1",
+    "h1"
+   ],
+   "erklaerung": "Der Turm geht nach h1 und gibt Schach. Der König muss ausweichen, dann schlägt der Turm auf b1.",
+   "richtig": [
+    "h5h1"
+   ]
+  }
+ ]
+}
