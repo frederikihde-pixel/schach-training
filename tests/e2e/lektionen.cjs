@@ -18,7 +18,7 @@ const lernstand = (page) => page.evaluate(async () => { const { store } = await 
   const { page } = await newPage(browser);
   const errors = page.__errors;
 
-  r.check("Mittelspiel hat sieben Lektionen im Index (Matt in 1 bis Abzugsangriff, Spieß ohne Übung)", LEKTIONEN.length === 7 && LEKTIONEN.filter((l) => !l.uebung).map((l) => l.id).join() === "spiess");
+  r.check("Index: sieben Lektionen im Mittelspiel (Spieß ohne Übung) und drei im Endspiel", LEKTIONEN.filter((l) => l.bereich === "mittelspiel").length === 7 && LEKTIONEN.filter((l) => l.bereich === "endspiel").length === 3 && LEKTIONEN.filter((l) => !l.uebung).map((l) => l.id).join() === "spiess");
 
   // ---- Gabel Schritt für Schritt ----
   await page.goto(url + "index.html#/lernen/lektion/gabel");
@@ -131,6 +131,46 @@ const lernstand = (page) => page.evaluate(async () => { const { store } = await 
   await page.waitForSelector("#bereich-schritte .schritt");
   r.check("Mittelspiel zeigt für die Gabel-Übung 'Übung: 1 von 1' oder '0 von 1'", /Gabel, Übung\s+Übung: [01] von 1/.test(await text(page, "bereich-schritte")));
   void staerkeVor;
+
+  // ---- Endspiel: Reihenfolge, Grundmatt-Übung aus der Lektion, Opposition mit Themen-Übung ----
+  await page.goto(url + "index.html#/lernen/endspiel");
+  await page.waitForSelector("#bereich-schritte .schritt");
+  const endReihe = await page.evaluate(() => [...document.querySelectorAll("#bereich-schritte .schritt span:first-child")].map((x) => x.textContent));
+  r.check("Endspiel: Dame (Lektion, Übung), Turm (Lektion, Übung), Opposition (Lektion, Übung), Endspiel-Rätsel", endReihe.join("|") === "Dame und König gegen König, Lektion|Dame und König gegen König, Übung|Turm und König gegen König, Lektion|Turm und König gegen König, Übung|König und Bauer gegen König: Opposition, Lektion|König und Bauer gegen König: Opposition, Übung|Endspiel-Rätsel, Übung", endReihe.join("|"));
+  await page.goto(url + "index.html#/lernen/lektion/dame-gegen-koenig");
+  await page.waitForSelector("#lk-inhalt:not([hidden])");
+  r.check("Lektion Dame: Zurück-Pfeil zum Endspiel, Reiter Lernen", (await page.getAttribute("#btn-zurueck", "href")) === "#/lernen/endspiel" && (await page.getAttribute("#tab-lernen", "aria-current")) === "page");
+  await page.tap("#lk-weiter");
+  await page.tap("#lk-weiter");
+  await tapMove(page, "f1", "f8", "white", "#lk-board");
+  await page.waitForTimeout(500);
+  r.check("Dame, Aufgabe: Df8 setzt Matt, 'Richtig.'", /^Richtig\./.test(await text(page, "lk-meldung")), await text(page, "lk-meldung"));
+  await page.tap("#lk-weiter");
+  await page.tap("#lk-weiter");
+  r.check("Dame, Ende: 'Üben' führt zu den Grundmatts (vorhandene Übung)", (await text(page, "lk-ueben")) === "Üben");
+  await page.tap("#lk-ueben");
+  await page.waitForTimeout(500);
+  r.check("'Üben' öffnet Lernen > Endspiel > Grundmatts üben", (await page.evaluate(() => location.hash)) === "#/lernen/endspiel/grundmatt" && await page.evaluate(() => !document.getElementById("sp-grundmatt").hidden));
+  // Die Sitzung vom Gabel-Üben ist noch offen: beenden, neu laden (der Lauf steht sonst im Speicher der Seite)
+  await page.evaluate(async () => { const { store } = await import("./js/storage.js"); store.update((d) => { d.taktik.aktiv = null; }); });
+  await page.goto(url + "index.html#/lernen");
+  await page.reload();
+  await page.goto(url + "index.html#/lernen/lektion/koenig-bauer-opposition");
+  await page.waitForSelector("#lk-inhalt:not([hidden])");
+  await page.tap("#lk-weiter");
+  await page.tap("#lk-zeigen");
+  await page.waitForTimeout(500);
+  r.check("Opposition, Beispiel: Ke4 gespielt, beide Könige markiert, Erklärung nennt das eine Feld dazwischen", /Der weiße König geht nach e4/.test(await text(page, "lk-meldung")) && /ein Feld/.test(await text(page, "lk-meldung")) && (await page.locator("#lk-board svg circle").count()) >= 2);
+  await page.tap("#lk-weiter");
+  await tapMove(page, "f5", "e5", "white", "#lk-board");
+  await page.waitForTimeout(500);
+  r.check("Opposition, Aufgabe: Ke5 ist richtig", /^Richtig\./.test(await text(page, "lk-meldung")));
+  await page.tap("#lk-weiter");
+  await page.tap("#lk-weiter");
+  await page.tap("#lk-ueben");
+  await page.waitForSelector("#taktik-lauf:not([hidden])", { timeout: 30000 });
+  const oppAkt = await page.evaluate(async () => { const a = (await import("./js/storage.js")).store.get().taktik.aktiv; return { filter: a.filter, alle: a.plan.every((x) => x.puzzle.themen.includes("pawnEndgame")), n: a.plan.length }; });
+  r.check("Opposition, 'Üben': Sitzung mit Rätseln zum Thema Bauernendspiel", oppAkt.filter === "pawnEndgame" && oppAkt.alle && oppAkt.n >= 5, JSON.stringify(oppAkt));
 
   // ---- Lektion, die es nicht gibt ----
   await page.goto(url + "index.html#/lernen/lektion/gibt-es-nicht");

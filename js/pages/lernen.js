@@ -162,7 +162,7 @@ function zeichneFortschritt() {
     li.append(name, text);
     liste.append(li);
   }
-  const je = themenTreffer(state, themenImBereich("mittelspiel", indexListe)).je;
+  const je = themenTreffer(state, [...themenImBereich("mittelspiel", indexListe), ...themenImBereich("endspiel", indexListe)]).je;
   const themen = $("fl-themen");
   themen.replaceChildren();
   $("fl-themen-leer").hidden = je.length > 0;

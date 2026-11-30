@@ -5,7 +5,7 @@ import { Chess } from "../vendor/chess.js/chess.js";
 export const BEREICHE = ["eroeffnung", "mittelspiel", "endspiel"];
 export const BILDSCHIRM_ARTEN = ["idee", "beispiel", "aufgabe", "merksatz", "ende"];
 export const MAX_BILDSCHIRME = 5;
-export const BEHAUPTUNGEN = ["matt_in_1", "matt_in_2", "ungedeckt", "gabel", "fesselung", "spiess", "abzugsangriff"];
+export const BEHAUPTUNGEN = ["matt_in_1", "matt_in_2", "ungedeckt", "gabel", "fesselung", "spiess", "abzugsangriff", "opposition"];
 // Anerkannte Figurenwerte; der König zählt hier wie "unendlich" (nur für Vergleiche bei Fesselung und Spieß).
 const WERT = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 
@@ -96,6 +96,16 @@ export function pruefeBehauptung(fen, uci, b) {
     case "matt_in_1": {
       if (!nachher.isCheckmate()) fehler.push("Der Zug setzt nicht matt.");
       return ergebnis([zug.to, koenigFeld(nachher, er)]);
+    }
+    case "opposition": {
+      // Nach dem Zug stehen die Könige auf derselben Linie (Reihe oder Spalte) mit genau einem Feld dazwischen, und der Gegner ist am Zug:
+      // Der ziehende Spieler hat die Opposition.
+      const k1 = koenigFeld(nachher, ich);
+      const k2 = koenigFeld(nachher, er);
+      const linie = dazwischen(k1, k2);
+      if (!linie || linie.art !== "gerade" || linie.felder.length !== 1) fehler.push("Die Könige stehen sich nicht mit genau einem Feld Abstand auf einer Reihe oder Linie gegenüber.");
+      if (zug.piece !== "k") fehler.push("Die Opposition entsteht hier durch einen Königszug.");
+      return ergebnis([k1, k2]);
     }
     case "matt_in_2": {
       if (nachher.isCheckmate()) fehler.push("Der Zug setzt sofort matt (Matt in 1, nicht Matt in 2).");
@@ -299,6 +309,18 @@ export function pruefeBeispieleOhneEngine(l) {
     }
     return { index, fehler };
   });
+}
+
+// Alle legalen Züge, die sofort Matt setzen (UCI), sortiert.
+export function mattZuege(fen) {
+  const chess = new Chess(fen);
+  const out = [];
+  for (const z of chess.moves({ verbose: true })) {
+    chess.move(z);
+    if (chess.isCheckmate()) out.push(z.from + z.to + (z.promotion || ""));
+    chess.undo();
+  }
+  return out.sort();
 }
 
 // Alle legalen Züge einer Stellung in UCI-Schreibweise.

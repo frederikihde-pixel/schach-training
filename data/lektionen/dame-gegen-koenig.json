@@ -1,0 +1,64 @@
+{
+ "id": "dame-gegen-koenig",
+ "bereich": "endspiel",
+ "titel": "Dame und König gegen König",
+ "thema": null,
+ "uebung": true,
+ "uebungsart": "grundmatt-dame",
+ "bildschirme": [
+  {
+   "art": "idee",
+   "text": [
+    "Mit Dame und König gewinnst du immer gegen den blanken König.",
+    "Die Dame sperrt dem König Reihen und Linien ab.",
+    "Dein König kommt näher, dann setzt die Dame Matt."
+   ]
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 0
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 1,
+   "aufgabe": "Du bist dran. Weiß setzt in einem Zug Matt."
+  },
+  {
+   "art": "merksatz",
+   "text": "Setze nicht Patt: Hat der König kein Feld und steht nicht im Schach, ist die Partie remis."
+  },
+  {
+   "art": "ende",
+   "uebung": true
+  }
+ ],
+ "beispiele": [
+  {
+   "fen": "4k3/8/Q4K2/8/8/8/8/8 w - - 0 1",
+   "zug": "a6c8",
+   "behauptung": {
+    "art": "matt_in_1"
+   },
+   "markiert": [
+    "c8",
+    "e8"
+   ],
+   "erklaerung": "Die Dame geht nach c8 und gibt Schach. Der weiße König nimmt dem schwarzen König die Felder e7 und f7. Die Dame nimmt alle anderen."
+  },
+  {
+   "fen": "k7/8/1K6/8/8/8/8/5Q2 w - - 0 1",
+   "zug": "f1f8",
+   "behauptung": {
+    "art": "matt_in_1"
+   },
+   "markiert": [
+    "a8",
+    "f8"
+   ],
+   "erklaerung": "Die Dame geht nach f8 und gibt Schach. Der König auf b6 nimmt dem Gegner die Felder a7 und b7.",
+   "richtig": [
+    "f1f8"
+   ]
+  }
+ ]
+}

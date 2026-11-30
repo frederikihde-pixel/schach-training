@@ -24,10 +24,13 @@ test("Schritte: im Mittelspiel zuerst der Sicherheits-Check, dann Lektion und Ü
   assert.deepEqual(schritteFuer("eroeffnung", []), []);
 });
 
-test("Endspiel ohne eingebundene Lektionen: die beiden Grundmatt-Übungen", () => {
-  assert.deepEqual(schritteFuer("endspiel", []).map((s) => s.id), ["grundmatt:dame", "grundmatt:turm"]);
+test("Endspiel ohne eingebundene Lektionen: die beiden Grundmatt-Übungen, dann die gemischten Endspiel-Rätsel", () => {
+  assert.deepEqual(schritteFuer("endspiel", []).map((s) => s.id), ["grundmatt:dame", "grundmatt:turm", "uebung:endgame"]);
   const mit = [{ id: "dame-koenig", bereich: "endspiel", titel: "Dame und König gegen König", thema: null, uebung: true, uebungsart: "grundmatt-dame" }];
-  assert.deepEqual(schritteFuer("endspiel", mit).map((s) => s.id), ["lektion:dame-koenig", "grundmatt:dame"]);
+  assert.deepEqual(schritteFuer("endspiel", mit).map((s) => s.id), ["lektion:dame-koenig", "grundmatt:dame", "uebung:endgame"]);
+  // Die Lektion zur Opposition hat ein Thema (pawnEndgame) und damit eine Themen-Übung.
+  const opp = [{ id: "opposition", bereich: "endspiel", titel: "König und Bauer gegen König: Opposition", thema: "pawnEndgame", uebung: true }];
+  assert.deepEqual(schritteFuer("endspiel", opp).map((s) => s.id), ["lektion:opposition", "uebung:pawnEndgame", "grundmatt:dame", "grundmatt:turm", "uebung:endgame"]);
 });
 
 test("Status: neu, gesehen, Übung x von y; Übung ist ab 10 Rätseln erledigt", () => {
@@ -85,6 +88,8 @@ test("Empfehlung ist null, wenn alles erledigt ist", () => {
   registriereSicherheit(d, 6, 10);
   assert.equal(empfohlenerSchritt(d, []).bereich, "endspiel"); // nur die Grundmatts sind offen
   for (let i = 0; i < 10; i++) d.spielen.versuche.push({ modus: "grundmatt", art: i % 2 ? "dame" : "turm", matt: true });
+  assert.equal(empfohlenerSchritt(d, []).schritt.id, "uebung:endgame", "zuletzt fehlen die gemischten Endspiel-Rätsel");
+  for (let i = 0; i < 10; i++) registriereUebung(d, "endgame", true);
   assert.equal(empfohlenerSchritt(d, []), null);
 });
 
@@ -126,4 +131,18 @@ test("Zeile zum Stand: Mittelspiel mit Trefferquote und Sicherheits-Check, ander
   registriereSicherheit(d, 7, 10);
   const z = bereichStandZeile(d, "mittelspiel", INDEX);
   assert.match(z, /^2 von 6 Schritten erledigt\. Themen-Rätsel: 63 Prozent richtig \(5 von 8\)\. Sicherheits-Check zuletzt: 5, 8, 7 von 10\.$/);
+});
+
+test("Zeile zum Stand im Endspiel: Züge bis zum Matt der letzten 5 Grundmatt-Versuche und Trefferquote der Endspiel-Rätsel", () => {
+  const d = neu();
+  assert.equal(bereichStandZeile(d, "endspiel", []), "Noch nicht begonnen. Grundmatt, Züge bis zum Matt (letzte 5 Versuche): Dame: noch keine Versuche, Turm: noch keine Versuche. Endspiel-Rätsel: noch zu wenig Daten (ab 5 Rätseln).");
+  const v = (art, matt, mattIn) => ({ modus: "grundmatt", art, matt, mattIn, stufenversion: 2 });
+  // Dame: 7 Versuche, die letzten 5 haben Matt in 10, 8, 6 (zwei ohne Matt); Turm: ein Versuch ohne Matt.
+  for (const x of [v("dame", true, 30), v("dame", true, 30), v("dame", true, 10), v("dame", false, null), v("dame", true, 8), v("dame", true, 6), v("dame", false, null)]) d.spielen.versuche.push(x);
+  d.spielen.versuche.push(v("turm", false, null));
+  d.taktik.themen = { endgame: { n: 10, ok: 7, ms: 1 }, pawnEndgame: { n: 5, ok: 5, ms: 1 } };
+  const z = bereichStandZeile(d, "endspiel", []);
+  assert.match(z, /Dame 8, Turm: noch kein Matt\./, z);
+  assert.match(z, /Endspiel-Rätsel: 70 Prozent richtig \(7 von 10\)\./, "nur das Thema endgame zählt, pawnEndgame ist dasselbe Rätsel");
+  assert.deepEqual(themenImBereich("endspiel", []), ["endgame"]);
 });

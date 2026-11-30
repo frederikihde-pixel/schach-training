@@ -70,7 +70,7 @@ const gut = (z, n = 1) => !z.leiste && z.pfeil && z.knoepfe.length >= n && z.kno
       if (i < n) await page.tap("#lk-weiter");
     }
     r.check(`${l.titel}: alle ${n} Bildschirme ohne untere Leiste, mit Zurück-Pfeil, Knöpfe ohne Scrollen sichtbar und frei`, probleme.length === 0, probleme.join(" | "));
-    r.check(`${l.titel}: Zurück-Pfeil führt zum Mittelspiel`, (await zustand(page)).href === "#/lernen/mittelspiel");
+    r.check(`${l.titel}: Zurück-Pfeil führt zum Bereich`, (await zustand(page)).href === `#/lernen/${l.bereich}`);
   }
   // Aufgabe: falscher Versuch, Lösung zeigen
   await page.goto(url + "index.html#/lernen/lektion/gabel");

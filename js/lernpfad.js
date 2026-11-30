@@ -5,6 +5,7 @@
 
 import { istGesehen, uebungStand, sicherheitLetzte } from "./lernen.js";
 import { MIN_ATTEMPTS } from "./stats.js";
+import { grundmattZahlen } from "./fortschritt.js";
 
 // Reihenfolge der Karten auf der Seite Lernen.
 export const BEREICHE = [
@@ -39,6 +40,8 @@ export function schritteFuer(bereich, index = []) {
     schritte.push({ id: "grundmatt:dame", art: "grundmatt", titel: "Dame und König gegen König, Übung", grundmatt: "dame" });
     schritte.push({ id: "grundmatt:turm", art: "grundmatt", titel: "Turm und König gegen König, Übung", grundmatt: "turm" });
   }
+  // Das Endspiel schließt mit gemischten Endspiel-Rätseln.
+  if (bereich === "endspiel") schritte.push({ id: "uebung:endgame", art: "uebung", titel: "Endspiel-Rätsel, Übung", thema: "endgame" });
   return schritte;
 }
 
@@ -104,8 +107,9 @@ export function themenTreffer(state, themen) {
   return { n, ok, quote: n ? ok / n : null, je };
 }
 
-// Die Themen der Lektionen eines Bereichs (aus dem Index).
-export const themenImBereich = (bereich, index = []) => [...new Set(index.filter((l) => l.bereich === bereich && l.thema).map((l) => l.thema))];
+// Die Themen eines Bereichs: die der Lektionen (aus dem Index) und beim Endspiel die gemischten Endspiel-Rätsel ("endgame").
+const ZUSATZ_THEMEN = { endspiel: ["endgame"] };
+export const themenImBereich = (bereich, index = []) => [...new Set([...index.filter((l) => l.bereich === bereich && l.thema).map((l) => l.thema), ...(ZUSATZ_THEMEN[bereich] || [])])];
 
 // Eine Zeile zum Stand eines Bereichs. Mittelspiel: Schritte, Trefferquote der themenbezogenen Rätsel (ab 5 Versuchen je Thema) und
 // die letzten Durchgänge des Sicherheits-Checks. Andere Bereiche: Schritte.
@@ -117,6 +121,18 @@ export function bereichStandZeile(state, bereich, index = []) {
     teile.push(t.quote === null ? `Themen-Rätsel: noch zu wenig Daten (ab ${MIN_ATTEMPTS} Rätseln je Thema).` : `Themen-Rätsel: ${prozent(t.quote)} richtig (${t.ok} von ${t.n}).`);
     const letzte = sicherheitLetzte(state, 3);
     teile.push(letzte.length ? `Sicherheits-Check zuletzt: ${letzte.map((x) => x.richtig).join(", ")} von ${letzte[letzte.length - 1].von}.` : "Sicherheits-Check: noch nicht gemacht.");
+  }
+  if (bereich === "endspiel") {
+    // Züge bis zum Matt der letzten 5 Grundmatt-Versuche (je Figur) und Trefferquote der Endspiel-Rätsel (Thema endgame, ab 5 Versuchen).
+    const z = grundmattZahlen(state.spielen).arten;
+    const je = (art, name) => {
+      const l = z[art].letzte5;
+      if (!l.n) return `${name}: noch keine Versuche`;
+      return l.schnitt === null ? `${name}: noch kein Matt` : `${name} ${Math.round(l.schnitt)}`;
+    };
+    teile.push(`Grundmatt, Züge bis zum Matt (letzte 5 Versuche): ${je("dame", "Dame")}, ${je("turm", "Turm")}.`);
+    const t = themenTreffer(state, ["endgame"]);
+    teile.push(t.quote === null ? `Endspiel-Rätsel: noch zu wenig Daten (ab ${MIN_ATTEMPTS} Rätseln).` : `Endspiel-Rätsel: ${prozent(t.quote)} richtig (${t.ok} von ${t.n}).`);
   }
   return teile.join(" ");
 }

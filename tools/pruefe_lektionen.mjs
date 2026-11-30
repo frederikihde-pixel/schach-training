@@ -15,7 +15,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { pruefeAufbau, pruefeBeispieleOhneEngine, legaleZuege } from "./lektionen-lib.mjs";
+import { pruefeAufbau, pruefeBeispieleOhneEngine, legaleZuege, mattZuege } from "./lektionen-lib.mjs";
 
 const WURZEL = path.resolve(import.meta.dirname, "..");
 export const TOLERANZ_CP = 50;
@@ -63,7 +63,7 @@ export function pruefeIndex(index, lektionen) {
     gelistet.add(e.id);
     const l = lektionen.find((x) => x.id === e.id);
     if (!l) fehler.push(`index.json nennt "${e.id}", aber es gibt keine Lektion mit dieser id.`);
-    else if (l.datei !== e.datei || l.bereich !== e.bereich || l.titel !== e.titel) fehler.push(`index.json passt nicht zur Lektion "${e.id}" (Datei, Bereich oder Titel).`);
+    else if (l.datei !== e.datei || l.bereich !== e.bereich || l.titel !== e.titel || l.thema !== e.thema || l.uebung !== e.uebung || (l.uebungsart || null) !== (e.uebungsart || null)) fehler.push(`index.json passt nicht zur Lektion "${e.id}" (Datei, Bereich, Titel, Thema, Übung oder Übungsart).`);
   }
   for (const id of ids) if (!gelistet.has(id)) fehler.push(`Lektion "${id}" fehlt in index.json.`);
   if (ids.size !== lektionen.length) fehler.push("Zwei Lektionen haben dieselbe id.");
@@ -82,7 +82,12 @@ export async function pruefeMitEngine(eng, ex, { tiefe = 14 } = {}) {
   const meine = linien.find((x) => x.zug === ex.zug);
   if (!meine) fehler.push(`Die Engine zählt ${ex.zug} nicht zu den besten ${multipv} Zügen.`);
   else if (beste - meine.cp > TOLERANZ_CP) fehler.push(`Der Zug ${ex.zug} ist ${beste - meine.cp} Centipawn schlechter als der beste (${linien[0].zug}, erlaubt ${TOLERANZ_CP}).`);
-  if (Array.isArray(ex.richtig)) {
+  if (Array.isArray(ex.richtig) && ex.behauptung && ex.behauptung.art === "matt_in_1") {
+    // Bei Matt in 1 zählt jeder Zug, der sofort Matt setzt, als richtig. Die Engine kann das nicht unterscheiden: Sie bewertet jeden Zug, der
+    // ein erzwungenes Matt behält, gleich (Matt zählt 1000). Die Liste wird deshalb aus den Regeln geprüft, der gezeigte Zug aber weiter mit der Engine.
+    const soll = mattZuege(ex.fen).join(" ");
+    if ([...ex.richtig].sort().join(" ") !== soll) fehler.push(`Die Liste "richtig" (${[...ex.richtig].sort().join(" ")}) stimmt nicht mit den Zügen überein, die Matt setzen (${soll}).`);
+  } else if (Array.isArray(ex.richtig)) {
     const lueckenhaft = linien.length === multipv && legale.length > multipv && linien[linien.length - 1].cp >= beste - TOLERANZ_CP;
     if (lueckenhaft) fehler.push("Zu viele gleich gute Züge, um die Liste der richtigen Züge zu prüfen.");
     else if ([...ex.richtig].sort().join(" ") !== gut.join(" ")) fehler.push(`Die Liste "richtig" (${[...ex.richtig].sort().join(" ")}) stimmt nicht mit den guten Zügen der Engine überein (${gut.join(" ")}).`);

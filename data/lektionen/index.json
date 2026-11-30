@@ -56,6 +56,32 @@
    "titel": "Abzugsangriff",
    "thema": "discoveredAttack",
    "uebung": true
+  },
+  {
+   "id": "dame-gegen-koenig",
+   "datei": "dame-gegen-koenig.json",
+   "bereich": "endspiel",
+   "titel": "Dame und König gegen König",
+   "thema": null,
+   "uebung": true,
+   "uebungsart": "grundmatt-dame"
+  },
+  {
+   "id": "turm-gegen-koenig",
+   "datei": "turm-gegen-koenig.json",
+   "bereich": "endspiel",
+   "titel": "Turm und König gegen König",
+   "thema": null,
+   "uebung": true,
+   "uebungsart": "grundmatt-turm"
+  },
+  {
+   "id": "koenig-bauer-opposition",
+   "datei": "koenig-bauer-opposition.json",
+   "bereich": "endspiel",
+   "titel": "König und Bauer gegen König: Opposition",
+   "thema": "pawnEndgame",
+   "uebung": true
   }
  ]
 }

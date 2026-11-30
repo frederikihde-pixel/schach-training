@@ -36,7 +36,8 @@ Pull Request 1 bis 10 sind gemergt (Pull Request 10 = Lernpfad Teil A bis C). Au
 | Stufenversion 2: gleichmäßiger Computergegner (Stufen 1 bis 3) | fertig, gemergt (Pull Request 9), emuliert getestet; Handytest offen |
 | Lernpfad, Teil A bis C: Reiter Lernen, Lektionen-Format mit Prüfung, Mittelspiel (7 Lektionen, Übungen, Sicherheits-Check), Heute, Fortschritt | fertig, gemergt (Pull Request 10), emuliert getestet; Handytest offen |
 | Lernpfad, Vorab-Abschnitt: Korrekturen an Lektionen, Fokus-Modus | fertig, emuliert getestet (Pull Request 2 des Lernpfads, in Arbeit) |
-| Lernpfad, Teil D bis F: Endspiel, Eröffnung, Einführung | in Arbeit |
+| Lernpfad, Teil D: Bereich Endspiel (3 Lektionen, Grundmatt-Übungen, Opposition, Endspiel-Rätsel, Stand) | fertig, emuliert getestet (Pull Request 2 des Lernpfads, in Arbeit) |
+| Lernpfad, Teil E und F: Eröffnung, Einführung | in Arbeit |
 | Phase 3 (Partien von Chess.com holen) | nicht begonnen; die Analyse dafür ist fertig und quellenunabhängig |
 | Phase 4 (Eröffnung und Endspiel) | wird durch den Lernpfad umgesetzt (Teil D bis F, in Arbeit); festes Eröffnungssystem später |
 | Phase 5 (Tagesplan) | nicht begonnen |
@@ -220,6 +221,34 @@ Einführung) folgt nach dem "weiter".
   nicht von etwas anderem überdeckt, mindestens 44 px, kein Überlauf. Außerdem 3 neue Logik-Tests (Fesselungs-Prüfungen) und 3 neue Browser-Prüfungen in `lektionen.cjs`.
 - **Anpassungen an Tests:** `lektionen.cjs` (Texte, Reihenfolge nicht betroffen). Die Seitenaufbauten von Lektion und Sicherheits-Check wurden umgebaut (gleiche Ids), die
   bisherigen Tests liefen ohne Änderung weiter.
+
+### Teil D: Bereich Endspiel (fertig)
+
+- **Schritte im Endspiel** (Reihenfolge): Dame und König gegen König (Lektion, dann die vorhandene Grundmatt-Übung für die Dame), Turm und König gegen König (Lektion,
+  Grundmatt-Übung für den Turm), König und Bauer gegen König: Opposition (Lektion, dann Rätsel mit dem Thema `pawnEndgame`; 310 leichte Rätsel in den Bändern 400 bis 900),
+  zum Schluss die Übung "Endspiel-Rätsel" (Thema `endgame`, gemischt; 3467 Rätsel). Die Grundmatt-Übungen sind dieselben wie vorher (Seite, Daten und Statistik unverändert);
+  "Üben" am Ende der Lektion führt dorthin. Drei neue Lektionen in `data/lektionen/` (in der Vorab-Liste des Service Workers), `index.json` führt jetzt `thema`, `uebung` und
+  `uebungsart` mit (`grundmatt-dame`, `grundmatt-turm`); das Prüfwerkzeug vergleicht sie mit den Lektionsdateien.
+- **Maschinelle Prüfung: 10 Lektionen, 20 Beispiele, alle bestanden; ersetzt wurde nichts, weil nichts durchgefallen ist** (die sechs neuen Beispiele bestanden im ersten Anlauf).
+  Vorher habe ich zwei Dinge am Prüfwerkzeug geändert, weil die Engine-Regel allein für diese Lektionen nicht taugt:
+  - **Matt in 1 bei Dame oder Turm gegen König:** Die Engine bewertet jeden Zug, der ein erzwungenes Matt behält, gleich (Matt zählt 1000); in der Stellung mit Dame und König
+    wären 24 bis 26 Züge "gleich gut", obwohl nur ein Zug sofort Matt setzt. Bei der Behauptung `matt_in_1` besteht die Liste `richtig` deshalb aus **allen Zügen, die nach den
+    Regeln sofort Matt setzen** (aus chess.js berechnet); der gezeigte Zug wird weiter mit Stockfish geprüft. In allen drei Aufgaben-Stellungen setzt genau ein Zug Matt.
+  - **Neue Behauptung `opposition`:** Königszug, danach stehen die Könige auf derselben Reihe oder Linie mit genau einem Feld dazwischen, und der Gegner ist am Zug. Beide
+    Opposition-Beispiele sind mit Stockfish bestätigt: Der Zug ist jeweils der **einzige** gute Zug (Bewertung etwa +5,8 und +5,7 Bauerneinheiten; jeder andere Zug liegt bei 0 und
+    ist Remis). Die Stellungen wurden mit einer Suche nach solchen Fällen gefunden (Engine Tiefe 16).
+- **Fachliche Sätze zum Gegenlesen:** "Mit Dame und König gewinnst du immer gegen den blanken König" und "Mit Turm und König gewinnst du auch ..." (allgemein anerkannt; in der App
+  sind Matt in höchstens 10 beziehungsweise 16 Zügen gemessen), die Beschreibung der Methode ("Die Dame sperrt dem König Reihen und Linien ab", "Der Turm schneidet dem König eine ganze Reihe
+  oder Linie ab"), die Regel zum Patt im Merksatz, und die Opposition-Aussagen ("Wer dann nicht am Zug ist, hat die Opposition"; "In Bauernendspielen entscheidet sie oft über Gewinn oder Remis").
+  Aussagen, die ich nicht bestätigen konnte (zum Beispiel feste Regeln wie "immer diese Reihenfolge der Züge"), habe ich weggelassen: Die Lektionen zeigen Matts in einem Zug, nicht die ganze
+  Methode in Zügen.
+- **Stand Endspiel** (Karte, Bereichsseite und Fortschritt): Schritte erledigt; "Grundmatt, Züge bis zum Matt (letzte 5 Versuche): Dame 11, Turm 15" (Mittel der geglückten Versuche, getrennt je
+  Figur; "noch keine Versuche" oder "noch kein Matt", wenn es keine Zahl gibt); "Endspiel-Rätsel: 70 Prozent richtig (7 von 10)" (Thema `endgame`, ab 5 Versuchen; `pawnEndgame` ist meist dasselbe
+  Rätsel und wird nicht doppelt gezählt). In der Liste "Themen anzeigen" stehen Themen aus Mittelspiel und Endspiel.
+- Getestet: 4 neue Logik-Tests (`lernpfad.test.mjs`: Schritte, Empfehlung, Stand; `lektionen-pruefung.test.mjs`: Opposition, Matt-in-1-Liste, Index), `lektionen.cjs` (54 Prüfungen: auch alle
+  drei Endspiel-Lektionen, Üben zu den Grundmatts, Üben zu Bauernendspiel-Rätseln), `fokus.cjs` (37: alle 10 Lektionen bei 390 x 664), `fortschritt-lernen.cjs` (12).
+- **Anpassungen an Tests:** `lernen.cjs` (Endspiel ohne Lektionen-Liste hat drei Schritte: zwei Grundmatt-Übungen und die Endspiel-Rätsel; Stand "0 von 3"), `heute.cjs` und `heute.test.mjs` ("alles
+  gelernt" umfasst jetzt auch die Endspiel-Lektionen und die Endspiel-Rätsel), `fortschritt-lernen.cjs` (Endspiel-Zeile, Beschriftung "Themen anzeigen"), `fokus.cjs` (Pfeil führt zum Bereich der Lektion).
 
 ## Phase 1 — Ein Brett, auf dem ich beide Seiten spielen kann
 

@@ -1,0 +1,64 @@
+{
+ "id": "turm-gegen-koenig",
+ "bereich": "endspiel",
+ "titel": "Turm und König gegen König",
+ "thema": null,
+ "uebung": true,
+ "uebungsart": "grundmatt-turm",
+ "bildschirme": [
+  {
+   "art": "idee",
+   "text": [
+    "Mit Turm und König gewinnst du auch gegen den blanken König.",
+    "Der Turm schneidet dem König eine ganze Reihe oder Linie ab.",
+    "Am Rand setzt der Turm Matt, wenn dein König mithilft."
+   ]
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 0
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 1,
+   "aufgabe": "Du bist dran. Weiß setzt in einem Zug Matt."
+  },
+  {
+   "art": "merksatz",
+   "text": "Am Rand setzt der Turm nur dann Matt, wenn dein König ihm hilft."
+  },
+  {
+   "art": "ende",
+   "uebung": true
+  }
+ ],
+ "beispiele": [
+  {
+   "fen": "7k/8/7K/1R6/8/8/8/8 w - - 0 1",
+   "zug": "b5b8",
+   "behauptung": {
+    "art": "matt_in_1"
+   },
+   "markiert": [
+    "b8",
+    "h8"
+   ],
+   "erklaerung": "Der Turm geht nach b8 und gibt Schach. Der König auf h6 nimmt dem Gegner die Felder g7 und h7."
+  },
+  {
+   "fen": "k7/8/K7/8/8/2R5/8/8 w - - 0 1",
+   "zug": "c3c8",
+   "behauptung": {
+    "art": "matt_in_1"
+   },
+   "markiert": [
+    "a8",
+    "c8"
+   ],
+   "erklaerung": "Der Turm geht nach c8 und gibt Schach. Der König auf a6 nimmt dem Gegner die Felder a7 und b7.",
+   "richtig": [
+    "c3c8"
+   ]
+  }
+ ]
+}

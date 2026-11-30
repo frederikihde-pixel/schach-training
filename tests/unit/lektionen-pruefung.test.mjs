@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { pruefeBehauptung, pruefeAufbau, pruefeBeispieleOhneEngine, dazwischen, MAX_BILDSCHIRME } from "../../tools/lektionen-lib.mjs";
+import { pruefeBehauptung, pruefeAufbau, pruefeBeispieleOhneEngine, dazwischen, mattZuege, MAX_BILDSCHIRME } from "../../tools/lektionen-lib.mjs";
 import { pruefeAlles, pruefeMitEngine, pruefeIndex, zaehleThemen } from "../../tools/pruefe_lektionen.mjs";
 import { starteEngine } from "../../tools/uci-node.mjs";
 
@@ -144,7 +144,7 @@ test("Engine: guter Zug besteht, schlechter Zug fällt durch, Liste der richtige
 function ordnerMit(lektionen) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lektionen-"));
   for (const l of lektionen) fs.writeFileSync(path.join(dir, `${l.id}.json`), JSON.stringify(l));
-  fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify({ version: 1, lektionen: lektionen.map((l) => ({ id: l.id, datei: `${l.id}.json`, bereich: l.bereich, titel: l.titel })) }));
+  fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify({ version: 1, lektionen: lektionen.map((l) => ({ id: l.id, datei: `${l.id}.json`, bereich: l.bereich, titel: l.titel, thema: l.thema, uebung: l.uebung, ...(l.uebungsart ? { uebungsart: l.uebungsart } : {}) })) }));
   return dir;
 }
 
@@ -193,4 +193,33 @@ test("Fesselung: 'kannNichtSchlagen' fällt durch, wenn die gefesselte Figur den
 test("Fesselung: Läufer an den König gefesselt kann den Turm nicht schlagen und nicht ziehen", () => {
   const f = OK(FESSEL_LAEUFER, "b2b8", { art: "fesselung", angreifer: "b8", gefesselt: "c8", dahinter: "g8", absolut: true, kannNichtSchlagen: true });
   assert.deepEqual(f, ["b8", "c8", "g8"]);
+});
+
+test("Index: Thema, Übung und Übungsart müssen zur Lektionsdatei passen", () => {
+  const l = { id: "x", datei: "x.json", bereich: "endspiel", titel: "X", thema: null, uebung: true, uebungsart: "grundmatt-dame" };
+  assert.deepEqual(pruefeIndex({ lektionen: [{ id: "x", datei: "x.json", bereich: "endspiel", titel: "X", thema: null, uebung: true, uebungsart: "grundmatt-dame" }] }, [l]), []);
+  assert.match(pruefeIndex({ lektionen: [{ id: "x", datei: "x.json", bereich: "endspiel", titel: "X", thema: null, uebung: true }] }, [l]).join(" "), /passt nicht/);
+  assert.match(pruefeIndex({ lektionen: [{ id: "x", datei: "x.json", bereich: "endspiel", titel: "X", thema: "endgame", uebung: true, uebungsart: "grundmatt-dame" }] }, [l]).join(" "), /passt nicht/);
+});
+
+test("Opposition: Königszug auf eine Linie mit den Königen, ein Feld dazwischen", () => {
+  // Weiß zieht Kd4 nach e4? Beispiel: Könige e4 und e6 stehen sich nach Ke3-e4 gegenüber (ein Feld dazwischen), Schwarz ist am Zug.
+  const fen = "8/8/4k3/8/8/4K3/4P3/8 w - - 0 1";
+  assert.deepEqual(OK(fen, "e3e4", { art: "opposition" }), ["e4", "e6"]);
+  FALSCH(fen, "e3d3", { art: "opposition" }, /nicht mit genau einem Feld/);
+  FALSCH("8/8/4k3/8/8/3K4/4P3/8 w - - 0 1", "e2e4", { art: "opposition" }, /Königszug/);
+});
+
+test("Matt in 1: Liste 'richtig' wird aus den Regeln geprüft, nicht aus der Engine", async () => {
+  const eng = starteEngine();
+  try {
+    // Dame und König gegen König: jeder Zug behält ein erzwungenes Matt (Engine: alles gleich), aber nur Dg7 setzt sofort matt.
+    const fen = "7k/8/5K2/6Q1/8/8/8/8 w - - 0 1";
+    const ok = await pruefeMitEngine(eng, { fen, zug: "g5g7", behauptung: { art: "matt_in_1" }, richtig: mattZuege(fen) }, { tiefe: 12 });
+    assert.deepEqual(ok.fehler, []);
+    const zuViel = await pruefeMitEngine(eng, { fen, zug: "g5g7", behauptung: { art: "matt_in_1" }, richtig: [...mattZuege(fen), "g5g6"] }, { tiefe: 12 });
+    assert.match(zuViel.fehler.join(" "), /stimmt nicht mit den Zügen überein, die Matt setzen/);
+  } finally {
+    await eng.schliessen();
+  }
 });
