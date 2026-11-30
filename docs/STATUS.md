@@ -1,26 +1,25 @@
 # Status
 
 Diese Datei wird zu Beginn jeder Sitzung zuerst gelesen und nach jedem
-Abschnitt aktualisiert. Stand: 29.11.2026.
+Abschnitt aktualisiert. Stand: 30.11.2026.
 
 ## Nächste Schritte
 
-00. **Pull Request Lernpfad, Teil A bis C prüfen** (Reiter Lernen, Mittelspiel mit Lektionen, Übungen und Sicherheits-Check, Heute-Regel) und auf dem Handy die Liste im Abschnitt
-   "Auf dem echten Handy prüfen" unter "Lernpfad" durchgehen. Danach "weiter" sagen: Pull Request 2 (Teil D bis F: Endspiel, Eröffnung, Einführung) folgt.
-0. **Pull Request 9 (Stufenversion 2) prüfen und auf dem Handy die Stufen 1 bis 3 beurteilen** (Liste im Abschnitt "Stufenversion 2"). Offene Entscheidung: Stufe 6 und 7 übersehen ein Matt in 1 in etwa jedem zweiten Fall (nicht geändert).
+Pull Request 1 bis 10 sind gemergt (Pull Request 10 = Lernpfad Teil A bis C). Auf `main` liegt alles bis dahin.
 
-1. **Pull Request 7 prüfen und mergen** (Teil E bis H: Analyse, Rückblick, eigene Fehler als Rätsel, Fortschritt, Einführung;
-   Pull Request 6 mit Teil A bis D ist gemergt, Pull Request 5 ebenfalls). Danach **auf dem echten Handy prüfen** (Liste ganz
-   unten, Abschnitte "Computergegner" und "Analyse und Rückblick"): Stufen, Bedenkzeit, Wärme und Akku, App-Wechsel auf dem iPhone,
-   Dauer der Analyse (Schätzung 30 bis 40 Sekunden für 80 Stellungen, Grenze 90 Sekunden).
-2. **Stufen und Analyse nach dem Handytest nachstellen**, falls nötig: Stufenwerte (Stufenversion erhöhen, `docs/STUFEN.md` anpassen),
-   Suchzeit der Analyse (dann einstellbar machen: schnell 0,15 s, normal 0,3 s, genau 0,6 s).
-3. **Phase 3, Partien von Chess.com holen:** Partien nach Benutzername holen (öffentliche, nur lesende Chess.com-Schnittstelle
-   ohne Konto; alternativ eine PGN-Datei importieren, das Laden per PGN auf der Brett-Seite gibt es schon). Die **Analyse
-   (`js/analyse.js`, `js/rueckblick.js`) ist quellenunabhängig und wartet darauf**: Eingabe PGN und Farbe des Spielers genügen, Fehler
-   werden dann wie bei eigenen Partien zu Rätseln. Vorher klären: Der Benutzername verlässt das Gerät nur für die Abfrage; wie
-   viele Partien werden gespeichert (Speichergrenze etwa 5 MB; eine Analyse braucht etwa 2 bis 5 KB, 50 Stück sind erlaubt).
-4. Danach Phase 4 (Eröffnung und Endspiel) und Phase 5 (Tagesplan).
+1. **Lernpfad, Teil D bis F (Pull Request 2 des Lernpfads, in Arbeit auf `claude/chess-learning-path-middlegame-wr51fe`):** Vorab-Abschnitt (Korrekturen an den
+   Lektionen Fesselung und Gabel, Fokus-Modus, diese Datei) ist fertig; danach Endspiel (Teil D), Eröffnung (Teil E), Einführung und Abschluss (Teil F).
+2. **Auf dem echten Handy prüfen** (nichts davon ist bisher bestätigt; Listen ganz unten): den **Lernpfad** (Reiter Lernen, Lektionen, Sicherheits-Check, Heute) mit dem
+   **Fokus-Modus** bei Browserleiste, die **Stufen 1 bis 3** des Computergegners (Stufenversion 2; offene Entscheidung: Stufe 6 und 7 übersehen ein Matt in 1 in etwa
+   jedem zweiten Fall, nicht geändert), Bedenkzeit, Wärme und Akku, App-Wechsel auf dem iPhone, die **Dauer der Analyse** (Schätzung 30 bis 40 Sekunden für 80 Stellungen,
+   Grenze 90 Sekunden).
+3. **Nach dem Handytest nachstellen**, falls nötig: Stufenwerte (Stufenversion erhöhen, `docs/STUFEN.md` anpassen), Suchzeit der Analyse (dann einstellbar machen: schnell
+   0,15 s, normal 0,3 s, genau 0,6 s), Texte und Schwierigkeit der Lektionen und des Sicherheits-Checks.
+4. **Phase 3, Partien von Chess.com holen:** Partien nach Benutzername holen (öffentliche, nur lesende Chess.com-Schnittstelle ohne Konto; alternativ eine PGN-Datei
+   importieren, das Laden per PGN auf der Brett-Seite gibt es schon). Die Analyse (`js/analyse.js`, `js/rueckblick.js`) ist quellenunabhängig und wartet darauf. Vorher klären:
+   Der Benutzername verlässt das Gerät nur für die Abfrage; wie viele Partien werden gespeichert (Speichergrenze etwa 5 MB; eine Analyse braucht etwa 2 bis 5 KB, 50 Stück
+   sind erlaubt).
+5. **Festes Eröffnungssystem** (kommt nach dem Bereich Eröffnung aus Teil E; dort steht ein Hinweis darauf) und **Phase 5 (Tagesplan)**.
 
 ## Stand auf einen Blick
 
@@ -32,10 +31,15 @@ Abschnitt aktualisiert. Stand: 29.11.2026.
 | Brett-Designs, Einführung, leere Zustände | fertig, gemergt (Pull Request 4), emuliert getestet |
 | Taktik für Einsteiger (Wertung um 440): leichtere Bänder, Prüfset Einsteiger, Einstufung ab 700, Denkhilfe, Themen-Seite | fertig, gemergt (Pull Request 5), emuliert getestet |
 | Computergegner, Teil A bis D: Engine, 8 Stufen, Spielen, Grundmatts, Vorteil verwerten, Partien speichern | fertig, gemergt (Pull Request 6), emuliert getestet |
-| Computergegner, Teil E bis H: Analyse, Rückblick, eigene Fehler als Rätsel, Fortschritt, Einführung | fertig, emuliert getestet (Pull Request 7, noch nicht gemergt) |
-| Lernpfad, Teil A bis C: Reiter Lernen, Lektionen-Format mit Prüfung, Mittelspiel (7 Lektionen, Übungen, Sicherheits-Check), Heute, Fortschritt | fertig, emuliert getestet (Pull Request offen); Teil D bis F (Endspiel, Eröffnung, Einführung) folgt |
+| Computergegner, Teil E bis H: Analyse, Rückblick, eigene Fehler als Rätsel, Fortschritt, Einführung | fertig, gemergt (Pull Request 7), emuliert getestet |
+| Oberfläche vereinfachen (vier Orte, Einstellungen, Zusammenlegungen) | fertig, gemergt (Pull Request 8), emuliert getestet |
+| Stufenversion 2: gleichmäßiger Computergegner (Stufen 1 bis 3) | fertig, gemergt (Pull Request 9), emuliert getestet; Handytest offen |
+| Lernpfad, Teil A bis C: Reiter Lernen, Lektionen-Format mit Prüfung, Mittelspiel (7 Lektionen, Übungen, Sicherheits-Check), Heute, Fortschritt | fertig, gemergt (Pull Request 10), emuliert getestet; Handytest offen |
+| Lernpfad, Vorab-Abschnitt: Korrekturen an Lektionen, Fokus-Modus | fertig, emuliert getestet (Pull Request 2 des Lernpfads, in Arbeit) |
+| Lernpfad, Teil D bis F: Endspiel, Eröffnung, Einführung | in Arbeit |
 | Phase 3 (Partien von Chess.com holen) | nicht begonnen; die Analyse dafür ist fertig und quellenunabhängig |
-| Phase 4 und 5 | nicht begonnen |
+| Phase 4 (Eröffnung und Endspiel) | wird durch den Lernpfad umgesetzt (Teil D bis F, in Arbeit); festes Eröffnungssystem später |
+| Phase 5 (Tagesplan) | nicht begonnen |
 
 Alle Tests: `tests/run-all.sh` (Logik, Python, Browser mit 390 px und Touch-Emulation;
 `QUICK=1` überspringt die langen Tests, sonst etwa 40 Minuten). Stand 19.11.2026: 151 Logik-Tests
@@ -192,6 +196,30 @@ Einführung) folgt nach dem "weiter".
 - **Ehrlich zu den Bildern:** Auf dem Beispiel- und Aufgaben-Bildschirm einer Lektion liegt der Hauptknopf unter dem Brett; bei der kleineren Bildfläche echter Handys (Browserleiste)
   muss man dafür etwas scrollen. Das ist bei Brett plus Text nicht zu vermeiden; bitte auf dem Handy beurteilen.
 - Alle bisherigen Tests laufen weiter (Anpassungen: siehe die Abschnitte 1, 3, 5 und 6 oben).
+
+## Lernpfad, Pull Request 2 (Teil D bis F)
+
+### Vorab-Abschnitt: Korrekturen an Lektionen und Fokus-Modus (fertig)
+
+- **Fesselung:** Der Satz "darf die Figur gar nicht ziehen" heißt jetzt "darf die Figur die Linie nicht verlassen" (eine gefesselte Figur darf entlang der Linie ziehen). Das
+  zweite Beispiel (Dame auf f4, die den Turm auf f5 schlagen kann) ist ersetzt durch: Turm nach b8, der Läufer auf c8 ist an den König g8 gefesselt und kann den Turm nicht
+  schlagen (er zieht nur schräg). Das Prüfwerkzeug hat dafür zwei neue Prüfungen bekommen (`absolut`: jeder legale Zug der gefesselten Figur bleibt auf der Linie;
+  `kannNichtSchlagen`: die gefesselte Figur hat keinen legalen Zug auf den Fesselnden) und prüft mit Stockfish wie bisher (Tb8 ist der einzige gute Zug). Das erste Beispiel
+  trägt jetzt ebenfalls `absolut`. **Beispiele ersetzt auf deine Anweisung: 1** (kein Durchfall bei der Prüfung; das neue Beispiel hat sie im ersten Anlauf bestanden).
+  Alle 14 Beispiele bestehen die Prüfung.
+- **Gabel:** "weil er in L-Form springt" ist ersetzt durch "weil er über andere Figuren springt und man seinen Angriff nicht blockieren kann".
+- **Fokus-Modus** (Router-Option `fokus`, `setFokus` in `js/router.js`): In **Lektion, Sicherheits-Check und Rätsel-Lauf** (Sitzung, Einstufung, Standortbestimmung) ist die
+  untere Leiste ausgeblendet; oben steht der Zurück-Pfeil (Lektion und Sicherheits-Check: zur Eltern-Seite, Rätsel-Lauf: zu Heute, die Sitzung bleibt gespeichert und lässt
+  sich dort fortsetzen). Die Knöpfe ("Zurück", "Zug zeigen", "Lösung zeigen", "Üben", "Weiter", "Fertig") sitzen in einer unten haftenden Aktionsleiste; im Sicherheits-Check
+  steht die Rückmeldung an der Stelle der Frage, damit nichts rutscht; bei Aufgabe B ist das Brett etwas kleiner (340 px), damit die drei Zugvorschläge ohne Scrollen
+  passen; im Rätsel-Lauf haftet "Weiter" unten. Alle anderen Seiten behalten die Leiste. Zusätzlich gekürzt: die Frage bei Aufgabe B ("Welcher Zug des Gegners droht, wenn
+  er am Zug wäre?").
+- Getestet bei **390 x 664 px** (iPhone mit Browserleiste) mit `tests/e2e/fokus.cjs` (31 Prüfungen): alle fünf Bildschirme jeder der sieben Lektionen (auch nach "Zug zeigen",
+  nach falschen Versuchen und "Lösung zeigen"), alle zehn Aufgaben des Sicherheits-Checks vor und nach der Antwort, der Rätsel-Lauf (Meldung und "Weiter" im Fenster und
+  nicht überdeckt, Pfeil zu Heute, Sitzung fortsetzen, Zusammenfassung mit Leiste); jeweils: keine untere Leiste, Zurück-Pfeil sichtbar, Hauptknopf ohne Scrollen im Fenster,
+  nicht von etwas anderem überdeckt, mindestens 44 px, kein Überlauf. Außerdem 3 neue Logik-Tests (Fesselungs-Prüfungen) und 3 neue Browser-Prüfungen in `lektionen.cjs`.
+- **Anpassungen an Tests:** `lektionen.cjs` (Texte, Reihenfolge nicht betroffen). Die Seitenaufbauten von Lektion und Sicherheits-Check wurden umgebaut (gleiche Ids), die
+  bisherigen Tests liefen ohne Änderung weiter.
 
 ## Phase 1 — Ein Brett, auf dem ich beide Seiten spielen kann
 
