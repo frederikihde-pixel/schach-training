@@ -49,6 +49,22 @@ Alle Tests: `tests/run-all.sh` (Logik, Python, Browser mit 390 px und Touch-Emul
 (davon 10 Kontrast-Tests), 31 Python-Tests und 575 Browser-Prüfungen in 30 Dateien, alle bestanden.
 Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/screenshots/`).
 
+## Gute Entwicklungszüge: "Richtig" und "keinem der drei Ziele" (Pull Request 15, ein Mangel)
+
+Mangel: Die Übung sagte "Richtig. Dieser Zug dient keinem der drei Ziele (Mitte, Entwicklung, Rochade)." Ursache: "richtig" hieß nur "höchstens 40 Centipawn schlechter als der beste Zug". Gemessen vorher: 47 Stellungen,
+176 richtige Züge, 68 davon ohne Ziel (in 33 Stellungen), darunter 15 Randbauernzüge und 7 Damenzüge. Keine neuen Funktionen.
+
+### Abschnitt 1: Daten und Werkzeug (fertig)
+
+- **Neue Regel:** Richtig ist ein Zug nur, wenn er (a) höchstens die Toleranz schlechter als der beste Zug ist und (b) `zielDesZuges` ein Ziel liefert. Neu in der Datei: `spielbar` (engine-gut, aber ohne Ziel), `toleranz` je Stellung
+  (40; 60 nur dort, wo es einen zweiten richtigen Zug bringt), `richtig` und `spielbar` in der Reihenfolge der Engine (bester zuerst). `beste` bleibt der beste Engine-Zug, auch wenn er kein Ziel hat. Dateiversion 2.
+- **Werkzeug** `tools/baue_eroeffnung.mjs`: bewertet nach der neuen Regel (auch beim Erzeugen neuer Stellungen); neuer Modus `--neu-bewerten` rechnet die vorhandenen Stellungen neu (Tiefe 14, 20 Linien wie beim Bauen, also
+  derselbe Engine-Stand; ein erster Versuch mit 30 Linien verschob die Bewertungen leicht und wurde verworfen). Die Datei wurde so neu erzeugt, die Stellungen selbst blieben unverändert (keine entfernt, keine ergänzt: jede hatte schon einen Zielzug).
+- **Ergebnis:** 47 Stellungen. Richtige Züge 176 auf 120: **68 Züge ohne Ziel sind nicht mehr "richtig"** (kein Zielzug ging verloren, kein Rand- oder Damenzug bleibt), **12 Zielzüge kamen dazu** (nur bei Toleranz 60). 37 Stellungen haben
+  eine geänderte Zugliste, 10 sind unverändert. 8 Stellungen haben Toleranz 60. 42 Stellungen haben zwei oder mehr richtige Züge, 5 genau einen. 91 Züge sind "spielbar".
+- **Prüfung** `tools/pruefe_eroeffnung.mjs` (in `tests/run-all.sh`, etwa 35 Sekunden): rechnet ALLE Stellungen mit der Engine nach: jeder richtige Zug ist legal, hat ein Ziel und liegt in der Toleranz; jeder spielbare hat kein Ziel; die Listen sind lückenlos
+  (kein guter Zug fehlt); der beste Zug stimmt. Datentest `tests/unit/eroeffnung-daten.test.mjs` (ohne Engine, alle Stellungen): mindestens ein richtiger Zug, keine Rand- oder Damenzüge, alle richtigen Züge mit Ziel, `spielbar` ohne Ziel.
+
 ## Drei Mängel beheben (Pull Request 14, keine neuen Funktionen)
 
 1. Doppeltipp-Zoom auf dem iPhone, 2. Themen müssen überall tippbar sein, 3. fällige Wiederholungen wirken erdrückend.
