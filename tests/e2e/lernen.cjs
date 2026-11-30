@@ -76,7 +76,7 @@ const ueberlauf = (page) => page.evaluate(() => document.documentElement.scrollW
   await page.goto(url + "index.html#/lernen/eroeffnung");
   await page.waitForSelector("#bereich-hinweis");
   await page.waitForTimeout(200);
-  r.check("Eröffnung ohne Schritte: ruhiger Hinweis, kein Hauptknopf", await page.evaluate(() => document.getElementById("bereich-weiter").hidden && /noch keine Schritte/.test(document.getElementById("bereich-hinweis").textContent) && document.getElementById("app-titel").textContent === "Eröffnung"));
+  r.check("Eröffnung (ohne Lektionen-Liste): ein Schritt 'Gute Entwicklungszüge, Übung', Hinweis auf das spätere Eröffnungssystem", await page.evaluate(() => document.querySelectorAll("#bereich-schritte .schritt").length === 1 && document.getElementById("bereich-weiter").textContent.trim() === "Weiter: Gute Entwicklungszüge, Übung" && /Ein festes Eröffnungssystem folgt später\./.test(document.getElementById("bereich-hinweis").textContent) && document.getElementById("app-titel").textContent === "Eröffnung"));
 
   // ---- Spielen: Grundmatts sind weg, Vorteil bleibt ----
   await page.goto(url + "index.html#/spielen");

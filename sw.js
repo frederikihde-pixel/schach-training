@@ -16,6 +16,7 @@ const PRECACHE = [
   "./manifest.webmanifest",
   "./data/lektionen/index.json",
   "./data/lektionen/sicherheit.json",
+  "./data/lektionen/eroeffnung.json",
   "./data/lektionen/abzugsangriff.json",
   "./data/lektionen/dame-gegen-koenig.json",
   "./data/lektionen/koenig-bauer-opposition.json",

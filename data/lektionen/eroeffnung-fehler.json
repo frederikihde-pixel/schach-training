@@ -1,0 +1,65 @@
+{
+ "id": "eroeffnung-fehler",
+ "bereich": "eroeffnung",
+ "titel": "Typische Fehler in der Eröffnung",
+ "thema": null,
+ "uebung": true,
+ "uebungsart": "entwicklung",
+ "bildschirme": [
+  {
+   "art": "idee",
+   "text": [
+    "Anfänger machen in der Eröffnung oft dieselben drei Fehler.",
+    "Sie ziehen die Dame zu früh, ziehen dieselbe Figur zweimal oder ziehen Randbauern.",
+    "Das kostet Zeit, denn der Gegner entwickelt in der Zwischenzeit seine Figuren."
+   ]
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 0
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 1,
+   "aufgabe": "Du bist dran. Entwickle eine Figur."
+  },
+  {
+   "art": "merksatz",
+   "text": "Ziehe zuerst Mittelbauern und Figuren, und hebe dir Dame und Randbauern für später auf."
+  },
+  {
+   "art": "ende",
+   "uebung": true
+  }
+ ],
+ "beispiele": [
+  {
+   "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+   "zug": "f1c4",
+   "behauptung": {
+    "art": "ziel",
+    "ziel": "entwicklung"
+   },
+   "markiert": [
+    "c4"
+   ],
+   "erklaerung": "Der Läufer geht nach c4. Der Springer bleibt auf f3, und eine neue Figur kommt ins Spiel."
+  },
+  {
+   "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+   "zug": "b8c6",
+   "behauptung": {
+    "art": "ziel",
+    "ziel": "entwicklung"
+   },
+   "markiert": [
+    "c6"
+   ],
+   "erklaerung": "Der Springer geht nach c6. Er verlässt die Grundreihe, und die Dame bleibt zu Hause.",
+   "richtig": [
+    "b8c6",
+    "g8f6"
+   ]
+  }
+ ]
+}

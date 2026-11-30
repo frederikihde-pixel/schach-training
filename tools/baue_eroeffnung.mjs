@@ -4,15 +4,17 @@
 // Verfahren: Viele kurze Partien aus der Grundstellung, in denen abwechselnd Weiß und Schwarz eine der drei besten Züge der Engine wählt
 // (zufällig, fester Startwert). So entstehen verschiedene, vernünftige Eröffnungen. Jede Stellung aus den ersten 10 Halbzügen ist ein Kandidat.
 // Für die gewählten Stellungen wird neu gerechnet (größere Tiefe): Richtig sind alle Züge, die höchstens 40 Centipawn schlechter sind als der beste.
-// Es bleiben Stellungen, in denen es mindestens einen und höchstens 6 richtige Züge gibt und die Bewertung ausgeglichen ist (höchstens 120 Centipawn).
+// Es bleiben Stellungen, in denen es mindestens einen und höchstens 6 richtige Züge gibt, die Bewertung ausgeglichen ist (höchstens 120 Centipawn)
+// und mindestens ein richtiger Zug einem der drei Ziele dient (Mitte, Entwicklung, Rochade; js/eroeffnung.js), denn die Übung heißt "Gute Entwicklungszüge".
+// Mit --nur-filtern wird keine Engine gestartet: Die vorhandene Datei wird nur mit diesem Ziel-Filter bereinigt.
 // Die App rechnet das Ziel eines Zuges selbst aus dem Zug aus (js/eroeffnung.js); gespeichert werden Stellung, beste Züge und richtige Züge.
 //
-// Aufruf: node tools/baue_eroeffnung.mjs [--partien=70] [--anzahl=60] [--tiefe=14]
+// Aufruf: node tools/baue_eroeffnung.mjs [--partien=70] [--anzahl=60] [--tiefe=14] [--nur-filtern]
 import fs from "node:fs";
 import path from "node:path";
 import { Chess } from "../vendor/chess.js/chess.js";
 import { starteEngine } from "./uci-node.mjs";
-import { halbzugNummer } from "../js/eroeffnung.js";
+import { zielDesZuges } from "../js/eroeffnung.js";
 
 const WURZEL = path.resolve(import.meta.dirname, "..");
 const arg = (n, std) => Number((process.argv.find((a) => a.startsWith(`--${n}=`)) || `=${std}`).split("=")[1]);
@@ -36,6 +38,34 @@ function startwert(seed) {
 }
 const zufall = startwert(20261130);
 const kurz = (fen) => fen.split(" ").slice(0, 4).join(" "); // Stellung ohne Zugzähler
+
+// Dient mindestens ein richtiger Zug einem der drei Ziele?
+function hatZielzug(fen, richtig) {
+  const c = new Chess(fen);
+  const zuege = c.moves({ verbose: true });
+  return richtig.some((u) => {
+    const m = zuege.find((x) => x.from === u.slice(0, 2) && x.to === u.slice(2, 4));
+    return m && zielDesZuges(m) !== null;
+  });
+}
+
+const DATEI = path.join(WURZEL, "data/lektionen/eroeffnung.json");
+function statistik(stellungen) {
+  const ply = {};
+  for (const k of stellungen) ply[k.ply] = (ply[k.ply] || 0) + 1;
+  const linien = new Set(stellungen.map((k) => String(k.linie).split(" ").slice(0, 4).join(" ")));
+  const ersteZuege = new Set(stellungen.map((k) => String(k.linie).split(" ")[0]));
+  return `${stellungen.length} Stellungen; ${linien.size} verschiedene Eröffnungslinien (erste vier Halbzüge), erste Züge ${[...ersteZuege].join(", ")}; je Halbzug: ${JSON.stringify(ply)}`;
+}
+
+if (process.argv.includes("--nur-filtern")) {
+  const alt = JSON.parse(fs.readFileSync(DATEI, "utf8"));
+  const vorher = alt.stellungen.length;
+  alt.stellungen = alt.stellungen.filter((k) => hatZielzug(k.fen, k.richtig)).map((k, i) => ({ ...k, id: `e${String(i + 1).padStart(2, "0")}` }));
+  fs.writeFileSync(DATEI, JSON.stringify(alt).replace(/\},\{/g, "},\n{") + "\n");
+  console.error(`${vorher - alt.stellungen.length} Stellungen ohne Zielzug entfernt. ${statistik(alt.stellungen)}`);
+  process.exit(0);
+}
 
 const eng = starteEngine();
 const kandidaten = new Map(); // kurze FEN -> { fen, linie (Zugfolge bis hier), ply }
@@ -66,6 +96,7 @@ for (const k of kandidaten.values()) {
   if (richtig.length < 1 || richtig.length > MAX_RICHTIG) continue;
   // Liste lückenlos? Der letzte Eintrag muss schlechter sein als die Toleranz, sonst fehlen eventuell richtige Züge.
   if (lin[lin.length - 1].cp >= beste.cp - TOLERANZ && lin.length === 20) continue;
+  if (!hatZielzug(k.fen, richtig)) continue;
   geeignet.push({ ...k, beste: beste.zug, cp: beste.cp, richtig: richtig.sort() });
 }
 console.error(`${geeignet.length} geeignet (mindestens 1, höchstens ${MAX_RICHTIG} richtige Züge, ausgeglichen)`);
@@ -102,8 +133,5 @@ const datei = {
   toleranz: TOLERANZ,
   stellungen: gewaehlt.map((k, i) => ({ id: `e${String(i + 1).padStart(2, "0")}`, fen: k.fen, ply: k.ply, linie: k.linie.join(" "), beste: k.beste, bewertung: k.cp, richtig: k.richtig })),
 };
-fs.writeFileSync(path.join(WURZEL, "data/lektionen/eroeffnung.json"), JSON.stringify(datei).replace(/\},\{/g, "},\n{") + "\n");
-const plyZahl = {};
-for (const k of gewaehlt) plyZahl[k.ply] = (plyZahl[k.ply] || 0) + 1;
-console.error(`${gewaehlt.length} Stellungen geschrieben; ${eroeffnungen.size} verschiedene Eröffnungslinien (erste vier Halbzüge); je Halbzug: ${JSON.stringify(plyZahl)}`);
-void halbzugNummer;
+fs.writeFileSync(DATEI, JSON.stringify(datei).replace(/\},\{/g, "},\n{") + "\n");
+console.error(`geschrieben: ${statistik(gewaehlt)}`);

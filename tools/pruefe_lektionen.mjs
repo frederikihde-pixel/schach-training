@@ -15,6 +15,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { Chess } from "../vendor/chess.js/chess.js";
+import { zielDesZuges } from "../js/eroeffnung.js";
 import { pruefeAufbau, pruefeBeispieleOhneEngine, legaleZuege, mattZuege } from "./lektionen-lib.mjs";
 
 const WURZEL = path.resolve(import.meta.dirname, "..");
@@ -87,6 +89,18 @@ export async function pruefeMitEngine(eng, ex, { tiefe = 14 } = {}) {
     // ein erzwungenes Matt behält, gleich (Matt zählt 1000). Die Liste wird deshalb aus den Regeln geprüft, der gezeigte Zug aber weiter mit der Engine.
     const soll = mattZuege(ex.fen).join(" ");
     if ([...ex.richtig].sort().join(" ") !== soll) fehler.push(`Die Liste "richtig" (${[...ex.richtig].sort().join(" ")}) stimmt nicht mit den Zügen überein, die Matt setzen (${soll}).`);
+  } else if (Array.isArray(ex.richtig) && ex.behauptung && ex.behauptung.art === "ziel") {
+    // Aufgabe zu einem Eröffnungsziel ("Besetze die Mitte"): richtig sind die Züge, die höchstens 50 Centipawn schlechter sind als der beste UND
+    // dem Ziel der Aufgabe dienen (js/eroeffnung.js). In ruhigen Eröffnungsstellungen sind viele Züge ähnlich gut; sie sollen hier nicht zählen.
+    const chess = new Chess(ex.fen);
+    const zuege = chess.moves({ verbose: true });
+    const soll = gut.filter((u) => {
+      const m = zuege.find((x) => x.from === u.slice(0, 2) && x.to === u.slice(2, 4));
+      return m && zielDesZuges(m) === ex.behauptung.ziel;
+    });
+    if (linien.length === multipv && legale.length > multipv && linien[linien.length - 1].cp >= beste - TOLERANZ_CP) fehler.push("Zu viele gleich gute Züge, um die Liste der richtigen Züge zu prüfen.");
+    else if ([...ex.richtig].sort().join(" ") !== soll.join(" ")) fehler.push(`Die Liste "richtig" (${[...ex.richtig].sort().join(" ")}) stimmt nicht mit den guten Zügen für das Ziel "${ex.behauptung.ziel}" überein (${soll.join(" ")}).`);
+    if (!ex.richtig.includes(ex.zug)) fehler.push('Der gezeigte Zug steht nicht in "richtig".');
   } else if (Array.isArray(ex.richtig)) {
     const lueckenhaft = linien.length === multipv && legale.length > multipv && linien[linien.length - 1].cp >= beste - TOLERANZ_CP;
     if (lueckenhaft) fehler.push("Zu viele gleich gute Züge, um die Liste der richtigen Züge zu prüfen.");

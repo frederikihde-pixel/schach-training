@@ -82,6 +82,24 @@
    "titel": "König und Bauer gegen König: Opposition",
    "thema": "pawnEndgame",
    "uebung": true
+  },
+  {
+   "id": "eroeffnung-ziele",
+   "datei": "eroeffnung-ziele.json",
+   "bereich": "eroeffnung",
+   "titel": "Die drei Ziele",
+   "thema": null,
+   "uebung": true,
+   "uebungsart": "entwicklung"
+  },
+  {
+   "id": "eroeffnung-fehler",
+   "datei": "eroeffnung-fehler.json",
+   "bereich": "eroeffnung",
+   "titel": "Typische Fehler in der Eröffnung",
+   "thema": null,
+   "uebung": true,
+   "uebungsart": "entwicklung"
   }
  ]
 }

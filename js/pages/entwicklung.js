@@ -114,6 +114,9 @@ function zeigeAufgabe() {
   $("en-rueckmeldung").textContent = "";
   $("en-weiter").hidden = true;
   baueBrett(aktuell.fen, toColor(chess.turn()), true);
+  // Für die Tests: welche Stellung gerade gezeigt wird.
+  $("en-board").dataset.id = aktuell.id;
+  $("en-board").dataset.fen = aktuell.fen;
 }
 
 function nachZug(von, nach) {

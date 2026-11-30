@@ -20,6 +20,7 @@ Bildschirme: `idee` (`text`: 2 bis 3 kurze Sätze), `beispiel` (`beispiel`: Numm
 hervorgehoben), `aufgabe` (`beispiel`, `aufgabe`: Aufgabentext; "Du bist dran", der Nutzer findet den Zug selbst), `merksatz` (`text`: genau ein Satz),
 `ende` (`uebung`: wie in der Lektion; Knöpfe "Üben" oder "Später").
 
+Bei `ziel` (Eröffnungsaufgabe, zum Beispiel "Besetze die Mitte") besteht `richtig` aus den Zügen, die höchstens 50 Centipawn schlechter sind als der beste **und** diesem Ziel dienen (in ruhigen Eröffnungsstellungen sind viele Züge ähnlich gut).
 Bei `matt_in_1` besteht `richtig` aus allen Zügen, die sofort Matt setzen (aus den Regeln berechnet, denn die Engine bewertet jeden Zug gleich, der ein erzwungenes Matt behält).
 `index.json` führt je Lektion auch `thema`, `uebung` und (falls vorhanden) `uebungsart`; die Prüfung vergleicht sie mit der Lektionsdatei.
 
