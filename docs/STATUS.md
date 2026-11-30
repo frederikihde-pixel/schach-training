@@ -37,6 +37,7 @@ Pull Request 1 bis 10 sind gemergt (Pull Request 10 = Lernpfad Teil A bis C). Au
 | Lernpfad, Teil A bis C: Reiter Lernen, Lektionen-Format mit Prüfung, Mittelspiel (7 Lektionen, Übungen, Sicherheits-Check), Heute, Fortschritt | fertig, gemergt (Pull Request 10), emuliert getestet; Handytest offen |
 | Lernpfad, Vorab-Abschnitt: Korrekturen an Lektionen, Fokus-Modus | fertig, emuliert getestet (Pull Request 2 des Lernpfads, in Arbeit) |
 | Lernpfad, Teil D: Bereich Endspiel (3 Lektionen, Grundmatt-Übungen, Opposition, Endspiel-Rätsel, Stand) | fertig, emuliert getestet (Pull Request 2 des Lernpfads, in Arbeit) |
+| Endspiel, mehr Erklärung (Pull Request 12, Teil A): 7 Dame- und Turm-Lektionen mit Engine-geprüften Aufgaben, Methode-Karte | fertig, emuliert getestet (Pull Request in Arbeit); Teil B (Tagessitzung) folgt nach "weiter" |
 | Lernpfad, Teil E und F: Eröffnung (2 Lektionen, Gute Entwicklungszüge, Stand), Einführung (Seite 9) | fertig, emuliert getestet (Pull Request 2 des Lernpfads) |
 | Phase 3 (Partien von Chess.com holen) | nicht begonnen; die Analyse dafür ist fertig und quellenunabhängig |
 | Phase 4 (Eröffnung und Endspiel) | wird durch den Lernpfad umgesetzt (Teil D bis F, in Arbeit); festes Eröffnungssystem später |
@@ -64,8 +65,32 @@ Funktionsbereiche. Teil B (Tagessitzung) folgt im nächsten Pull Request nach de
 - **Belegte Aussage:** Ein Test zählt alle Stellungen mit Dame oder Turm und König gegen König durch: **Jedes Matt steht am Rand** (die Ecke wird nicht gebraucht). Die Aussage "die Ecke ist
   meist der kürzeste Weg" habe ich nicht belegen können und nicht aufgenommen.
 - Getestet: 11 neue Logik-Tests in `lektionen-pruefung.test.mjs` (jede Behauptung richtig und falsch, Listen, Bildschirm-Grenzen, Aufgaben, Länge des Matts, schnellste Mattzüge mit der Engine,
-  Matt nur am Rand). `docs/LEKTIONEN.md` beschreibt das Format. **Die vorhandenen Endspiel-Lektionen erfüllen die neuen Regeln noch nicht** (zweite Aufgabe, `mattIn`); das folgt in Abschnitt 2 und 3,
-  bis dahin meldet `tools/pruefe_lektionen.mjs` diese Fehler.
+  Matt nur am Rand). `docs/LEKTIONEN.md` beschreibt das Format.
+
+### Abschnitt 2 und 3: Lektionen Dame und Turm (fertig)
+
+- **Dame:** "Dame: Überblick" (gekürzt, 2 Aufgaben), "Dame: Der Kasten" (Springerabstand, der Kasten schrumpft: 20 auf 3 und 12 auf 6 Felder; Aufgaben 24 auf 4 und 40 auf 6),
+  "Dame: Matt setzen und Patt vermeiden" (König heranführen, Dame gedeckt; Aufgaben Matt in 3 und Matt in 4 mit Patt-Falle). Die Übung (Grundmatt Dame) hängt an der dritten Lektion.
+- **Turm:** "Turm: Überblick", "Den König abschneiden" (der Turm ist nicht schlagbar), "Zurückdrängen" (Opposition, Schach aus der Ferne, Wartezug), "Das Matt am Rand". Die Übung (Grundmatt Turm)
+  hängt an der letzten. Alle Lektionen haben 6 oder 7 Bildschirme und mindestens zwei Aufgaben mit steigender Schwierigkeit; "König und Bauer: Opposition" hat jetzt auch zwei Aufgaben.
+- **Prüfung:** `node tools/pruefe_lektionen.mjs`: 17 Lektionen, 46 Beispiele, alle bestanden, etwa 45 Sekunden (bis zu 4 Engines gleichzeitig). Für verlässliche Mattlängen
+  bewertet die Engine alle legalen Züge (MultiPV) mit zwei Tiefen, die übereinstimmen müssen.
+- **Ersetzt:** Mehrere Beispiele mussten ersetzt werden, weil die Engine das Matt dort nicht in vernünftiger Zeit exakt bestimmen konnte (viele Figuren, lange Matts) oder der Zug nicht
+  zu den zwei schnellsten gehörte. Die Stellungen stammen aus `tools/finde_endspiel.mjs` (Suche nach Stellungen mit der gewünschten Eigenschaft).
+- **Nicht aufgenommen / umformuliert:** "Die Ecke ist meist der kürzeste Weg" (nicht belegt, siehe Abschnitt 1). Der König wird an den Rand getrieben, nicht in die Ecke. Zugfolgen werden nie als
+  feste Regel behauptet, nur Eigenschaften der gezeigten Stellung (Opposition, Kasten, Turm nicht schlagbar, Schach aus der Ferne, Fluchtfelder).
+
+### Abschnitt 4: Methode-Karte (fertig)
+
+In der Grundmatt-Übung (Lernen > Endspiel > Grundmatts üben) gibt es unter dem Startknopf die eingeklappte Karte "Methode": Dame 4 Schritte, Turm 5 Schritte, nummeriert, aus
+`data/lektionen/methode.json`. Sie ist nie Pflicht, enthält keine Zugvorschläge und keine Engine-Hinweise. Test: `tests/e2e/uebungen.cjs`, `tests/unit/methode.test.mjs`.
+
+### Abschnitt 5: Reihenfolge, "erledigt", Tests (fertig)
+
+- Reihenfolge im Endspiel (`index.json`, `docs/LEKTIONEN.md`): Dame Überblick, Kasten, Matt und Patt, Übung Dame; Turm Überblick, Abschneiden, Zurückdrängen, Matt am Rand, Übung Turm;
+  Opposition (Lektion, Übung); Endspiel-Rätsel. "Erledigt" und die Heute-Empfehlung verwenden unverändert die Regeln des Lernpfads (Lektion gesehen zählt, Übungen wie bisher).
+- Angepasste alte Tests (nur Beschriftungen und Wege): `lektionen.cjs` (8 Endspiel-Lektionen, bis 7 Bildschirme, neue Reihenfolge, Üben am Ende von "Matt und Patt", eine Taste mehr in der
+  Opposition), `heute.cjs` ("alles gelernt" mit den neuen Lektionen), `uebungen.cjs` (Methode-Karte).
 
 ## Lernpfad (Branch `claude/chess-learning-path-middlegame-wr51fe`, Pull Request 1: Teil A bis C)
 

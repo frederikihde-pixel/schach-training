@@ -56,6 +56,21 @@ async function seedUebung(page, o) {
   await page.waitForSelector("#sp-grundmatt:not([hidden])");
   r.check("Auswahl: zwei Figuren, 10 Stellungen plus 'Nächste Stellung'", (await page.locator("#gm-art .choice").count()) === 2 && (await page.locator("#gm-stellung option").count()) === 11);
   r.check("Referenz sichtbar: Dame 10 Züge, Turm 16 Züge", /höchstens 10 Zügen/.test(await page.textContent("#gm-info")) && /höchstens 10 Züge/.test(await page.textContent("#sp-grundmatt")) && /16 Züge/.test(await page.textContent("#sp-grundmatt")));
+  // Methode-Karte: standardmäßig zu, nummerierte Schritte, Dame 4 und Turm 5, nichts Pflicht, keine Zugvorschläge
+  const methode = () => page.evaluate(() => ({ offen: document.getElementById("gm-methode").open, n: document.querySelectorAll("#gm-methode-liste li").length, h: Math.round(document.querySelector("#gm-methode summary").getBoundingClientRect().height), w: document.documentElement.scrollWidth }));
+  let m = await methode();
+  r.check("Methode-Karte ist standardmäßig eingeklappt, Überschrift mindestens 44 px", !m.offen && m.h >= 44, JSON.stringify(m));
+  await page.tap("#gm-methode summary");
+  m = await methode();
+  r.check("Methode aufgeklappt (Dame): 4 nummerierte Schritte, kein seitlicher Überlauf", m.offen && m.n === 4 && m.w === 390 && (await page.evaluate(() => getComputedStyle(document.getElementById("gm-methode-liste")).listStyleType)) === "decimal", JSON.stringify(m));
+  r.check("Methode: ohne Pflicht und ohne Zugvorschläge", /nicht benutzen/.test(await page.textContent("#gm-methode")) && /keine Zugvorschläge/.test(await page.textContent("#gm-methode")) && !/\b[KDTLS]?[a-h][1-8]\b/.test(await page.textContent("#gm-methode-liste")));
+  await waehle(page, "#gm-art", "turm");
+  m = await methode();
+  r.check("Methode für den Turm: 5 Schritte", m.n === 5, JSON.stringify(m));
+  await page.tap("#gm-methode summary");
+  m = await methode();
+  r.check("Methode lässt sich wieder einklappen", !m.offen);
+  await waehle(page, "#gm-art", "dame");
   const gueltig = await page.evaluate(async () => {
     const { GRUNDMATT, pruefeStellung } = await import("./js/uebungen.js");
     const { Chess } = await import("./vendor/chess.js/chess.js");

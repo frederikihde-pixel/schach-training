@@ -66,3 +66,8 @@ Läuft in `tests/run-all.sh` und mit `node --test` (`tests/unit/lektionen-pruefu
 4. Übung nur bei genug Rätseln: `uebung` ist `true`, wenn es zum `thema` mindestens 150 Rätsel in den Bändern 400 bis 900 gibt.
 
 Fällt ein Beispiel durch, wird es korrigiert oder ersetzt (nie die Prüfung gelockert). Der Prüfbericht nennt je Beispiel den Grund.
+
+## Reihenfolge im Endspiel
+
+Dame: Überblick, Der Kasten, Matt setzen und Patt vermeiden, Übung Dame. Turm: Überblick, Den König abschneiden, Zurückdrängen, Das Matt am Rand, Übung Turm. Danach König und Bauer:
+Opposition (Lektion, Übung) und die Endspiel-Rätsel. Die Reihenfolge steht in `data/lektionen/index.json`; die Methode-Karte der Grundmatt-Übung steht in `data/lektionen/methode.json`.
