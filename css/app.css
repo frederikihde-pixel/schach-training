@@ -1563,3 +1563,14 @@ body.fokus .tabbar {
 #en-lauf .fokus-text {
   min-height: 104px;
 }
+
+/* Methode-Karte in der Grundmatt-Übung */
+.methode-liste {
+  margin: 0 0 8px;
+  padding-left: 1.4em;
+}
+
+.methode-liste li {
+  margin: 0 0 8px;
+  line-height: 1.4;
+}

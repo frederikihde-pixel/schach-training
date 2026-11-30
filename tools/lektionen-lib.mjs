@@ -9,7 +9,7 @@ export const MAX_BILDSCHIRME = 5;
 // Endspiel-Lektionen dürfen länger sein (Methode in mehreren Schritten, mindestens zwei Aufgaben).
 export const MAX_BILDSCHIRME_ENDSPIEL = 7;
 export const maxBildschirme = (bereich) => (bereich === "endspiel" ? MAX_BILDSCHIRME_ENDSPIEL : MAX_BILDSCHIRME);
-export const BEHAUPTUNGEN = ["matt_in_1", "matt_in_2", "ungedeckt", "gabel", "fesselung", "spiess", "abzugsangriff", "opposition", "ziel", "kasten", "turm_sicher", "fernschach", "kein_patt"];
+export const BEHAUPTUNGEN = ["matt_in_1", "matt_in_2", "ungedeckt", "gabel", "fesselung", "spiess", "abzugsangriff", "opposition", "ziel", "kasten", "turm_sicher", "fernschach", "kein_patt", "koenig_naeher", "gedeckt"];
 // Anerkannte Figurenwerte; der König zählt hier wie "unendlich" (nur für Vergleiche bei Fesselung und Spieß).
 const WERT = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 
@@ -228,6 +228,23 @@ function pruefeEinzeln(fen, uci, b) {
         }
       }
       return ergebnis([zug.to, bk, wk]);
+    }
+    case "koenig_naeher": {
+      // Der eigene König rückt näher an den gegnerischen König heran (Abstand in Königsschritten wird kleiner).
+      const bk = koenigFeld(nachher, er);
+      const abstand = (a, c) => Math.max(Math.abs(spalte(a) - spalte(c)), Math.abs(reihe(a) - reihe(c)));
+      if (zug.piece !== "k") fehler.push("Der Zug muss ein Königszug sein.");
+      else if (!(abstand(zug.to, bk) < abstand(zug.from, bk))) fehler.push(`Der König kommt nicht näher (Abstand ${abstand(zug.from, bk)}, danach ${abstand(zug.to, bk)}).`);
+      return ergebnis([zug.to, bk]);
+    }
+    case "gedeckt": {
+      // Die Figur auf `feld` (Standard: das Zielfeld des Zuges) ist von einer anderen Figur derselben Farbe gedeckt.
+      const f = b.feld || zug.to;
+      const p = stuck(nachher, f);
+      if (!p || p.color !== ich) fehler.push(`Auf ${f} steht keine Figur des ziehenden Spielers.`);
+      const decker = p ? nachher.attackers(f, ich).filter((x) => x !== f) : [];
+      if (p && !decker.length) fehler.push(`Die Figur auf ${f} ist nicht gedeckt.`);
+      return ergebnis([f, ...decker]);
     }
     case "kein_patt": {
       // Nach dem Zug ist es kein Patt; mit fluchtfelder wird geprüft, wie viele Züge der Gegner noch hat.
@@ -448,6 +465,16 @@ export function pruefeBeispieleOhneEngine(l) {
   return (l.beispiele || []).map((ex, index) => {
     const r = pruefeBehauptung(ex.fen, ex.zug, ex.behauptung);
     const fehler = [...r.fehler];
+    // pattZug (optional): Ein anderer Zug dieser Stellung, der den Gegner patt setzt; die Erklärung darf ihn als Warnung nennen.
+    if (ex.pattZug !== undefined) {
+      try {
+        const patt = spiele(ex.fen, ex.pattZug);
+        if (!patt.chess.isStalemate()) fehler.push(`Der Zug ${ex.pattZug} setzt nicht patt.`);
+        if (ex.pattZug === ex.zug) fehler.push("pattZug und zug sind derselbe Zug.");
+      } catch (e) {
+        fehler.push(`pattZug ${ex.pattZug} ist nicht legal.`);
+      }
+    }
     if (r.ok) {
       const soll = r.felder.join(",");
       const ist = [...new Set(ex.markiert || [])].sort().join(",");

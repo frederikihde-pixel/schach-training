@@ -379,3 +379,22 @@ test("Matt mit Dame oder Turm gegen König gibt es nur am Rand (alle Stellungen 
   }
   assert.ok(matts > 100, `nur ${matts} Matt-Stellungen gefunden`);
 });
+
+test("König kommt näher und Figur ist gedeckt", () => {
+  const fen = "7k/8/8/5K2/8/8/6Q1/8 w - - 0 1";
+  assert.deepEqual(OK(fen, "f5f6", { art: "koenig_naeher" }), ["f6", "h8"]);
+  FALSCH(fen, "f5e4", { art: "koenig_naeher" }, /nicht näher/);
+  FALSCH(fen, "g2g7", { art: "koenig_naeher" }, /Königszug/);
+  const matt = "7k/8/5K2/8/8/8/6Q1/8 w - - 0 1";
+  assert.deepEqual(OK(matt, "g2g7", [{ art: "matt_in_1" }, { art: "gedeckt" }]), ["f6", "g7", "h8"]);
+  FALSCH(matt, "g2g3", { art: "gedeckt" }, /nicht gedeckt/);
+});
+
+test("pattZug: ein anderer Zug der Stellung, der den Gegner patt setzt, wird geprüft", () => {
+  const fen = "7k/8/6K1/8/8/8/5Q2/8 w - - 0 1";
+  const ex = (pattZug) => ({ fen, zug: "f2f8", behauptung: { art: "matt_in_1" }, markiert: ["f8", "h8"], erklaerung: "x", pattZug });
+  assert.deepEqual(pruefeBeispieleOhneEngine({ beispiele: [ex("f2f7")] }), [{ index: 0, fehler: [] }]);
+  assert.match(pruefeBeispieleOhneEngine({ beispiele: [ex("f2f3")] })[0].fehler.join(" "), /setzt nicht patt/);
+  assert.match(pruefeBeispieleOhneEngine({ beispiele: [ex("f2g7")] })[0].fehler.join(" "), /nicht legal/);
+  assert.match(pruefeBeispieleOhneEngine({ beispiele: [ex("f2f8")] })[0].fehler.join(" "), /setzt nicht patt|derselbe Zug/);
+});
