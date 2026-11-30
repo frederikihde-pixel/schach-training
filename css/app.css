@@ -1574,3 +1574,16 @@ body.fokus .tabbar {
   margin: 0 0 8px;
   line-height: 1.4;
 }
+
+/* Doppeltipp-Zoom (iPhone): Tippen, Ziehen und Scrollen bleiben, das Zoomen mit zwei Fingern auch (kein user-scalable=no).
+   Die Regel gilt für alle Elemente, nicht nur für das Brett. */
+* {
+  touch-action: manipulation;
+}
+
+/* Eingabefelder mindestens 16 px, sonst zoomt iOS beim Fokussieren in die Seite. */
+input:not([type="hidden"]),
+select,
+textarea {
+  font-size: max(16px, 1rem);
+}

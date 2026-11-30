@@ -49,6 +49,21 @@ Alle Tests: `tests/run-all.sh` (Logik, Python, Browser mit 390 px und Touch-Emul
 (davon 10 Kontrast-Tests), 31 Python-Tests und 575 Browser-Prüfungen in 30 Dateien, alle bestanden.
 Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/screenshots/`).
 
+## Drei Mängel beheben (Pull Request 14, keine neuen Funktionen)
+
+1. Doppeltipp-Zoom auf dem iPhone, 2. Themen müssen überall tippbar sein, 3. fällige Wiederholungen wirken erdrückend.
+
+### Abschnitt 1: Doppeltipp-Zoom (fertig)
+
+- **Ursache:** `touch-action: manipulation` stand nur bei `.board-wrap .board`. Jetzt gilt die Regel für alle Elemente (`* { touch-action: manipulation }` am Ende von `css/app.css`). Das Zoomen mit zwei
+  Fingern bleibt erlaubt (Viewport ohne `user-scalable=no` und ohne `maximum-scale`, vom Test geprüft).
+- **Eingabefelder:** `input`, `select`, `textarea` haben mindestens 16 px Schrift (waren schon 1 rem; die Regel sichert es ab), damit iOS beim Fokussieren nicht zoomt.
+- **Schutz in JavaScript** (`js/ui/doppeltipp.js`): zwei schnelle Tipps (unter 300 ms, ohne Bewegung) auf einer **leeren Fläche** werden mit `preventDefault` (`passive: false`) abgefangen. Knöpfe, Links, Eingaben,
+  `summary`, Beschriftungen und das Brett sind ausgenommen, damit ein schnelles zweites Tippen nie verschluckt wird.
+- **Test** `tests/e2e/touch-action.cjs` (36 Prüfungen): Auf 21 Seiten hat jedes sichtbare bedienbare Element `touch-action` `manipulation` oder `none`; ohne die CSS-Regel schlagen 22 Prüfungen fehl.
+  Dazu: Schutz-Skript (einzelner Tipp, zweiter Tipp, langsamer Tipp, Knopf, Ziehen), zwei schnelle Tipps auf einen Knopf ergeben zwei Klicks, Scrollen geht.
+- **Ehrlich:** Den Doppeltipp-Zoom von iOS selbst kann der Emulator nicht nachstellen. Der Test prüft die Ursache (berechneter Wert) und das Verhalten des Schutz-Skripts. Ob der Zoom weg ist, prüfst du auf dem Handy (Handytest-Liste unten).
+
 ## Tagessitzung (Pull Request 13, Teil B)
 
 Ziel: Ein Knopf auf Heute, der aus vorhandenen Bausteinen eine feste Tagesfolge baut. Keine neuen Funktionsbereiche. Regeln: `docs/TAGESSITZUNG.md`.
@@ -1084,6 +1099,10 @@ Brett-Designs und Einführung (Pull Request 4, gemergt):
   verständlich.
 - **Wischen in der Einführung** (iOS-Safari und Android-Chrome): rastet die Seite sauber ein,
   funktioniert "Weiter" und "Überspringen" mit dem Daumen, sind die Texte gut lesbar.
+
+Doppeltipp-Zoom (Pull Request 14):
+- **iPhone, Safari:** Doppeltippen auf einen Knopf, eine Karte, eine Listenzeile und auf leere Fläche: Die Seite darf nicht zoomen. Ein Tipp in ein Eingabefeld (Einstellungen, Brett) darf nicht hineinzoomen.
+  Zoomen mit zwei Fingern muss weiter gehen. Schnelles Tippen (zweimal "Weiter", Figur wählen und Feld tippen) darf nichts verschlucken. (Im Emulator nicht nachstellbar.)
 
 Lernpfad (Teil A bis C):
 - **Reiter Lernen:** Sind die drei Karten mit "Stand" verständlich? Findest du die Rätsel-Sitzung (großer Knopf oben) sofort?
