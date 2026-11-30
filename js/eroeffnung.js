@@ -17,7 +17,14 @@ export function zielDesZuges(zug) {
 
 const NOM = { p: "Der Bauer", n: "Der Springer", b: "Der Läufer", r: "Der Turm", q: "Die Dame", k: "Der König" };
 
-// Ein Satz zum Ziel des Zuges.
+export const ZIEL_NAMEN = { rochade: "Rochade", mitte: "Mitte", entwicklung: "Entwicklung" };
+
+// Der Name des Ziels ("Mitte", "Entwicklung", "Rochade"); null, wenn der Zug keinem Ziel dient.
+export function zielName(zug) {
+  return ZIEL_NAMEN[zielDesZuges(zug)] || null;
+}
+
+// Ein Satz zum Ziel des Zuges. Dient der Zug keinem Ziel, gibt es keinen Satz (null): Zu einem solchen Zug steht nie "Richtig.".
 export function zielSatz(zug) {
   switch (zielDesZuges(zug)) {
     case "rochade":
@@ -27,7 +34,7 @@ export function zielSatz(zug) {
     case "entwicklung":
       return `Entwicklung: ${NOM[zug.piece]} verlässt die Grundreihe.`;
     default:
-      return "Dieser Zug dient keinem der drei Ziele (Mitte, Entwicklung, Rochade).";
+      return null;
   }
 }
 

@@ -1,13 +1,17 @@
 // Übung "Gute Entwicklungszüge": zehn Stellungen aus den ersten 10 Halbzügen (data/lektionen/eroeffnung.json, mit tools/baue_eroeffnung.mjs
-// und Stockfish erzeugt). Richtig ist jeder Zug, der höchstens 40 Centipawn schlechter ist als der beste. Nach der Antwort steht in einem Satz,
-// welchem Ziel der Zug dient (Mitte, Entwicklung, Rochade); das Ziel wird aus dem Zug berechnet (js/eroeffnung.js).
+// und Stockfish erzeugt). Richtig ist ein Zug nur, wenn er höchstens die Toleranz (40, bei Bedarf 60 Centipawn) schlechter ist als der beste UND einem der
+// drei Ziele dient (Mitte, Entwicklung, Rochade); das Ziel wird aus dem Zug berechnet (js/eroeffnung.js). Es gibt drei Rückmeldungen:
+//   richtig   (Ziel und gut):          "Richtig. <Zielsatz>", der eigene Zug als grüner Pfeil
+//   spielbar  (gut, aber ohne Ziel):   "Nicht ganz. Der Zug ist spielbar, dient aber keinem der drei Ziele. Gut wäre zum Beispiel: ...", eigener Zug gelb, guter Zug grün
+//   nicht gut (schlechter als die Toleranz): "Nicht ganz. Gut wäre zum Beispiel: ...", eigener Zug rot, guter Zug grün
+// "Richtig." steht nie zusammen mit "dient keinem der drei Ziele": Die App prüft das Ziel selbst, auch wenn die Datei (alter Zwischenspeicher) es anders sagt.
 import { Chess } from "../../vendor/chess.js/chess.js";
 import { Chessground } from "../../vendor/chessground/chessground.min.js";
 import { store } from "../storage.js";
 import { registriereUebung, uebungStand } from "../lernen.js";
 import { keepBoundsFresh, toColor, computeDests } from "../ui/board-util.js";
-import { zielSatz } from "../eroeffnung.js";
-import { zugText } from "../sicherheit.js";
+import { zielDesZuges, zielSatz, zielName } from "../eroeffnung.js";
+import { sanDeutsch } from "../analyse.js";
 
 const $ = (id) => document.getElementById(id);
 const ANZAHL = 10;
@@ -119,30 +123,45 @@ function zeigeAufgabe() {
   $("en-board").dataset.fen = aktuell.fen;
 }
 
+// Die Rückmeldung zu einem Zug: { fall: "richtig" | "spielbar" | "schlecht", text, eigenerPfeil, beispiel } (rein aus Stellung und Zug berechnet).
+// aufgabe: { fen, richtig, spielbar?, beste }; legal: der gezogene Zug als verbose-Zug; zuege: alle legalen Züge der Stellung.
+export function rueckmeldung(aufgabe, legal, zuege) {
+  const uci = legal.from + legal.to + (legal.promotion ? "q" : "");
+  const hatZiel = zielDesZuges(legal) !== null;
+  const gut = aufgabe.richtig.includes(uci) || (aufgabe.spielbar || []).includes(uci); // engine-gut (innerhalb der Toleranz)
+  const fall = hatZiel && aufgabe.richtig.includes(uci) ? "richtig" : gut && !hatZiel ? "spielbar" : "schlecht";
+  // Der Beispielzug kommt aus den richtigen Zügen (die haben ein Ziel); der erste ist der beste.
+  const finde = (u) => zuege.find((m) => m.from === u.slice(0, 2) && m.to === u.slice(2, 4));
+  const beispielZug = aufgabe.richtig.map(finde).find((m) => m && zielDesZuges(m) !== null) || finde(aufgabe.beste);
+  const beispiel = beispielZug ? `${sanDeutsch(beispielZug.san)} (${zielName(beispielZug) || "Entwicklung"})` : "";
+  const gutWaere = beispiel ? ` Gut wäre zum Beispiel: ${beispiel}.` : "";
+  const text =
+    fall === "richtig"
+      ? `Richtig. ${zielSatz(legal)}`
+      : fall === "spielbar"
+        ? `Nicht ganz. Der Zug ist spielbar, dient aber keinem der drei Ziele.${gutWaere}`
+        : `Nicht ganz.${gutWaere}`;
+  return { fall, text, eigenerPfeil: { richtig: "green", spielbar: "yellow", schlecht: "red" }[fall], beispielZug: fall === "richtig" ? null : beispielZug };
+}
+
 function nachZug(von, nach) {
   if (beantwortet) return;
-  const legal = spiel.moves({ verbose: true }).find((m) => m.from === von && m.to === nach);
+  const zuege = spiel.moves({ verbose: true });
+  const legal = zuege.find((m) => m.from === von && m.to === nach);
   if (!legal) return;
   beantwortet = true;
-  const uci = von + nach + (legal.promotion ? "q" : "");
-  const ok = aktuell.richtig.includes(uci);
+  const r = rueckmeldung(aktuell, legal, zuege);
+  const ok = r.fall === "richtig";
   if (ok) richtige += 1;
   store.update((d) => registriereUebung(d, "entwicklung", ok, store.now(), aktuell.id));
-  // Brett wieder in die Ausgangsstellung, Pfeile zeigen den eigenen und den besten Zug
+  // Brett wieder in die Ausgangsstellung. Pfeile: der eigene Zug (grün, gelb oder rot) und, wenn er nicht richtig war, der gute Zug grün.
   const farbe = toColor(spiel.turn());
   cg.set({ fen: aktuell.fen, turnColor: farbe, lastMove: undefined, movable: { color: undefined, dests: new Map() } });
-  const formen = [{ orig: von, dest: nach, brush: ok ? "green" : "red" }];
-  const beste = aktuell.beste;
-  if (!ok) formen.push({ orig: beste.slice(0, 2), dest: beste.slice(2, 4), brush: "green" });
+  const formen = [{ orig: von, dest: nach, brush: r.eigenerPfeil }];
+  if (r.beispielZug) formen.push({ orig: r.beispielZug.from, dest: r.beispielZug.to, brush: "green" });
   cg.setAutoShapes(formen);
-  const eigener = legal;
-  let text = `${ok ? "Richtig." : "Nicht ganz."} ${zielSatz(eigener)}`;
-  if (!ok) {
-    const b = spiel.moves({ verbose: true }).find((m) => m.from === beste.slice(0, 2) && m.to === beste.slice(2, 4));
-    text += ` Gut wäre zum Beispiel: ${zugText({ zieher: b.piece, from: b.from, to: b.to, schlaegt: b.captured || null })}`;
-  }
   $("en-frage").hidden = true;
-  $("en-rueckmeldung").textContent = text;
+  $("en-rueckmeldung").textContent = r.text;
   $("en-rueckmeldung").hidden = false;
   $("en-weiter").hidden = false;
 }

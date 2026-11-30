@@ -59,7 +59,7 @@ test("Sätze: ein Satz je Ziel, einfaches Deutsch, ohne Emojis", () => {
   assert.equal(zielSatz(zug("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", "f1", "c4")), "Entwicklung: Der Läufer verlässt die Grundreihe.");
   assert.equal(zielSatz(zug(START, "e2", "e4")), "Mitte: Der Bauer besetzt ein Mittelfeld.");
   assert.match(zielSatz(zug("r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4", "e1", "g1")), /^Rochade: Der König kommt in Sicherheit/);
-  assert.match(zielSatz(zug(START, "a2", "a3")), /keinem der drei Ziele/);
+  assert.equal(zielSatz(zug(START, "a2", "a3")), null, "ohne Ziel gibt es keinen Satz (und damit nie \"Richtig.\" dazu)");
 });
 
 test("Halbzug-Nummer aus der FEN", () => {
@@ -67,4 +67,12 @@ test("Halbzug-Nummer aus der FEN", () => {
   assert.equal(halbzugNummer("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"), 1);
   assert.equal(halbzugNummer("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"), 2);
   assert.equal(halbzugNummer("r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 2 3"), 5);
+});
+
+test("Name des Ziels: Mitte, Entwicklung, Rochade; ohne Ziel null", async () => {
+  const { zielName } = await import("../../js/eroeffnung.js");
+  assert.equal(zielName(zug(START, "e2", "e4")), "Mitte");
+  assert.equal(zielName(zug(START, "g1", "f3")), "Entwicklung");
+  assert.equal(zielName(zug("r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4", "e1", "g1")), "Rochade");
+  assert.equal(zielName(zug(START, "a2", "a3")), null);
 });

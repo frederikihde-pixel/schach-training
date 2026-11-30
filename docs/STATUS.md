@@ -65,6 +65,17 @@ Mangel: Die Übung sagte "Richtig. Dieser Zug dient keinem der drei Ziele (Mitte
 - **Prüfung** `tools/pruefe_eroeffnung.mjs` (in `tests/run-all.sh`, etwa 35 Sekunden): rechnet ALLE Stellungen mit der Engine nach: jeder richtige Zug ist legal, hat ein Ziel und liegt in der Toleranz; jeder spielbare hat kein Ziel; die Listen sind lückenlos
   (kein guter Zug fehlt); der beste Zug stimmt. Datentest `tests/unit/eroeffnung-daten.test.mjs` (ohne Engine, alle Stellungen): mindestens ein richtiger Zug, keine Rand- oder Damenzüge, alle richtigen Züge mit Ziel, `spielbar` ohne Ziel.
 
+### Abschnitt 2: Rückmeldung (fertig)
+
+- **Drei Fälle** (`rueckmeldung` in `js/pages/entwicklung.js`, rein aus Stellung und Zug berechnet): **Richtig** (Ziel und gut): "Richtig. Entwicklung: Der Springer verlässt die Grundreihe.", nur der eigene Zug als grüner Pfeil, kein weiterer Hinweis.
+  **Spielbar, aber ohne Ziel**: "Nicht ganz. Der Zug ist spielbar, dient aber keinem der drei Ziele. Gut wäre zum Beispiel: Sf3 (Entwicklung).", eigener Zug gelb, guter Zug grün, zählt nicht als richtig.
+  **Nicht gut** (schlechter als die Toleranz, auch ein Zug mit Ziel): "Nicht ganz. Gut wäre zum Beispiel: Sf3 (Entwicklung).", eigener Zug rot, guter Zug grün.
+- **Beispielzug** immer aus den richtigen Zügen (hat also immer ein Ziel), in deutscher Schreibweise (`sanDeutsch`) mit dem Ziel in Klammern. `zielSatz` gibt für einen Zug ohne Ziel jetzt `null` zurück (der alte Satz "Dieser Zug dient keinem der drei Ziele" ist weg),
+  neu `zielName`.
+- **Sicherung:** Die App prüft das Ziel selbst. Auch mit einer alten, im Browser zwischengespeicherten Datei (ohne `spielbar`, mit zielosen "richtigen" Zügen) steht nie "Richtig." zu einem Zug ohne Ziel.
+- Getestet: `tests/unit/entwicklung-rueckmeldung.test.mjs` (alle drei Fälle und **alle legalen Züge in allen 47 Stellungen**: nie "Richtig." mit "keinem der drei Ziele", Pfeilfarben, Beispielzug richtig und mit Ziel), `tests/e2e/entwicklung.cjs` (24 Prüfungen, neu: spielbar gelb und grün, nicht gut rot und grün,
+  Lernstand, 44 px, kein Überlauf); angepasst `eroeffnung.test.mjs` (`zielSatz` ohne Ziel gleich `null`).
+
 ## Drei Mängel beheben (Pull Request 14, keine neuen Funktionen)
 
 1. Doppeltipp-Zoom auf dem iPhone, 2. Themen müssen überall tippbar sein, 3. fällige Wiederholungen wirken erdrückend.
@@ -383,9 +394,9 @@ Einführung) folgt nach dem "weiter".
 - **Schritte:** Lektion "Die drei Ziele" (Mitte besetzen, Figuren entwickeln, rochieren), Lektion "Typische Fehler in der Eröffnung" (Dame zu früh, dieselbe Figur zweimal, Randbauern),
   dann die Übung **Gute Entwicklungszüge** (`#/lernen/eroeffnung/entwicklung`, Fokus-Modus). Auf der Bereichsseite steht der Hinweis "Ein festes Eröffnungssystem folgt später."
   Keine Eröffnungs-Rätsel aus den Lichess-Daten (zu wenige).
-- **Übung:** Durchgang mit 10 Stellungen (aufsteigend nach Halbzug), der Nutzer zieht selbst; **richtig ist jeder Zug, der höchstens 40 Centipawn schlechter ist als der beste**.
+- **Übung:** Durchgang mit 10 Stellungen (aufsteigend nach Halbzug), der Nutzer zieht selbst; richtig war damals jeder Zug, der höchstens 40 Centipawn schlechter ist als der beste (**überholt: seit Pull Request 15 muss ein richtiger Zug auch ein Ziel haben, siehe Abschnitt "Gute Entwicklungszüge" oben**).
   Nach der Antwort steht ein Satz, welchem Ziel der gespielte Zug dient: "Mitte: Der Bauer besetzt ein Mittelfeld.", "Entwicklung: Der Springer verlässt die Grundreihe.", "Rochade: Der König
-  kommt in Sicherheit, und der Turm kommt ins Spiel." oder "Dieser Zug dient keinem der drei Ziele (Mitte, Entwicklung, Rochade)." Das Ziel wird **aus dem Zug berechnet**
+  kommt in Sicherheit, und der Turm kommt ins Spiel." (ein Zug ohne Ziel bekam damals "Dieser Zug dient keinem der drei Ziele"; das gibt es nicht mehr). Das Ziel wird **aus dem Zug berechnet**
   (`js/eroeffnung.js`: Rochade = der König rochiert; Mitte = ein Bauer zieht auf d4, e4, d5 oder e5; Entwicklung = ein Springer oder Läufer verlässt die Grundreihe), nicht gespeichert.
   Bei einem falschen Zug zeigt ein roter Pfeil den eigenen und ein grüner den besten Zug, dazu "Gut wäre zum Beispiel: ...". Die Ergebnisse zählen in `lernen.uebungen.entwicklung` (letzte 10).
 - **Stellungen** (`data/lektionen/eroeffnung.json`, **47 Stellungen**, in der Vorab-Liste): erzeugt mit `tools/baue_eroeffnung.mjs` (Stockfish Tiefe 14, Rechenzeit etwa 18 Minuten): 70 kurze Partien
@@ -393,7 +404,7 @@ Einführung) folgt nach dem "weiter".
   Filter: ausgeglichen (höchstens 1,2 Bauerneinheiten), mindestens 1 und höchstens 6 richtige Züge, und mindestens ein richtiger Zug dient einem der drei Ziele. **Übrig sind Stellungen aus
   den Halbzügen 3 bis 9** (die Halbzüge 1 und 2 haben zu viele gleich gute Züge; die Grundstellung ist keine Übung); **41 verschiedene Eröffnungslinien** (erste vier Halbzüge), erste Züge d4, Nf3 und e4,
   in 23 Stellungen ist Weiß am Zug, in 24 Schwarz (je Halbzug: 6, 7, 6, 9, 9, 7, 3 für die Halbzüge 3 bis 9). Kontrolle bei Tiefe 18 mit 40 Linien: 47 von 48 Stellungen stimmen; eine (Nf3 e6 e4, "b7b6" war in der Liste, aber klar schlechter) wurde entfernt.
-- **Ehrlich zur 40-Centipawn-Regel:** In ruhigen Eröffnungsstellungen sind oft mehrere Züge fast gleich gut, auch Randbauernzüge wie a6 oder h6. Sie zählen dann als richtig, und der Satz sagt ehrlich, dass der Zug
+- **Ehrlich zur 40-Centipawn-Regel (behoben in Pull Request 15):** In ruhigen Eröffnungsstellungen sind oft mehrere Züge fast gleich gut, auch Randbauernzüge wie a6 oder h6. Sie zählen dann als richtig, und der Satz sagt ehrlich, dass der Zug
   keinem der drei Ziele dient. Das passt nicht ganz zur Lektion über typische Fehler (Randbauern); ich habe die Regel nicht verschärft, weil sie so vorgegeben ist. Bitte beurteilen (Liste "Entscheidungen").
   Bei den Aufgaben **in den Lektionen** zu einem Ziel ("Besetze die Mitte", "Entwickle eine Figur") zählen nur die guten Züge, die auch diesem Ziel dienen (neue Prüfung im Werkzeug).
 - **Lektionen:** 2 Lektionen, 4 Beispiele, alle bestanden die Prüfung (neue Behauptung `ziel`: mitte, entwicklung, rochade). **Ersetzt wurde bei der Prüfung nichts**; ich habe die Aufgabe der Lektion
@@ -1168,6 +1179,5 @@ Lernpfad, Pull Request 2 (Fokus-Modus, Endspiel, Eröffnung, Einführung):
 - **Sicherheits-Check Aufgabe B** mit dem etwas kleineren Brett (340 px): Sind die Figuren noch gut zu erkennen?
 - **Endspiel:** Lektionen Dame und König, Turm und König (Matt in 1; sind die Sätze verständlich?), Opposition (Aufgabe: Königszug; ist "Opposition" klar erklärt?); "Üben" führt zu den Grundmatts beziehungsweise zu Bauernendspiel-Rätseln.
   Die Zeile "Grundmatt, Züge bis zum Matt (letzte 5 Versuche)" im Fortschritt: verständlich?
-- **Eröffnung:** Die Lektionen "Die drei Ziele" und "Typische Fehler". In **Gute Entwicklungszüge**: Sind die Stellungen verständlich und machbar? Wirkt es verwirrend, dass auch Züge wie a6 oder h6 als richtig gelten (mit dem Satz
-  "dient keinem der drei Ziele")? Ist die Rückmeldung (grüner und roter Pfeil, "Gut wäre zum Beispiel: ...") hilfreich? Lassen sich Figuren mit dem Finger gut ziehen?
+- **Eröffnung:** Die Lektionen "Die drei Ziele" und "Typische Fehler". In **Gute Entwicklungszüge**: Sind die Stellungen verständlich und machbar? Sind die drei Rückmeldungen verständlich (richtig: grüner Pfeil; spielbar, aber ohne Ziel: gelber und grüner Pfeil; nicht gut: roter und grüner Pfeil, jeweils mit "Gut wäre zum Beispiel: ...")? Sind die Beispielzüge in deutscher Schreibweise (Sf3, e4) gut lesbar? Lassen sich Figuren mit dem Finger gut ziehen?
 - **Einführung:** Seite 9 "Lernen: erst verstehen, dann üben": verständlich, nicht zu lang?
