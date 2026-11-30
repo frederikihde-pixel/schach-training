@@ -4,8 +4,9 @@ const { startServer, launch, newPage, reporter } = require("./lib.cjs");
 const HEUTE = Date.now();
 const iso = (tageZurueck) => new Date(HEUTE - tageZurueck * 86400000).toISOString();
 
-async function setze(page, js) {
-  await page.evaluate(async (code) => {
+// Die Tagessitzung von heute gilt als erledigt, damit die Fälle a bis f wie bisher geprüft werden (die Tagessitzung selbst: tagessitzung.cjs).
+async function setze(page, js, { tag = false } = {}) {
+  await page.evaluate(async ({ code, tag }) => {
     const { store } = await import("./js/storage.js");
     const { dayKey, addDays } = await import("./js/leitner.js");
     const heute = dayKey(new Date());
@@ -14,8 +15,9 @@ async function setze(page, js) {
     store.reset();
     store.update((d) => {
       new Function("d", "karte", "partie", "heute", "addDays", code)(d, karte, partie, heute, addDays);
+      if (!tag) d.tagessitzung.erledigt.push({ datum: heute, n: 10, ok: 8 });
     });
-  }, js);
+  }, { code: js, tag });
 }
 const seite = async (page) => {
   await page.goto(page.__url + "index.html#/lernen");

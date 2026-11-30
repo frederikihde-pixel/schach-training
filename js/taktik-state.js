@@ -11,7 +11,7 @@ import { DEFAULT_PRUEFSET } from "./pruefsets.js";
 // die Stärke selbst wird erst am Ende der Einstufung gesetzt).
 export function recordAttempt(t, { puzzle, art, solved, ms, today, nowIso, placement = false }) {
   const time = cappedMs(ms);
-  t.versuche.push({ id: puzzle.id, t: nowIso, ok: solved, ms: time, r: puzzle.rating });
+  t.versuche.push({ id: puzzle.id, t: nowIso, ok: solved, ms: time, r: puzzle.rating, th: puzzle.themen });
   addAttempt(t.themen, puzzle.themen, solved, time);
   t.gesehen[puzzle.id] = 1;
 

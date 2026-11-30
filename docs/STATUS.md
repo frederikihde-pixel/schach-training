@@ -37,7 +37,8 @@ Pull Request 1 bis 10 sind gemergt (Pull Request 10 = Lernpfad Teil A bis C). Au
 | Lernpfad, Teil A bis C: Reiter Lernen, Lektionen-Format mit Prüfung, Mittelspiel (7 Lektionen, Übungen, Sicherheits-Check), Heute, Fortschritt | fertig, gemergt (Pull Request 10), emuliert getestet; Handytest offen |
 | Lernpfad, Vorab-Abschnitt: Korrekturen an Lektionen, Fokus-Modus | fertig, emuliert getestet (Pull Request 2 des Lernpfads, in Arbeit) |
 | Lernpfad, Teil D: Bereich Endspiel (3 Lektionen, Grundmatt-Übungen, Opposition, Endspiel-Rätsel, Stand) | fertig, emuliert getestet (Pull Request 2 des Lernpfads, in Arbeit) |
-| Endspiel, mehr Erklärung (Pull Request 12, Teil A): 7 Dame- und Turm-Lektionen mit Engine-geprüften Aufgaben, Methode-Karte | fertig, emuliert getestet (Pull Request in Arbeit); Teil B (Tagessitzung) folgt nach "weiter" |
+| Tagessitzung (Pull Request 13, Teil B): Heute-Hauptknopf, feste Zusammenstellung, Lektion zuerst, kurzer Check, Für heute erledigt | fertig, emuliert getestet (in Arbeit); Handytest offen |
+| Endspiel, mehr Erklärung (Pull Request 12, Teil A): 7 Dame- und Turm-Lektionen mit Engine-geprüften Aufgaben, Methode-Karte | fertig, gemergt (Pull Request 12), emuliert getestet |
 | Lernpfad, Teil E und F: Eröffnung (2 Lektionen, Gute Entwicklungszüge, Stand), Einführung (Seite 9) | fertig, emuliert getestet (Pull Request 2 des Lernpfads) |
 | Phase 3 (Partien von Chess.com holen) | nicht begonnen; die Analyse dafür ist fertig und quellenunabhängig |
 | Phase 4 (Eröffnung und Endspiel) | wird durch den Lernpfad umgesetzt (Teil D bis F, in Arbeit); festes Eröffnungssystem später |
@@ -47,6 +48,30 @@ Alle Tests: `tests/run-all.sh` (Logik, Python, Browser mit 390 px und Touch-Emul
 `QUICK=1` überspringt die langen Tests, sonst etwa 40 Minuten). Stand 19.11.2026: 151 Logik-Tests
 (davon 10 Kontrast-Tests), 31 Python-Tests und 575 Browser-Prüfungen in 30 Dateien, alle bestanden.
 Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/screenshots/`).
+
+## Tagessitzung (Pull Request 13, Teil B)
+
+Ziel: Ein Knopf auf Heute, der aus vorhandenen Bausteinen eine feste Tagesfolge baut. Keine neuen Funktionsbereiche. Regeln: `docs/TAGESSITZUNG.md`.
+
+### Abschnitt 1: Logik und Speicherformat (fertig)
+
+- `js/tagessitzung.js` (ohne DOM, 14 Logik-Tests): Quoten (Normal 4 Wiederholungen, 3 Neues, 3 Schwäche; Kurz 6 und Lang 15 rechnen um), Rückstau (mehr als 20 fällig:
+  bis zu 6 Wiederholungen, bis weniger als 10 anliegen), erst bis zu 3 eigene Fehler, dann die ältesten Karten, die drei schwächsten Themen der letzten 30 Tage (ab 5 Versuchen)
+  mit Wechsel (nie dasselbe Thema an zwei Tagen hintereinander), Lernthema aus dem nächsten offenen Schritt, eine Lektion pro Tag, Dauerschätzung, Etiketten, "Mehr üben".
+- **Speicherformat 9** mit Umstellung von 8: `einstellungen.tagessitzung`, Bereich `tagessitzung` (Rückstau, Schwäche-Verlauf, Lektionstag, Lauf von heute, erledigte Tage),
+  Prüfung in `validate`; `taktik.versuche[].th` (Themen je Versuch, nötig für die Schwäche der letzten 30 Tage). Export und Import laufen unverändert über `storage.js`.
+
+### Abschnitt 2 und 3: Heute, Ablauf, Seiten (fertig)
+
+- Heute: "Tagessitzung (ca. N Minuten)" ist der Hauptknopf in den Fällen b und f, solange sie heute nicht erledigt ist; "Tagessitzung fortsetzen" nach einem Neuladen;
+  Nebenzeile "Ohne Lektion starten". Rückblick, Partie und Standortbestimmung behalten Vorrang.
+- `js/pages/tagessitzung.js`: Zusammenstellung (neue Rätsel zum Lernthema, zum Schwäche-Thema, allgemein), Phasen Lektion, Rätsel, kurzer Check; Seite
+  `#/heute/erledigt` ("Für heute erledigt", "Mehr üben" mit höchstens 3 Vorschlägen). Etikett je Rätsel über dem Brett.
+- Kurzer Sicherheits-Check (3 Aufgaben, nur unter Taktikstärke 1000) zählt nicht als Durchgang des Lernpfads.
+- Einstellungen: Länge Kurz, Normal, Lang.
+- Fehler behoben: Heute rechnete mit leerer Lektionsliste, wenn sie schon von einer anderen Seite geladen war (`lektionenIndexListe`).
+- Getestet: `tests/e2e/tagessitzung.cjs` (29 Prüfungen: ein Tipp, Etiketten, Neuladen mittendrin, Lektion zuerst, kurzer Check, erledigt, Mehr üben, Länge),
+  `tests/unit/heute.test.mjs` (7 neue Fälle), `heute.cjs` (die bisherigen Fälle mit "heute erledigt").
 
 ## Endspiel: mehr Erklärung (Pull Request 12, Teil A)
 

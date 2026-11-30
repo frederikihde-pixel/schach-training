@@ -79,13 +79,13 @@ test("Migration 2 auf 3: schon gewählte Werte bleiben erhalten", () => {
   v2.version = 2;
   v2.einstellungen = { brettDesign: "gruen", einfuehrungGesehen: false };
   const m = migrate(structuredClone(v2), { now: t0 });
-  assert.deepEqual(m.einstellungen, { brettDesign: "gruen", einfuehrungGesehen: false, denkhilfe: true, chesscomWertung: null, zuruecknahme: false, patzerWarnung: null, pruefset: null });
+  assert.deepEqual(m.einstellungen, { brettDesign: "gruen", einfuehrungGesehen: false, denkhilfe: true, chesscomWertung: null, zuruecknahme: false, patzerWarnung: null, pruefset: null, tagessitzung: "normal" });
 });
 
 test("Neue Nutzer: Design Klassisch, Einführung noch nicht gesehen", () => {
   const d = createStore({ backend: backend(), now: () => t0 }).get();
   assert.equal(d.version, SCHEMA_VERSION);
-  assert.deepEqual(d.einstellungen, { brettDesign: "klassisch", einfuehrungGesehen: false, denkhilfe: true, chesscomWertung: null, zuruecknahme: false, patzerWarnung: null, pruefset: null });
+  assert.deepEqual(d.einstellungen, { brettDesign: "klassisch", einfuehrungGesehen: false, denkhilfe: true, chesscomWertung: null, zuruecknahme: false, patzerWarnung: null, pruefset: null, tagessitzung: "normal" });
 });
 
 test("Alte Sicherungsdatei (Version 2) lässt sich importieren und bekommt Dunkel", () => {

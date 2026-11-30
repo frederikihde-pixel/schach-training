@@ -14,6 +14,7 @@ function basis() {
   d.spielen.partien.push({ id: "p1", datum: vorTagen(1), modus: "partie", ausgang: "verloren" });
   d.spielen.analysen.push({ id: "p1", version: 1 });
   d.taktik.standort.push({ datum: vorTagen(5), geloest: 10, von: 20, pruefset: "einsteiger" });
+  d.tagessitzung.erledigt.push({ datum: "2026-11-23", n: 10, ok: 8 }); // die Tagessitzung von heute ist erledigt: die bisherigen Fälle gelten unverändert
   return d;
 }
 const karte = (id, faellig, eigen = false) => ({ stufe: 1, faellig, raetsel: { id, eigen, themen: [] } });
@@ -227,4 +228,83 @@ test("Keine Gamification: kein Wort zu Serien, Punkten oder Auszeichnungen in de
     const alles = [s.knopf, s.text, ...s.neben.map((n) => n.text)].join(" ");
     assert.doesNotMatch(alles, /Serie|Streak|Punkte|Abzeichen|Bravo|Super|Glückwunsch|Tag in Folge/i);
   }
+});
+
+// ---- Tagessitzung (Hauptknopf, solange sie heute nicht erledigt ist) ----
+function ohneErledigt() {
+  const d = basis();
+  d.tagessitzung.erledigt = [];
+  d.taktik.staerke = 1200; // ab 1000 kein kurzer Sicherheits-Check
+  return d;
+}
+
+test("Tagessitzung: nichts fällig, nichts offen -> 'Tagessitzung (ca. 8 Minuten)', die Sitzung bleibt keine Nebenzeile", () => {
+  const s = naechsterSchritt(ohneErledigt(), JETZT);
+  assert.equal(s.fall, "t");
+  assert.equal(s.knopf, "Tagessitzung (ca. 8 Minuten)");
+  assert.equal(s.aktion.typ, "tagessitzung");
+  assert.match(s.text, /nichts fällig/);
+  assert.ok(!s.neben.some((n) => n.aktion.typ === "sitzung"));
+});
+
+test("Tagessitzung: fällige Wiederholungen ersetzen 'Sitzung starten (N fällig)', die Zahl steht in der Begründung", () => {
+  const d = ohneErledigt();
+  d.taktik.karten.a = karte("a", "2026-11-22");
+  d.taktik.karten.b = karte("b", "2026-11-23", true);
+  const s = naechsterSchritt(d, JETZT);
+  assert.equal(s.fall, "t");
+  assert.match(s.text, /2 Wiederholungen sind fällig, 1 davon aus eigenen Fehlern/);
+});
+
+test("Tagessitzung: Rückblick, Partie und Standortbestimmung gehen weiter vor", () => {
+  const d = ohneErledigt();
+  d.spielen.analysen = [];
+  assert.equal(naechsterSchritt(d, JETZT).fall, "c");
+  const e = ohneErledigt();
+  e.spielen.partien[0].datum = vorTagen(5);
+  assert.equal(naechsterSchritt(e, JETZT).fall, "d");
+});
+
+test("Tagessitzung: Länge aus der Einstellung, Lektion und Check verlängern die Schätzung", () => {
+  const d = ohneErledigt();
+  d.einstellungen.tagessitzung = "kurz";
+  assert.equal(naechsterSchritt(d, JETZT).knopf, "Tagessitzung (ca. 5 Minuten)");
+  d.einstellungen.tagessitzung = "lang";
+  d.taktik.staerke = 800;
+  assert.equal(naechsterSchritt(d, JETZT).knopf, "Tagessitzung (ca. 14 Minuten)", "15 Rätsel plus Check");
+});
+
+test("Tagessitzung: neue Lektion zuerst, dazu die Nebenzeile 'Ohne Lektion starten'; höchstens eine Lektion pro Tag", () => {
+  const d = ohneErledigt();
+  const lektionen = [{ id: "gabel", bereich: "mittelspiel", titel: "Gabel", thema: "fork", uebung: true }, { id: "fesselung", bereich: "mittelspiel", titel: "Fesselung", thema: "pin", uebung: true }];
+  d.lernen.sicherheit.push({ t: vorTagen(1), richtig: 8, von: 10 });
+  const s = naechsterSchritt(d, JETZT, lektionen);
+  assert.equal(s.fall, "t");
+  assert.match(s.text, /Zuerst eine kurze Lektion: Gabel/);
+  assert.equal(s.neben[0].text, "Ohne Lektion starten");
+  assert.deepEqual(s.neben[0].aktion, { typ: "tagessitzung", ohneLektion: true });
+  assert.equal(s.zahlen.tagMinuten, 10);
+  d.tagessitzung.lektionDatum = "2026-11-23";
+  const t = naechsterSchritt(d, JETZT, lektionen);
+  assert.doesNotMatch(t.text, /Lektion/);
+  assert.ok(!t.neben.some((n) => n.text === "Ohne Lektion starten"));
+});
+
+test("Tagessitzung läuft: 'Tagessitzung fortsetzen' (Rätsel oder kurzer Check), sonst 'Sitzung fortsetzen'", () => {
+  const d = ohneErledigt();
+  d.taktik.aktiv = { typ: "sitzung", plan: [], index: 0, ergebnisse: [], tag: { datum: "2026-11-23" } };
+  assert.equal(naechsterSchritt(d, JETZT).knopf, "Tagessitzung fortsetzen");
+  d.taktik.aktiv = { typ: "sitzung", plan: [], index: 0, ergebnisse: [] };
+  assert.equal(naechsterSchritt(d, JETZT).knopf, "Sitzung fortsetzen");
+  d.taktik.aktiv = null;
+  d.tagessitzung.lauf = { datum: "2026-11-23", phase: "check" };
+  assert.equal(naechsterSchritt(d, JETZT).knopf, "Tagessitzung fortsetzen");
+  d.tagessitzung.lauf = { datum: "2026-11-22", phase: "check" };
+  assert.equal(naechsterSchritt(d, JETZT).fall, "t", "ein Rest von gestern ist kein Fortsetzen");
+});
+
+test("Heute erledigt: danach gelten wieder die bisherigen Fälle (fällig, Lernschritt, Sitzung)", () => {
+  const d = basis();
+  d.taktik.karten.a = karte("a", "2026-11-22");
+  assert.equal(naechsterSchritt(d, JETZT).fall, "b");
 });

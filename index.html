@@ -50,6 +50,18 @@
         </div>
       </div>
 
+      <!-- Seite: Tagessitzung erledigt (Heute > Für heute erledigt) -->
+      <div id="page-tagesende" class="page" hidden>
+        <div class="page-inner stack-gross">
+          <h2 class="page-title">Für heute erledigt</h2>
+          <p id="te-text" class="heute-text" role="status"></p>
+          <dl id="te-fakten" class="facts"></dl>
+          <button id="te-mehr" type="button" aria-expanded="false" aria-controls="te-mehr-liste">Mehr üben</button>
+          <ul id="te-mehr-liste" class="neben-liste" hidden></ul>
+          <a class="btn-link-quiet" href="#/heute">Zu Heute</a>
+        </div>
+      </div>
+
       <!-- Seite: Freies Brett (unter Einstellungen) -->
       <div id="page-brett" class="page" hidden>
         <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
@@ -771,6 +783,10 @@
                 nicht, was besser wäre. Solange du nichts änderst, ist sie für die ersten 3 Partien an.
               </p>
             </details>
+            <div class="field">
+              <span class="field-label" id="set-tagessitzung-label">Länge der Tagessitzung</span>
+              <div id="set-tagessitzung" class="choice-group row" role="group" aria-labelledby="set-tagessitzung-label"></div>
+            </div>
             <div class="field">
               <label for="set-wertung">Meine Chess.com-Wertung (freiwillig, bleibt nur auf diesem Gerät)</label>
               <input id="set-wertung" class="text-input" type="text" inputmode="numeric" autocomplete="off" placeholder="zum Beispiel 440" />
