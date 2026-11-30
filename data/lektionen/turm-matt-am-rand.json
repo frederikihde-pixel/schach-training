@@ -1,0 +1,128 @@
+{
+ "id": "turm-matt-am-rand",
+ "bereich": "endspiel",
+ "titel": "Turm: Das Matt am Rand",
+ "thema": null,
+ "uebung": true,
+ "uebungsart": "grundmatt-turm",
+ "bildschirme": [
+  {
+   "art": "idee",
+   "text": [
+    "Schritt 5: Steht der König am Rand, setzt der Turm von der Seite Matt.",
+    "Dein König steht dem gegnerischen König gegenüber, mit einem Feld dazwischen.",
+    "So kann der gegnerische König nirgends hin."
+   ]
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 0
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 1
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 2,
+   "aufgabe": "Du bist dran. Weiß setzt in einem Zug Matt."
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 3,
+   "aufgabe": "Du bist dran. Weiß setzt in zwei Zügen Matt, ohne Patt."
+  },
+  {
+   "art": "merksatz",
+   "text": "Setze das Matt mit dem Turm von der Seite, während dein König dem Gegner gegenübersteht."
+  },
+  {
+   "art": "ende",
+   "uebung": true
+  }
+ ],
+ "beispiele": [
+  {
+   "fen": "8/8/8/7R/8/K7/8/k7 w - - 0 1",
+   "zug": "h5h1",
+   "behauptung": [
+    {
+     "art": "matt_in_1"
+    },
+    {
+     "art": "opposition",
+     "figur": "r"
+    }
+   ],
+   "markiert": [
+    "a1",
+    "a3",
+    "h1"
+   ],
+   "erklaerung": "Der Turm geht nach h1 und gibt Schach von der Seite. Der König auf a3 steht dem König auf a1 gegenüber.",
+   "mattIn": 1
+  },
+  {
+   "fen": "4R3/8/8/8/8/k1K5/8/8 w - - 0 1",
+   "zug": "e8a8",
+   "behauptung": [
+    {
+     "art": "matt_in_1"
+    },
+    {
+     "art": "opposition",
+     "figur": "r"
+    }
+   ],
+   "markiert": [
+    "a3",
+    "a8",
+    "c3"
+   ],
+   "erklaerung": "Der Turm geht nach a8 und gibt Schach von der Seite. Der König auf c3 steht dem König auf a3 gegenüber.",
+   "mattIn": 1
+  },
+  {
+   "fen": "8/8/8/8/1R6/4K3/8/4k3 w - - 0 1",
+   "zug": "b4b1",
+   "behauptung": [
+    {
+     "art": "matt_in_1"
+    },
+    {
+     "art": "opposition",
+     "figur": "r"
+    }
+   ],
+   "markiert": [
+    "b1",
+    "e1",
+    "e3"
+   ],
+   "erklaerung": "Der Turm geht nach b1 und setzt matt. Der König auf e3 steht dem König auf e1 gegenüber.",
+   "mattIn": 1,
+   "richtig": [
+    "b4b1"
+   ]
+  },
+  {
+   "fen": "3R4/8/8/8/8/k7/2K5/8 w - - 0 1",
+   "zug": "d8d4",
+   "behauptung": [
+    {
+     "art": "kein_patt",
+     "fluchtfelder": 1
+    }
+   ],
+   "markiert": [
+    "a3",
+    "d4"
+   ],
+   "erklaerung": "Der Turm geht nach d4, und der Gegner hat noch einen Zug. Danach folgt das Matt.",
+   "mattIn": 2,
+   "richtig": [
+    "d8d4"
+   ]
+  }
+ ]
+}

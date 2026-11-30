@@ -18,7 +18,7 @@ const lernstand = (page) => page.evaluate(async () => { const { store } = await 
   const { page } = await newPage(browser);
   const errors = page.__errors;
 
-  r.check("Index: sieben Lektionen im Mittelspiel (Spieß ohne Übung), drei im Endspiel und zwei in der Eröffnung", LEKTIONEN.filter((l) => l.bereich === "mittelspiel").length === 7 && LEKTIONEN.filter((l) => l.bereich === "endspiel").length === 3 && LEKTIONEN.filter((l) => l.bereich === "eroeffnung").length === 2 && LEKTIONEN.filter((l) => !l.uebung).map((l) => l.id).join() === "spiess");
+  r.check("Index: sieben Lektionen im Mittelspiel (Spieß ohne Übung), acht im Endspiel und zwei in der Eröffnung", LEKTIONEN.filter((l) => l.bereich === "mittelspiel").length === 7 && LEKTIONEN.filter((l) => l.bereich === "endspiel").length === 8 && LEKTIONEN.filter((l) => l.bereich === "eroeffnung").length === 2 && LEKTIONEN.filter((l) => !l.uebung && l.bereich === "mittelspiel").map((l) => l.id).join() === "spiess");
 
   // ---- Gabel Schritt für Schritt ----
   await page.goto(url + "index.html#/lernen/lektion/gabel");
@@ -95,12 +95,13 @@ const lernstand = (page) => page.evaluate(async () => { const { store } = await 
   for (let i = 0; i < 4; i++) await page.tap("#lk-weiter");
   r.check("Spieß: keine Übung, Knopf 'Fertig' und der Hinweis", !(await page.isVisible("#lk-ueben")) && (await text(page, "lk-weiter")) === "Fertig" && /keine Übung/.test(await text(page, "lk-text")));
 
-  // ---- Jede Lektion: höchstens 5 Bildschirme, bedienbar, kein Überlauf ----
+  // ---- Jede Lektion: höchstens 5 Bildschirme (Endspiel 7), bedienbar, kein Überlauf ----
   for (const l of LEKTIONEN) {
     await page.goto(url + `index.html#/lernen/lektion/${l.id}`);
     await page.waitForSelector("#lk-inhalt:not([hidden])");
     const n = Number((await text(page, "lk-fortschritt")).match(/von (\d)/)[1]);
-    let ok = n <= 5 && n >= 4;
+    const maxN = l.bereich === "endspiel" ? 7 : 5;
+    let ok = n <= maxN && n >= 4;
     for (let i = 1; i < n; i++) {
       ok = ok && !(await ueberlauf(page)) && (await klein(page)).length === 0;
       await page.tap("#lk-weiter");
@@ -136,7 +137,7 @@ const lernstand = (page) => page.evaluate(async () => { const { store } = await 
   await page.goto(url + "index.html#/lernen/endspiel");
   await page.waitForSelector("#bereich-schritte .schritt");
   const endReihe = await page.evaluate(() => [...document.querySelectorAll("#bereich-schritte .schritt span:first-child")].map((x) => x.textContent));
-  r.check("Endspiel: Dame (Lektion, Übung), Turm (Lektion, Übung), Opposition (Lektion, Übung), Endspiel-Rätsel", endReihe.join("|") === "Dame und König gegen König, Lektion|Dame und König gegen König, Übung|Turm und König gegen König, Lektion|Turm und König gegen König, Übung|König und Bauer gegen König: Opposition, Lektion|König und Bauer gegen König: Opposition, Übung|Endspiel-Rätsel, Übung", endReihe.join("|"));
+  r.check("Endspiel: Dame (Überblick, Kasten, Matt und Patt, Übung), Turm (Überblick, Abschneiden, Zurückdrängen, Matt am Rand, Übung), Opposition (Lektion, Übung), Endspiel-Rätsel", endReihe.join("|") === "Dame: Überblick, Lektion|Dame: Der Kasten, Lektion|Dame: Matt setzen und Patt vermeiden, Lektion|Dame: Matt setzen und Patt vermeiden, Übung|Turm: Überblick, Lektion|Turm: Den König abschneiden, Lektion|Turm: Zurückdrängen, Lektion|Turm: Das Matt am Rand, Lektion|Turm: Das Matt am Rand, Übung|König und Bauer gegen König: Opposition, Lektion|König und Bauer gegen König: Opposition, Übung|Endspiel-Rätsel, Übung", endReihe.join("|"));
   await page.goto(url + "index.html#/lernen/lektion/dame-gegen-koenig");
   await page.waitForSelector("#lk-inhalt:not([hidden])");
   r.check("Lektion Dame: Zurück-Pfeil zum Endspiel, Reiter Lernen", (await page.getAttribute("#btn-zurueck", "href")) === "#/lernen/endspiel" && (await page.getAttribute("#tab-lernen", "aria-current")) === "page");
@@ -145,9 +146,10 @@ const lernstand = (page) => page.evaluate(async () => { const { store } = await 
   await tapMove(page, "f1", "f8", "white", "#lk-board");
   await page.waitForTimeout(500);
   r.check("Dame, Aufgabe: Df8 setzt Matt, 'Richtig.'", /^Richtig\./.test(await text(page, "lk-meldung")), await text(page, "lk-meldung"));
-  await page.tap("#lk-weiter");
-  await page.tap("#lk-weiter");
-  r.check("Dame, Ende: 'Üben' führt zu den Grundmatts (vorhandene Übung)", (await text(page, "lk-ueben")) === "Üben");
+  await page.goto(url + "index.html#/lernen/lektion/dame-matt-patt");
+  await page.waitForSelector("#lk-inhalt:not([hidden])");
+  for (let i = 0; i < 6; i++) await page.tap("#lk-weiter");
+  r.check("Dame, Matt und Patt, Ende: 'Üben' führt zu den Grundmatts (vorhandene Übung)", (await text(page, "lk-fortschritt")) === "Bildschirm 7 von 7" && (await text(page, "lk-ueben")) === "Üben");
   await page.tap("#lk-ueben");
   await page.waitForTimeout(500);
   r.check("'Üben' öffnet Lernen > Endspiel > Grundmatts üben", (await page.evaluate(() => location.hash)) === "#/lernen/endspiel/grundmatt" && await page.evaluate(() => !document.getElementById("sp-grundmatt").hidden));
@@ -165,6 +167,7 @@ const lernstand = (page) => page.evaluate(async () => { const { store } = await 
   await tapMove(page, "f5", "e5", "white", "#lk-board");
   await page.waitForTimeout(500);
   r.check("Opposition, Aufgabe: Ke5 ist richtig", /^Richtig\./.test(await text(page, "lk-meldung")));
+  await page.tap("#lk-weiter");
   await page.tap("#lk-weiter");
   await page.tap("#lk-weiter");
   await page.tap("#lk-ueben");

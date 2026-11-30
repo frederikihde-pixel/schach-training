@@ -1,0 +1,115 @@
+{
+ "id": "turm-zurueckdraengen",
+ "bereich": "endspiel",
+ "titel": "Turm: Zurückdrängen",
+ "thema": null,
+ "uebung": false,
+ "uebungsart": "grundmatt-turm",
+ "bildschirme": [
+  {
+   "art": "idee",
+   "text": [
+    "Schritt 2: Führe deinen König heran, bis die Könige in Opposition stehen.",
+    "Schritt 3: Gib Schach aus der Ferne, dann muss der König eine Reihe zurück.",
+    "Schritt 4: Fehlt die Opposition, mache einen Wartezug mit dem Turm."
+   ]
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 0
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 1
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 2,
+   "aufgabe": "Du bist dran. Führe deinen König in die Opposition."
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 3,
+   "aufgabe": "Du bist dran. Gib Schach aus der Ferne."
+  },
+  {
+   "art": "merksatz",
+   "text": "Bringe die Könige in Opposition, gib Schach aus der Ferne, und warte, wenn die Opposition fehlt."
+  },
+  {
+   "art": "ende",
+   "uebung": false
+  }
+ ],
+ "beispiele": [
+  {
+   "fen": "8/5k2/8/2R2K2/8/8/8/8 w - - 0 1",
+   "zug": "c5c7",
+   "behauptung": [
+    {
+     "art": "fernschach"
+    }
+   ],
+   "markiert": [
+    "c7",
+    "f5",
+    "f7"
+   ],
+   "erklaerung": "Der Turm geht nach c7 und gibt Schach aus der Ferne. Der König muss eine Reihe zurück, weg von deinem König."
+  },
+  {
+   "fen": "8/6k1/8/6K1/8/7R/8/8 w - - 0 1",
+   "zug": "h3f3",
+   "behauptung": [
+    {
+     "art": "opposition",
+     "figur": "r",
+     "warten": true
+    }
+   ],
+   "markiert": [
+    "g5",
+    "g7"
+   ],
+   "erklaerung": "Die Könige stehen sich mit einem Feld dazwischen gegenüber, aber du bist am Zug. Der Turm wartet auf f3, und jetzt muss der Gegner ziehen.",
+   "mattIn": 4
+  },
+  {
+   "fen": "8/8/k2K4/8/8/7R/8/8 w - - 0 1",
+   "zug": "d6c6",
+   "behauptung": [
+    {
+     "art": "opposition"
+    }
+   ],
+   "markiert": [
+    "a6",
+    "c6"
+   ],
+   "erklaerung": "Der König geht nach c6. Zwischen den Königen liegt ein Feld, und der Gegner ist am Zug.",
+   "mattIn": 3,
+   "richtig": [
+    "d6c6"
+   ]
+  },
+  {
+   "fen": "8/8/8/8/4K3/1R6/4k3/8 w - - 0 1",
+   "zug": "b3b2",
+   "behauptung": [
+    {
+     "art": "fernschach"
+    }
+   ],
+   "markiert": [
+    "b2",
+    "e2",
+    "e4"
+   ],
+   "erklaerung": "Der Turm geht nach b2 und gibt Schach aus der Ferne. Der König muss auf die erste Reihe.",
+   "mattIn": 7,
+   "richtig": [
+    "b3b2"
+   ]
+  }
+ ]
+}

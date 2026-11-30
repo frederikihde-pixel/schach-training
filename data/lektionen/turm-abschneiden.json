@@ -1,0 +1,96 @@
+{
+ "id": "turm-abschneiden",
+ "bereich": "endspiel",
+ "titel": "Turm: Den König abschneiden",
+ "thema": null,
+ "uebung": false,
+ "uebungsart": "grundmatt-turm",
+ "bildschirme": [
+  {
+   "art": "idee",
+   "text": [
+    "Schritt 1: Schneide den gegnerischen König ab.",
+    "Der Turm sperrt ihm eine ganze Reihe oder Linie.",
+    "Er steht so, dass der König ihn nicht schlagen kann."
+   ]
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 0
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 1,
+   "aufgabe": "Du bist dran. Schneide den König ab."
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 2,
+   "aufgabe": "Du bist dran. Schneide den König ab."
+  },
+  {
+   "art": "merksatz",
+   "text": "Der Turm sperrt eine Reihe oder Linie und steht dabei außer Reichweite des Königs."
+  },
+  {
+   "art": "ende",
+   "uebung": false
+  }
+ ],
+ "beispiele": [
+  {
+   "fen": "K7/8/k7/8/2R5/8/8/8 w - - 0 1",
+   "zug": "c4b4",
+   "behauptung": [
+    {
+     "art": "turm_sicher",
+     "linie": "reihe"
+    }
+   ],
+   "markiert": [
+    "a6",
+    "b4"
+   ],
+   "erklaerung": "Der Turm geht nach b4 und sperrt die vierte Reihe. Der König auf a6 kann sie nicht überschreiten und den Turm nicht schlagen.",
+   "mattIn": 10
+  },
+  {
+   "fen": "8/8/8/k7/8/3K4/7R/8 w - - 0 1",
+   "zug": "h2b2",
+   "behauptung": [
+    {
+     "art": "turm_sicher",
+     "linie": "reihe"
+    }
+   ],
+   "markiert": [
+    "a5",
+    "b2"
+   ],
+   "erklaerung": "Der Turm geht nach b2 und sperrt die zweite Reihe. Der König auf a5 kann sie nicht überschreiten.",
+   "mattIn": 7,
+   "richtig": [
+    "h2b2"
+   ]
+  },
+  {
+   "fen": "8/4R2K/8/7k/8/8/8/8 w - - 0 1",
+   "zug": "e7g7",
+   "behauptung": [
+    {
+     "art": "turm_sicher",
+     "linie": "reihe"
+    }
+   ],
+   "markiert": [
+    "g7",
+    "h5"
+   ],
+   "erklaerung": "Der Turm geht nach g7 und sperrt die siebte Reihe. Der König auf h5 kann sie nicht überschreiten und den Turm nicht schlagen.",
+   "mattIn": 7,
+   "richtig": [
+    "e7g7"
+   ]
+  }
+ ]
+}

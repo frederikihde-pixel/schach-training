@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "hinweis": "Die Schritte der Methode für Dame oder Turm und König gegen König. Dieselben Schritte stehen in den Endspiel-Lektionen; die Beispiele dort sind maschinell geprüft.",
+ "dame": {
+  "titel": "Dame und König gegen König",
+  "schritte": [
+   "Stelle die Dame einen Springerzug vom gegnerischen König entfernt auf. Er sitzt jetzt in einem Kasten.",
+   "Verkleinere den Kasten Zug für Zug. Die Dame bleibt dabei im Springerabstand.",
+   "Führe deinen König heran, bis er dem gegnerischen König nahe steht.",
+   "Setze Matt am Rand, gedeckt von deinem König. Achte darauf, dass der Gegner noch einen Zug hat, sonst ist es Patt."
+  ]
+ },
+ "turm": {
+  "titel": "Turm und König gegen König",
+  "schritte": [
+   "Schneide den König ab: Der Turm sperrt ihm eine ganze Reihe oder Linie. Der Turm steht so, dass der König ihn nicht schlagen kann.",
+   "Führe deinen König heran, bis die Könige in Opposition stehen: ein Feld dazwischen, und der Gegner ist am Zug.",
+   "Gib mit dem Turm Schach aus der Ferne, auf der Reihe des gegnerischen Königs. Er muss eine Reihe zurück.",
+   "Wiederhole die Schritte 2 und 3 bis zum Rand. Fehlt die Opposition, mache einen Wartezug mit dem Turm entlang der Linie.",
+   "Setze Matt am Rand: Der Turm gibt Schach von der Seite, und dein König steht dem gegnerischen König gegenüber."
+  ]
+ }
+}

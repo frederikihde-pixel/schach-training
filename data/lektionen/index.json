@@ -61,7 +61,25 @@
    "id": "dame-gegen-koenig",
    "datei": "dame-gegen-koenig.json",
    "bereich": "endspiel",
-   "titel": "Dame und König gegen König",
+   "titel": "Dame: Überblick",
+   "thema": null,
+   "uebung": false,
+   "uebungsart": "grundmatt-dame"
+  },
+  {
+   "id": "dame-kasten",
+   "datei": "dame-kasten.json",
+   "bereich": "endspiel",
+   "titel": "Dame: Der Kasten",
+   "thema": null,
+   "uebung": false,
+   "uebungsart": "grundmatt-dame"
+  },
+  {
+   "id": "dame-matt-patt",
+   "datei": "dame-matt-patt.json",
+   "bereich": "endspiel",
+   "titel": "Dame: Matt setzen und Patt vermeiden",
    "thema": null,
    "uebung": true,
    "uebungsart": "grundmatt-dame"
@@ -70,7 +88,34 @@
    "id": "turm-gegen-koenig",
    "datei": "turm-gegen-koenig.json",
    "bereich": "endspiel",
-   "titel": "Turm und König gegen König",
+   "titel": "Turm: Überblick",
+   "thema": null,
+   "uebung": false,
+   "uebungsart": "grundmatt-turm"
+  },
+  {
+   "id": "turm-abschneiden",
+   "datei": "turm-abschneiden.json",
+   "bereich": "endspiel",
+   "titel": "Turm: Den König abschneiden",
+   "thema": null,
+   "uebung": false,
+   "uebungsart": "grundmatt-turm"
+  },
+  {
+   "id": "turm-zurueckdraengen",
+   "datei": "turm-zurueckdraengen.json",
+   "bereich": "endspiel",
+   "titel": "Turm: Zurückdrängen",
+   "thema": null,
+   "uebung": false,
+   "uebungsart": "grundmatt-turm"
+  },
+  {
+   "id": "turm-matt-am-rand",
+   "datei": "turm-matt-am-rand.json",
+   "bereich": "endspiel",
+   "titel": "Turm: Das Matt am Rand",
    "thema": null,
    "uebung": true,
    "uebungsart": "grundmatt-turm"

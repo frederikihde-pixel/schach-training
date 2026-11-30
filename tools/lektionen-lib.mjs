@@ -6,7 +6,10 @@ import { zielDesZuges } from "../js/eroeffnung.js";
 export const BEREICHE = ["eroeffnung", "mittelspiel", "endspiel"];
 export const BILDSCHIRM_ARTEN = ["idee", "beispiel", "aufgabe", "merksatz", "ende"];
 export const MAX_BILDSCHIRME = 5;
-export const BEHAUPTUNGEN = ["matt_in_1", "matt_in_2", "ungedeckt", "gabel", "fesselung", "spiess", "abzugsangriff", "opposition", "ziel"];
+// Endspiel-Lektionen dürfen länger sein (Methode in mehreren Schritten, mindestens zwei Aufgaben).
+export const MAX_BILDSCHIRME_ENDSPIEL = 7;
+export const maxBildschirme = (bereich) => (bereich === "endspiel" ? MAX_BILDSCHIRME_ENDSPIEL : MAX_BILDSCHIRME);
+export const BEHAUPTUNGEN = ["matt_in_1", "matt_in_2", "ungedeckt", "gabel", "fesselung", "spiess", "abzugsangriff", "opposition", "ziel", "kasten", "turm_sicher", "fernschach", "kein_patt", "koenig_naeher", "gedeckt"];
 // Anerkannte Figurenwerte; der König zählt hier wie "unendlich" (nur für Vergleiche bei Fesselung und Spieß).
 const WERT = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 
@@ -35,6 +38,36 @@ export function dazwischen(a, b) {
     r += sr;
   }
   return { felder, art: gerade ? "gerade" : "diagonal" };
+}
+
+// Größe des Kastens des Königs der Gegenseite: Felder, in die er (über Königsschritte) gelangen kann, ohne ein von der Seite `farbe` angegriffenes oder
+// besetztes Feld zu betreten; sein eigenes Feld zählt mit. Der König wird für die Rechnung vom Brett genommen (er verdeckt sonst die Linie der Dame).
+export function kastenGroesse(chess, farbe) {
+  const er = gegner(farbe);
+  const kingFeld = koenigFeld(chess, er);
+  const c = new Chess(chess.fen());
+  c.remove(kingFeld);
+  const gesehen = new Set([kingFeld]);
+  const schlange = [kingFeld];
+  while (schlange.length) {
+    const f = schlange.shift();
+    for (let dc = -1; dc <= 1; dc++) {
+      for (let dr = -1; dr <= 1; dr++) {
+        if (!dc && !dr) continue;
+        const sc = spalte(f) + dc;
+        const sr = reihe(f) + dr;
+        if (sc < 0 || sc > 7 || sr < 0 || sr > 7) continue;
+        const n = feld(sc, sr);
+        if (gesehen.has(n)) continue;
+        const besetzt = c.get(n);
+        if (besetzt && besetzt.color === farbe) continue;
+        if (c.attackers(n, farbe).length) continue;
+        gesehen.add(n);
+        schlange.push(n);
+      }
+    }
+  }
+  return gesehen.size;
 }
 
 function laeuferArt(typ, linie) {
@@ -73,8 +106,22 @@ function hatMatt1(chess) {
 
 // ---------- Behauptungen ----------
 
+// Eine Behauptung (Objekt) oder mehrere zugleich (Liste: alle müssen stimmen; die betroffenen Felder werden vereinigt).
 // Ergebnis: { ok, fehler: [Text], felder: [Felder der betroffenen Figuren] }
 export function pruefeBehauptung(fen, uci, b) {
+  if (Array.isArray(b)) {
+    if (!b.length) return { ok: false, fehler: ["Die Liste der Behauptungen ist leer."], felder: [] };
+    const alle = b.map((x) => pruefeBehauptung(fen, uci, x));
+    const fehler = alle.flatMap((r) => r.fehler);
+    return { ok: fehler.length === 0, fehler, felder: [...new Set(alle.flatMap((r) => r.felder))].sort() };
+  }
+  return pruefeEinzeln(fen, uci, b);
+}
+
+// Die Arten der Behauptungen eines Beispiels (Objekt oder Liste).
+export const behauptungsArten = (ex) => (Array.isArray(ex.behauptung) ? ex.behauptung : [ex.behauptung]).filter(Boolean).map((x) => x.art);
+
+function pruefeEinzeln(fen, uci, b) {
   const fehler = [];
   const ergebnis = (felder = []) => ({ ok: fehler.length === 0, fehler, felder: [...new Set(felder)].sort() });
   if (!b || typeof b !== "object" || !BEHAUPTUNGEN.includes(b.art)) {
@@ -108,13 +155,104 @@ export function pruefeBehauptung(fen, uci, b) {
     }
     case "opposition": {
       // Nach dem Zug stehen die Könige auf derselben Linie (Reihe oder Spalte) mit genau einem Feld dazwischen, und der Gegner ist am Zug:
-      // Der ziehende Spieler hat die Opposition.
+      // Der ziehende Spieler hat die Opposition. Standard: Sie entsteht durch einen Königszug. Mit figur "r" entsteht sie durch einen Wartezug
+      // des Turms (er zieht entlang seiner Reihe oder Linie und ändert dabei nichts an den Königen).
       const k1 = koenigFeld(nachher, ich);
       const k2 = koenigFeld(nachher, er);
       const linie = dazwischen(k1, k2);
       if (!linie || linie.art !== "gerade" || linie.felder.length !== 1) fehler.push("Die Könige stehen sich nicht mit genau einem Feld Abstand auf einer Reihe oder Linie gegenüber.");
-      if (zug.piece !== "k") fehler.push("Die Opposition entsteht hier durch einen Königszug.");
+      const figur = b.figur || "k";
+      if (zug.piece !== figur) fehler.push(figur === "k" ? "Die Opposition entsteht hier durch einen Königszug." : "Die Opposition entsteht hier durch einen Zug des Turms.");
+      if (figur === "r" && b.warten && !(zug.from[0] === zug.to[0] || zug.from[1] === zug.to[1])) fehler.push("Ein Wartezug des Turms geht entlang derselben Reihe oder Linie.");
       return ergebnis([k1, k2]);
+    }
+    case "kasten": {
+      // Dame im Springerabstand zum gegnerischen König; der Kasten (die Felder, in die der König noch gelangen kann) ist nach dem Zug kleiner.
+      const bk = koenigFeld(nachher, er);
+      if (zug.piece !== "q") fehler.push("Der Zug muss ein Damenzug sein.");
+      const dc = Math.abs(spalte(zug.to) - spalte(bk));
+      const dr = Math.abs(reihe(zug.to) - reihe(bk));
+      if (!((dc === 1 && dr === 2) || (dc === 2 && dr === 1))) fehler.push("Die Dame steht nicht im Springerabstand zum gegnerischen König.");
+      const vor = kastenGroesse(vorher, ich);
+      const nach = kastenGroesse(nachher, ich);
+      if (!(nach < vor)) fehler.push(`Der Kasten wird nicht kleiner (${vor} Felder davor, ${nach} danach).`);
+      if (Number.isInteger(b.vorher) && b.vorher !== vor) fehler.push(`Der Kasten hatte vorher ${vor} Felder, nicht ${b.vorher}.`);
+      if (Number.isInteger(b.nachher) && b.nachher !== nach) fehler.push(`Der Kasten hat nachher ${nach} Felder, nicht ${b.nachher}.`);
+      return ergebnis([zug.to, bk]);
+    }
+    case "turm_sicher": {
+      // Der Turm sperrt dem König eine ganze Reihe oder Linie (jedes Feld davon wird vom Turm angegriffen oder ist von einer weißen Figur besetzt),
+      // der König steht nicht im Schach, und der König kann den Turm nicht schlagen.
+      const feldT = zug.to;
+      const t = stuck(nachher, feldT);
+      const bk = koenigFeld(nachher, er);
+      if (zug.piece !== "r" || !t) fehler.push("Der Zug muss ein Turmzug sein.");
+      else {
+        if (nachher.isCheck()) fehler.push("Der König steht im Schach; hier geht es um das Abschneiden ohne Schach.");
+        const reiheOderLinie = b.linie === "linie" ? "linie" : "reihe";
+        const felder = [];
+        for (let i = 0; i < 8; i++) felder.push(reiheOderLinie === "reihe" ? feld(i, reihe(feldT)) : feld(spalte(feldT), i));
+        const ohneKoenig = new Chess(fen);
+        ohneKoenig.move({ from: zug.from, to: zug.to, promotion: zug.promotion });
+        ohneKoenig.remove(bk);
+        for (const f of felder) {
+          if (f === feldT) continue;
+          const besetzt = ohneKoenig.get(f);
+          if (besetzt && besetzt.color === ich) continue;
+          if (!ohneKoenig.attackers(f, ich).includes(feldT)) fehler.push(`Das Feld ${f} auf der ${reiheOderLinie === "reihe" ? "Reihe" : "Linie"} des Turms ist nicht gesperrt.`);
+        }
+        const kaennteSchlagen = nachher.moves({ verbose: true }).some((m) => m.piece === "k" && m.to === feldT);
+        if (kaennteSchlagen) fehler.push("Der gegnerische König kann den Turm schlagen.");
+        if (reiheOderLinie === "reihe" ? reihe(bk) === reihe(feldT) : spalte(bk) === spalte(feldT)) fehler.push("Der König steht auf der Reihe beziehungsweise Linie des Turms.");
+      }
+      return ergebnis([feldT, bk]);
+    }
+    case "fernschach": {
+      // Der Turm gibt Schach aus der Ferne (mindestens zwei Felder dazwischen); jeder erlaubte Königszug geht danach von unserem König weg (eine Reihe
+      // oder Linie zurück).
+      const bk = koenigFeld(nachher, er);
+      const wk = koenigFeld(nachher, ich);
+      if (zug.piece !== "r") fehler.push("Der Zug muss ein Turmzug sein.");
+      if (!nachher.isCheck()) fehler.push("Der Zug gibt kein Schach.");
+      const l = dazwischen(zug.to, bk);
+      if (!l || l.art !== "gerade") fehler.push("Der Turm und der König stehen nicht auf einer Reihe oder Linie.");
+      else {
+        if (l.felder.length < 2) fehler.push("Das Schach kommt nicht aus der Ferne (weniger als zwei Felder zwischen Turm und König).");
+        const entlangReihe = reihe(zug.to) === reihe(bk);
+        const abstand = (f) => (entlangReihe ? Math.abs(reihe(f) - reihe(wk)) : Math.abs(spalte(f) - spalte(wk)));
+        const antworten = nachher.moves({ verbose: true });
+        if (!antworten.length) fehler.push("Der Zug setzt matt (kein Zurückdrängen).");
+        for (const m of antworten) {
+          if (m.piece !== "k") fehler.push(`Gegen das Schach gibt es auch den Zug ${m.san}.`);
+          else if (!(abstand(m.to) > abstand(bk))) fehler.push(`Der König könnte nach ${m.to} gehen und wäre dann nicht weiter von deinem König entfernt.`);
+        }
+      }
+      return ergebnis([zug.to, bk, wk]);
+    }
+    case "koenig_naeher": {
+      // Der eigene König rückt näher an den gegnerischen König heran (Abstand in Königsschritten wird kleiner).
+      const bk = koenigFeld(nachher, er);
+      const abstand = (a, c) => Math.max(Math.abs(spalte(a) - spalte(c)), Math.abs(reihe(a) - reihe(c)));
+      if (zug.piece !== "k") fehler.push("Der Zug muss ein Königszug sein.");
+      else if (!(abstand(zug.to, bk) < abstand(zug.from, bk))) fehler.push(`Der König kommt nicht näher (Abstand ${abstand(zug.from, bk)}, danach ${abstand(zug.to, bk)}).`);
+      return ergebnis([zug.to, bk]);
+    }
+    case "gedeckt": {
+      // Die Figur auf `feld` (Standard: das Zielfeld des Zuges) ist von einer anderen Figur derselben Farbe gedeckt.
+      const f = b.feld || zug.to;
+      const p = stuck(nachher, f);
+      if (!p || p.color !== ich) fehler.push(`Auf ${f} steht keine Figur des ziehenden Spielers.`);
+      const decker = p ? nachher.attackers(f, ich).filter((x) => x !== f) : [];
+      if (p && !decker.length) fehler.push(`Die Figur auf ${f} ist nicht gedeckt.`);
+      return ergebnis([f, ...decker]);
+    }
+    case "kein_patt": {
+      // Nach dem Zug ist es kein Patt; mit fluchtfelder wird geprüft, wie viele Züge der Gegner noch hat.
+      const bk = koenigFeld(nachher, er);
+      if (nachher.isStalemate()) fehler.push("Der Zug setzt den Gegner patt.");
+      const zahl = nachher.moves().length;
+      if (Number.isInteger(b.fluchtfelder) && b.fluchtfelder !== zahl) fehler.push(`Der Gegner hat nach dem Zug ${zahl} legale Züge, nicht ${b.fluchtfelder}.`);
+      return ergebnis([bk, zug.to]);
     }
     case "matt_in_2": {
       if (nachher.isCheckmate()) fehler.push("Der Zug setzt sofort matt (Matt in 1, nicht Matt in 2).");
@@ -252,14 +390,19 @@ export function pruefeAufbau(l) {
     return f;
   }
   const n = l.bildschirme.length;
-  if (n < 1 || n > MAX_BILDSCHIRME) add(`Eine Lektion hat 1 bis ${MAX_BILDSCHIRME} Bildschirme, diese hat ${n}.`);
+  const grenze = maxBildschirme(l.bereich);
+  if (n < 1 || n > grenze) add(`Eine Lektion im Bereich ${l.bereich} hat 1 bis ${grenze} Bildschirme, diese hat ${n}.`);
   const arten = l.bildschirme.map((b) => b && b.art);
   arten.forEach((a) => {
     if (!BILDSCHIRM_ARTEN.includes(a)) add(`Unbekannte Art eines Bildschirms: "${a}".`);
   });
-  // Reihenfolge: idee, beispiel, aufgabe, merksatz, ende (Teilmenge in dieser Reihenfolge, jede Art höchstens einmal).
+  // Reihenfolge: idee, beispiel, aufgabe, merksatz, ende (Teilmenge in dieser Reihenfolge). Beispiel und Aufgabe dürfen mehrfach vorkommen,
+  // Idee, Merksatz und Ende höchstens einmal.
   const rang = arten.map((a) => BILDSCHIRM_ARTEN.indexOf(a));
-  for (let i = 1; i < rang.length; i++) if (rang[i] <= rang[i - 1]) add("Die Bildschirme müssen in der Reihenfolge Idee, Beispiel, Aufgabe, Merksatz, Ende stehen, jeder höchstens einmal.");
+  for (let i = 1; i < rang.length; i++) {
+    const wiederholbar = arten[i] === "beispiel" || arten[i] === "aufgabe";
+    if (rang[i] < rang[i - 1] || (rang[i] === rang[i - 1] && !wiederholbar)) add("Die Bildschirme müssen in der Reihenfolge Idee, Beispiel, Aufgabe, Merksatz, Ende stehen; nur Beispiel und Aufgabe dürfen mehrfach vorkommen.");
+  }
   if (arten[arten.length - 1] !== "ende") add('Der letzte Bildschirm muss "ende" sein.');
   if (!arten.includes("idee") || !arten.includes("merksatz")) add("Idee und Merksatz dürfen nicht fehlen.");
   const bsp = Array.isArray(l.beispiele) ? l.beispiele : [];
@@ -278,6 +421,17 @@ export function pruefeAufbau(l) {
       else if (b.art === "aufgabe" && (!Array.isArray(ex.richtig) || !ex.richtig.length)) add(`Beispiel ${b.beispiel} wird als Aufgabe benutzt und braucht "richtig" (alle guten Züge).`);
     }
     if (b.art === "ende" && typeof l.uebung === "boolean" && b.uebung !== l.uebung) add('"ende.uebung" muss mit "uebung" der Lektion übereinstimmen.');
+  }
+  // Endspiel: mindestens zwei Aufgaben. Methoden-Lektionen zu Dame oder Turm (Übungsart grundmatt-...): jede Aufgabe nennt die Länge des schnellsten
+  // Matts ("mattIn"), und die Aufgaben werden nicht leichter (die Länge wird nicht kürzer).
+  if (l.bereich === "endspiel") {
+    const aufgaben = l.bildschirme.filter((b) => b && b.art === "aufgabe");
+    if (aufgaben.length < 2) add(`Eine Endspiel-Lektion hat mindestens zwei Aufgaben, diese hat ${aufgaben.length}.`);
+    if (typeof l.uebungsart === "string" && l.uebungsart.startsWith("grundmatt-")) {
+      const laengen = aufgaben.map((b) => (bsp[b.beispiel] || {}).mattIn);
+      if (laengen.some((x) => !Number.isInteger(x) || x < 1)) add('Jede Aufgabe einer Grundmatt-Lektion braucht "mattIn" (Länge des schnellsten Matts, mindestens 1).');
+      else for (let i = 1; i < laengen.length; i++) if (laengen[i] < laengen[i - 1]) add(`Die Aufgaben werden leichter statt schwerer: Matt in ${laengen[i - 1]}, danach Matt in ${laengen[i]}.`);
+    }
   }
   bsp.forEach((ex, i) => {
     const wo = `Beispiel ${i}`;
@@ -311,6 +465,16 @@ export function pruefeBeispieleOhneEngine(l) {
   return (l.beispiele || []).map((ex, index) => {
     const r = pruefeBehauptung(ex.fen, ex.zug, ex.behauptung);
     const fehler = [...r.fehler];
+    // pattZug (optional): Ein anderer Zug dieser Stellung, der den Gegner patt setzt; die Erklärung darf ihn als Warnung nennen.
+    if (ex.pattZug !== undefined) {
+      try {
+        const patt = spiele(ex.fen, ex.pattZug);
+        if (!patt.chess.isStalemate()) fehler.push(`Der Zug ${ex.pattZug} setzt nicht patt.`);
+        if (ex.pattZug === ex.zug) fehler.push("pattZug und zug sind derselbe Zug.");
+      } catch (e) {
+        fehler.push(`pattZug ${ex.pattZug} ist nicht legal.`);
+      }
+    }
     if (r.ok) {
       const soll = r.felder.join(",");
       const ist = [...new Set(ex.markiert || [])].sort().join(",");

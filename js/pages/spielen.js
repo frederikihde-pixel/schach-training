@@ -182,7 +182,31 @@ function vorteilEvents() {
 function zeigeGrundmatt() {
   zeige("sp-grundmatt");
   $("gm-optionen").open = false;
+  $("gm-methode").open = false; // Standard: zu (die Methode ist beim ersten Versuch nicht zwingend)
   fuelleStellungen();
+}
+
+// Methode-Karte: die Schritte der gewählten Figur als nummerierte Liste (data/lektionen/methode.json, dieselben Schritte wie in den Lektionen).
+let methoden = null;
+function ladeMethoden() {
+  methoden ||= fetch("data/lektionen/methode.json")
+    .then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    })
+    .catch(() => {
+      methoden = null;
+      return null;
+    });
+  return methoden;
+}
+
+async function zeigeMethode(art) {
+  const m = await ladeMethoden();
+  const liste = $("gm-methode-liste");
+  const schritte = m && m[art] ? m[art].schritte : [];
+  liste.replaceChildren(...schritte.map((text) => Object.assign(document.createElement("li"), { textContent: text })));
+  $("gm-methode").hidden = schritte.length === 0;
 }
 
 function gezaehlteStellungen(art) {
@@ -199,6 +223,7 @@ function fuelleStellungen() {
   sel.add(new Option(`Nächste Stellung (Nr. ${naechste + 1})`, "auto"));
   GRUNDMATT[art].stellungen.forEach((_, i) => sel.add(new Option(`Stellung ${i + 1}${gezaehlt[i] ? ` (${gezaehlt[i]}x geübt)` : ""}`, String(i))));
   $("gm-info").textContent = `${GRUNDMATT[art].name}: in höchstens ${GRUNDMATT[art].referenz} Zügen erzwingbar.`;
+  zeigeMethode(art);
 }
 
 function grundmattEvents() {

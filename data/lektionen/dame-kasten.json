@@ -1,0 +1,119 @@
+{
+ "id": "dame-kasten",
+ "bereich": "endspiel",
+ "titel": "Dame: Der Kasten",
+ "thema": null,
+ "uebung": false,
+ "uebungsart": "grundmatt-dame",
+ "bildschirme": [
+  {
+   "art": "idee",
+   "text": [
+    "Der Kasten ist der Raum, in dem der gegnerische König noch laufen kann.",
+    "Steht die Dame einen Springerzug entfernt (Springerabstand), kann der König sie nicht schlagen, und der Kasten wird kleiner.",
+    "Das sind die Schritte 1 und 2 der Methode."
+   ]
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 0
+  },
+  {
+   "art": "beispiel",
+   "beispiel": 1
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 2,
+   "aufgabe": "Du bist dran. Verkleinere den Kasten im Springerabstand."
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 3,
+   "aufgabe": "Du bist dran. Verkleinere den Kasten im Springerabstand."
+  },
+  {
+   "art": "merksatz",
+   "text": "Stelle die Dame im Springerabstand auf, dann wird der Kasten Zug für Zug kleiner."
+  },
+  {
+   "art": "ende",
+   "uebung": false
+  }
+ ],
+ "beispiele": [
+  {
+   "fen": "8/8/5Q2/8/8/8/7K/3k4 w - - 0 1",
+   "zug": "f6b2",
+   "behauptung": [
+    {
+     "art": "kasten",
+     "vorher": 20,
+     "nachher": 3
+    }
+   ],
+   "markiert": [
+    "b2",
+    "d1"
+   ],
+   "erklaerung": "Die Dame geht nach b2, einen Springerzug vom König auf d1 entfernt. Der Kasten sinkt von 20 auf 3 Felder.",
+   "mattIn": 4
+  },
+  {
+   "fen": "5K2/2k5/8/8/4Q3/8/8/8 w - - 0 1",
+   "zug": "e4d5",
+   "behauptung": [
+    {
+     "art": "kasten",
+     "vorher": 12,
+     "nachher": 6
+    }
+   ],
+   "markiert": [
+    "c7",
+    "d5"
+   ],
+   "erklaerung": "Die Dame geht nach d5, wieder einen Springerzug vom König auf c7 entfernt. Der Kasten sinkt von 12 auf 6 Felder."
+  },
+  {
+   "fen": "5Q2/8/8/8/k7/8/8/2K5 w - - 0 1",
+   "zug": "f8c5",
+   "behauptung": [
+    {
+     "art": "kasten",
+     "vorher": 24,
+     "nachher": 4
+    }
+   ],
+   "markiert": [
+    "a4",
+    "c5"
+   ],
+   "erklaerung": "Die Dame geht nach c5, einen Springerzug vom König auf a4 entfernt. Der Kasten sinkt von 24 auf 4 Felder.",
+   "mattIn": 4,
+   "richtig": [
+    "f8c5"
+   ]
+  },
+  {
+   "fen": "Q4K2/8/1k6/8/8/8/8/8 w - - 0 1",
+   "zug": "a8d5",
+   "behauptung": [
+    {
+     "art": "kasten",
+     "vorher": 40,
+     "nachher": 6
+    }
+   ],
+   "markiert": [
+    "b6",
+    "d5"
+   ],
+   "erklaerung": "Die Dame geht nach d5, einen Springerzug vom König auf b6 entfernt. Der Kasten sinkt von 40 auf 6 Felder.",
+   "mattIn": 6,
+   "richtig": [
+    "a8d5"
+   ]
+  }
+ ]
+}

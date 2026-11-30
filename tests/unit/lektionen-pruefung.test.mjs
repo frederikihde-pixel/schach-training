@@ -223,3 +223,178 @@ test("Matt in 1: Liste 'richtig' wird aus den Regeln geprüft, nicht aus der Eng
     await eng.schliessen();
   }
 });
+
+// ---- Endspiel-Methode: Kasten, Turm abschneiden, Fernschach, Patt, Länge des Matts ----
+import { Chess } from "../../vendor/chess.js/chess.js";
+import { kastenGroesse, maxBildschirme, MAX_BILDSCHIRME_ENDSPIEL, behauptungsArten } from "../../tools/lektionen-lib.mjs";
+import { pruefeMattSchnell } from "../../tools/pruefe_lektionen.mjs";
+
+const KASTEN = "8/8/8/3k4/8/8/6K1/Q7 w - - 0 1";
+
+test("Kasten: Größe des Raums des gegnerischen Königs, Dame im Springerabstand", () => {
+  assert.equal(kastenGroesse(new Chess(KASTEN), "w"), 36);
+  assert.deepEqual(OK(KASTEN, "a1c3", { art: "kasten", vorher: 36, nachher: 20 }), ["c3", "d5"]);
+  FALSCH(KASTEN, "a1c3", { art: "kasten", vorher: 36, nachher: 21 }, /nachher 20 Felder/);
+  FALSCH(KASTEN, "a1c3", { art: "kasten", vorher: 35, nachher: 20 }, /vorher 36 Felder/);
+  FALSCH(KASTEN, "a1b2", { art: "kasten" }, /Springerabstand/);
+  FALSCH(KASTEN, "g2g3", { art: "kasten" }, /Damenzug/);
+});
+
+test("Kasten: kein Springerabstand, wenn die Dame den König nur kleiner macht, aber falsch steht (kein Zug in den Kasten, der größer wird)", () => {
+  // Dame nach e1: Abstand ist kein Springerzug.
+  FALSCH(KASTEN, "a1e1", { art: "kasten" }, /Springerabstand/);
+});
+
+test("Turm abschneiden: ganze Reihe gesperrt, kein Schach, der König kann den Turm nicht schlagen", () => {
+  const fen = "8/8/8/8/4k3/8/8/R3K3 w - - 0 1";
+  assert.deepEqual(OK(fen, "a1a3", { art: "turm_sicher", linie: "reihe" }), ["a3", "e4"]);
+  FALSCH("8/8/8/8/4k3/R7/8/4K3 w - - 0 1", "a3e3", { art: "turm_sicher", linie: "reihe" }, /schlagen/);
+  FALSCH(fen, "a1a4", { art: "turm_sicher", linie: "reihe" }, /Schach/);
+  // Linie statt Reihe: Turm auf der c-Linie sperrt die ganze c-Linie, der König steht rechts davon
+  assert.deepEqual(OK("8/8/8/8/4k3/8/8/R3K3 w - - 0 1".replace("R3K3", "2R1K3"), "c1c2", { art: "turm_sicher", linie: "linie" }), ["c2", "e4"]);
+});
+
+test("Fernschach: Schach mit mindestens zwei Feldern dazwischen, jeder Königszug geht zurück (weg von unserem König)", () => {
+  const fen = "8/8/3k4/8/3K4/8/8/7R w - - 0 1";
+  assert.deepEqual(OK(fen, "h1h6", { art: "fernschach" }), ["d4", "d6", "h6"]);
+  FALSCH("8/8/3k4/8/3K4/8/8/5R2 w - - 0 1", "f1f6", { art: "fernschach" }, /aus der Ferne/);
+  FALSCH(fen, "h1h2", { art: "fernschach" }, /kein Schach/);
+});
+
+test("Opposition mit dem Turm: Wartezug entlang der Linie ändert die Opposition nicht", () => {
+  const fen = "8/8/3k4/8/3K4/8/8/7R w - - 0 1";
+  assert.deepEqual(OK(fen, "h1h2", [{ art: "opposition", figur: "r", warten: true }]), ["d4", "d6"]);
+  FALSCH(fen, "d4e4", { art: "opposition", figur: "r" }, /Turm|Feld Abstand/);
+  FALSCH(fen, "h1h2", { art: "opposition" }, /Königszug/);
+});
+
+test("Kein Patt: Patt wird erkannt, die Zahl der Fluchtzüge wird geprüft, Matt ist kein Patt", () => {
+  FALSCH("7k/8/6K1/8/8/8/5Q2/8 w - - 0 1", "f2f7", { art: "kein_patt" }, /patt/);
+  const matt = "7k/8/5K2/8/8/8/6Q1/8 w - - 0 1";
+  assert.deepEqual(OK(matt, "g2g7", [{ art: "matt_in_1" }, { art: "kein_patt", fluchtfelder: 0 }]), ["g7", "h8"]);
+  assert.deepEqual(OK(matt, "g2g3", { art: "kein_patt", fluchtfelder: 1 }), ["g3", "h8"]);
+  FALSCH(matt, "g2g3", { art: "kein_patt", fluchtfelder: 3 }, /nicht 3/);
+});
+
+test("Mehrere Behauptungen zugleich: alle müssen stimmen, die Felder werden vereinigt", () => {
+  const fen = "8/8/3k4/8/3K4/8/8/7R w - - 0 1";
+  assert.deepEqual(behauptungsArten({ behauptung: [{ art: "fernschach" }, { art: "kein_patt" }] }), ["fernschach", "kein_patt"]);
+  assert.deepEqual(behauptungsArten({ behauptung: { art: "gabel" } }), ["gabel"]);
+  assert.deepEqual(OK(fen, "h1h6", [{ art: "fernschach" }, { art: "kein_patt", fluchtfelder: 3 }]), ["d4", "d6", "h6"]);
+  FALSCH(fen, "h1h6", [{ art: "fernschach" }, { art: "kein_patt", fluchtfelder: 2 }], /nicht 2/);
+  FALSCH(fen, "h1h6", [], /leer/);
+});
+
+test("Aufbau Endspiel: bis zu 7 Bildschirme, mehrere Beispiele und Aufgaben, mindestens zwei Aufgaben", () => {
+  assert.equal(maxBildschirme("endspiel"), MAX_BILDSCHIRME_ENDSPIEL);
+  assert.equal(maxBildschirme("mittelspiel"), 5);
+  const ex = (zug, mattIn) => ({ fen: "7k/8/5K2/8/8/8/6Q1/8 w - - 0 1", zug, behauptung: { art: "matt_in_1" }, markiert: ["g7", "h8"], erklaerung: "Die Dame setzt matt.", richtig: [zug], mattIn });
+  const l = {
+    id: "dame-test", bereich: "endspiel", titel: "Dame", thema: null, uebung: false, uebungsart: "grundmatt-dame",
+    bildschirme: [
+      { art: "idee", text: ["Erster Satz.", "Zweiter Satz."] },
+      { art: "beispiel", beispiel: 0 }, { art: "beispiel", beispiel: 1 },
+      { art: "aufgabe", beispiel: 2, aufgabe: "Du bist dran." }, { art: "aufgabe", beispiel: 3, aufgabe: "Du bist dran." },
+      { art: "merksatz", text: "Ein Satz." }, { art: "ende", uebung: false },
+    ],
+    beispiele: [ex("g2g7", 1), ex("g2g7", 1), ex("g2g7", 1), ex("g2g7", 2)],
+  };
+  assert.deepEqual(pruefeAufbau(l), []);
+  const acht = structuredClone(l);
+  acht.bildschirme.splice(3, 0, { art: "beispiel", beispiel: 0 });
+  assert.match(pruefeAufbau(acht).join(" "), /1 bis 7 Bildschirme, diese hat 8/);
+  const mittel = structuredClone(l);
+  mittel.bereich = "mittelspiel";
+  assert.match(pruefeAufbau(mittel).join(" "), /1 bis 5 Bildschirme/);
+  const eine = structuredClone(l);
+  eine.bildschirme.splice(4, 1);
+  assert.match(pruefeAufbau(eine).join(" "), /mindestens zwei Aufgaben, diese hat 1/);
+  const doppeltIdee = structuredClone(l);
+  doppeltIdee.bildschirme.splice(1, 0, { art: "idee", text: ["A.", "B."] });
+  assert.match(pruefeAufbau(doppeltIdee).join(" "), /Reihenfolge/);
+});
+
+test("Aufbau Grundmatt-Lektion: jede Aufgabe nennt 'mattIn', und die Aufgaben werden nicht leichter", () => {
+  const ex = (mattIn) => ({ fen: "7k/8/5K2/8/8/8/6Q1/8 w - - 0 1", zug: "g2g7", behauptung: { art: "matt_in_1" }, markiert: ["g7", "h8"], erklaerung: "Die Dame setzt matt.", richtig: ["g2g7"], ...(mattIn ? { mattIn } : {}) });
+  const bau = (laengen) => ({
+    id: "t", bereich: "endspiel", titel: "T", thema: null, uebung: false, uebungsart: "grundmatt-turm",
+    bildschirme: [{ art: "idee", text: ["A.", "B."] }, ...laengen.map((_, i) => ({ art: "aufgabe", beispiel: i, aufgabe: "Du bist dran." })), { art: "merksatz", text: "Satz." }, { art: "ende", uebung: false }],
+    beispiele: laengen.map((n) => ex(n)),
+  });
+  assert.deepEqual(pruefeAufbau(bau([1, 2, 2, 4])), []);
+  assert.match(pruefeAufbau(bau([3, 2])).join(" "), /leichter statt schwerer: Matt in 3, danach Matt in 2/);
+  assert.match(pruefeAufbau(bau([1, null])).join(" "), /braucht "mattIn"/);
+});
+
+test("Engine: schnellstes Matt, höchstens zwei Züge, mattIn und richtig müssen stimmen (Patt-Zug fällt heraus)", async () => {
+  const eng = starteEngine();
+  try {
+    const fen = "k7/8/1K6/8/8/8/8/5Q2 w - - 0 1"; // Df8 ist der einzige Zug, der sofort matt setzt; Df4 wäre Patt
+    const gut = await pruefeMattSchnell(eng, { fen, zug: "f1f8", mattIn: 1, richtig: ["f1f8"] });
+    assert.deepEqual(gut.fehler, []);
+    assert.deepEqual(gut.schnell, ["f1f8"]);
+    assert.match((await pruefeMattSchnell(eng, { fen, zug: "f1f8", mattIn: 2, richtig: ["f1f8"] })).fehler.join(" "), /schnellste Matt ist Matt in 1/);
+    assert.match((await pruefeMattSchnell(eng, { fen, zug: "f1f4", mattIn: 1, richtig: ["f1f8"] })).fehler.join(" "), /gehört nicht zu den schnellsten/);
+    assert.match((await pruefeMattSchnell(eng, { fen, zug: "f1f8", mattIn: 1, richtig: ["f1f8", "f1f4"] })).fehler.join(" "), /stimmt nicht mit den schnellsten Mattzügen/);
+    // Mehr als zwei schnelle Mattzüge: Dame und König, Matt in 3 aus einer Stellung mit vielen gleich schnellen Zügen wird abgelehnt (hier zur Probe die Grundstellung des Kastens)
+    const viele = await pruefeMattSchnell(eng, { fen: "8/8/8/3k4/8/8/6K1/Q7 w - - 0 1", zug: "a1c3", mattIn: 10 });
+    assert.ok(viele.fehler.length > 0, "eine Stellung ohne klar schnellsten Zug besteht die Prüfung nicht");
+  } finally {
+    await eng.schliessen();
+  }
+});
+
+test("Matt mit Dame oder Turm gegen König gibt es nur am Rand (alle Stellungen durchgezählt)", () => {
+  const quadrate = [];
+  for (const f of "abcdefgh") for (const r of "12345678") quadrate.push(f + r);
+  const amRand = (q) => "ah".includes(q[0]) || "18".includes(q[1]);
+  let matts = 0;
+  for (const figur of ["q", "r"]) {
+    for (const wk of quadrate) {
+      for (const bk of quadrate) {
+        if (bk === wk) continue;
+        // Die Könige dürfen nicht nebeneinander stehen (chess.js prüft das beim Laden einer FEN nicht).
+        if (Math.abs(wk.charCodeAt(0) - bk.charCodeAt(0)) <= 1 && Math.abs(Number(wk[1]) - Number(bk[1])) <= 1) continue;
+        for (const fq of quadrate) {
+          if (fq === wk || fq === bk) continue;
+          const c = new Chess();
+          c.clear();
+          c.put({ type: "k", color: "w" }, wk);
+          c.put({ type: "k", color: "b" }, bk);
+          c.put({ type: figur, color: "w" }, fq);
+          let fen = c.fen().replace(" w ", " b ");
+          let p;
+          try {
+            p = new Chess(fen);
+          } catch (e) {
+            continue; // ungültig (Könige nebeneinander, Weiß am Zug im Schach ...)
+          }
+          if (p.isCheckmate()) {
+            matts += 1;
+            assert.ok(amRand(bk), `${figur}: Matt mit König auf ${bk} (${fen})`);
+          }
+        }
+      }
+    }
+  }
+  assert.ok(matts > 100, `nur ${matts} Matt-Stellungen gefunden`);
+});
+
+test("König kommt näher und Figur ist gedeckt", () => {
+  const fen = "7k/8/8/5K2/8/8/6Q1/8 w - - 0 1";
+  assert.deepEqual(OK(fen, "f5f6", { art: "koenig_naeher" }), ["f6", "h8"]);
+  FALSCH(fen, "f5e4", { art: "koenig_naeher" }, /nicht näher/);
+  FALSCH(fen, "g2g7", { art: "koenig_naeher" }, /Königszug/);
+  const matt = "7k/8/5K2/8/8/8/6Q1/8 w - - 0 1";
+  assert.deepEqual(OK(matt, "g2g7", [{ art: "matt_in_1" }, { art: "gedeckt" }]), ["f6", "g7", "h8"]);
+  FALSCH(matt, "g2g3", { art: "gedeckt" }, /nicht gedeckt/);
+});
+
+test("pattZug: ein anderer Zug der Stellung, der den Gegner patt setzt, wird geprüft", () => {
+  const fen = "7k/8/6K1/8/8/8/5Q2/8 w - - 0 1";
+  const ex = (pattZug) => ({ fen, zug: "f2f8", behauptung: { art: "matt_in_1" }, markiert: ["f8", "h8"], erklaerung: "x", pattZug });
+  assert.deepEqual(pruefeBeispieleOhneEngine({ beispiele: [ex("f2f7")] }), [{ index: 0, fehler: [] }]);
+  assert.match(pruefeBeispieleOhneEngine({ beispiele: [ex("f2f3")] })[0].fehler.join(" "), /setzt nicht patt/);
+  assert.match(pruefeBeispieleOhneEngine({ beispiele: [ex("f2g7")] })[0].fehler.join(" "), /nicht legal/);
+  assert.match(pruefeBeispieleOhneEngine({ beispiele: [ex("f2f8")] })[0].fehler.join(" "), /setzt nicht patt|derselbe Zug/);
+});
