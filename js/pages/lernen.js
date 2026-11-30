@@ -2,7 +2,7 @@
 // Liste der Schritte. Rechenlogik in js/lernpfad.js; die Lektionen-Liste steht in data/lektionen/index.json.
 import { store } from "../storage.js";
 import { BEREICHE, bereichTitel, schritteFuer, schrittStatus, naechsterSchrittImBereich, kartenStand, bereichStandZeile, themenImBereich, themenTreffer } from "../lernpfad.js";
-import { themeLabel } from "../themes.js";
+import { themaZeile } from "../ui/thema-zeile.js";
 
 const $ = (id) => document.getElementById(id);
 const INDEX_URL = "data/lektionen/index.json";
@@ -171,7 +171,7 @@ function zeichneFortschritt() {
   $("fl-themen-leer").hidden = je.length > 0;
   for (const t of je) {
     const li = document.createElement("li");
-    li.textContent = `${themeLabel(t.tag)}: ${t.ok} von ${t.n} richtig`;
+    li.append(themaZeile(t.tag, { zusatz: `${t.ok} von ${t.n} richtig` }));
     themen.append(li);
   }
 }

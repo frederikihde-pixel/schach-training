@@ -56,6 +56,7 @@
           <h2 class="page-title">Für heute erledigt</h2>
           <p id="te-text" class="heute-text" role="status"></p>
           <dl id="te-fakten" class="facts"></dl>
+          <ul id="te-thema" class="thema-liste"></ul>
           <button id="te-mehr" type="button" aria-expanded="false" aria-controls="te-mehr-liste">Mehr üben</button>
           <ul id="te-mehr-liste" class="neben-liste" hidden></ul>
           <a class="btn-link-quiet" href="#/heute">Zu Heute</a>
@@ -242,6 +243,10 @@
         <div id="taktik-start" class="page-inner stack-gross">
           <p id="taktik-staerke" class="strength"></p>
           <p id="taktik-info" class="muted"></p>
+          <div id="taktik-rueckstau" class="stack" hidden>
+            <p id="taktik-rueckstau-text" class="muted"></p>
+            <button id="btn-happen" type="button"></button>
+          </div>
 
           <div id="taktik-einstufung" class="stack-gross" hidden>
             <p class="muted">Zehn Rätsel zeigen, wo du stehst. Danach passen sich die Rätsel an dich an.</p>
@@ -342,6 +347,7 @@
         <div id="taktik-zusammenfassung" class="page-inner" hidden>
           <h2 id="zus-titel" class="page-title"></h2>
           <dl id="zus-fakten" class="facts"></dl>
+          <ul id="zus-thema" class="thema-liste"></ul>
           <div class="stack">
             <button id="btn-zus-zurueck" type="button">Zurück zur Taktik</button>
             <a class="btn-link-quiet" href="#/fortschritt">Zu Fortschritt</a>
@@ -588,7 +594,6 @@
       <div id="page-themen" class="page" hidden>
         <div class="page-inner">
           <p class="muted">Jedes Rätsel gehört zu einem oder mehreren Themen. Hier kannst du eines gezielt üben.</p>
-          <p id="themen-meldung" class="message" role="status" aria-live="polite"></p>
           <h2 class="list-title">Für den Einstieg</h2>
           <ul id="themen-einstieg" class="theme-list"></ul>
           <details class="optionen">
@@ -618,7 +623,6 @@
                 <h3 class="subhead">Schwächste Themen</h3>
                 <p id="stat-schwach-leer" class="muted" hidden></p>
                 <ul id="stat-schwach" class="weak-list"></ul>
-                <p id="stat-schwach-meldung" class="message" role="status"></p>
               </div>
               <details class="optionen">
                 <summary>Alle Themen und Sitzungen anzeigen</summary>
@@ -963,6 +967,14 @@
       <a id="tab-spielen" href="#/spielen">Spielen</a>
       <a id="tab-fortschritt" href="#/fortschritt">Fortschritt</a>
     </nav>
+
+    <div id="sitzung-frage" class="frage-hinten" hidden>
+      <div class="frage" role="dialog" aria-modal="true" aria-labelledby="sf-text">
+        <p id="sf-text"></p>
+        <button id="sf-haupt" type="button" class="btn-haupt"></button>
+        <button id="sf-zweit" type="button"></button>
+      </div>
+    </div>
 
     <div id="intro" class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-titel" hidden>
       <div class="intro-top">

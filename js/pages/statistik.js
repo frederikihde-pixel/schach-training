@@ -8,7 +8,9 @@ import { themeLabel } from "../themes.js";
 import { dayKey } from "../leitner.js";
 import { PRUEFSETS, pruefsetName } from "../pruefsets.js";
 import { pruefsetStandard } from "../standards.js";
-import { practiceTheme, startStandortbestimmung, startFromStatistik } from "./taktik.js";
+import { startStandortbestimmung, startFromStatistik } from "./taktik.js";
+import { themaZeile } from "../ui/thema-zeile.js";
+import { mitSitzungsFrage } from "../ui/sitzung-frage.js";
 
 const $ = (id) => document.getElementById(id);
 const taktik = () => store.get().taktik;
@@ -100,13 +102,7 @@ function renderThemes(themen) {
   list.innerHTML = "";
   for (const t of stats) {
     const li = document.createElement("li");
-    li.className = "stat-row";
-    const name = document.createElement("strong");
-    name.textContent = themeLabel(t.tag);
-    const line = document.createElement("span");
-    line.className = "muted";
-    line.textContent = themeLine(t);
-    li.append(name, line);
+    li.append(themaZeile(t.tag, { zusatz: themeLine(t) }));
     list.append(li);
   }
 
@@ -118,28 +114,9 @@ function renderThemes(themen) {
   empty.textContent = `Noch zu wenig Daten: ein Thema braucht mindestens ${MIN_ATTEMPTS} Versuche.`;
   for (const t of weak) {
     const li = document.createElement("li");
-    li.className = "weak-row";
-    const text = document.createElement("div");
-    const name = document.createElement("strong");
-    name.textContent = themeLabel(t.tag);
-    const line = document.createElement("span");
-    line.className = "muted";
-    line.textContent = `Trefferquote ${percent(t.rate)} bei ${t.n} Versuchen`;
-    text.append(name, document.createElement("br"), line);
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = "Dieses Thema üben";
-    button.addEventListener("click", () => {
-      if (taktik().aktiv) {
-        $("stat-schwach-meldung").textContent = "Es läuft gerade eine Sitzung. Beende oder verwirf sie zuerst auf der Seite Üben.";
-        return;
-      }
-      practiceTheme(t.tag);
-    });
-    li.append(text, button);
+    li.append(themaZeile(t.tag, { zusatz: `Trefferquote ${percent(t.rate)} bei ${t.n} Versuchen` }));
     weakList.append(li);
   }
-  $("stat-schwach-meldung").textContent = "";
 }
 
 async function renderStandort() {
@@ -174,11 +151,9 @@ async function renderStandort() {
   const note = $("stat-standort-meldung");
   const last = t.standort[t.standort.length - 1];
   const erinnerung = store.standortReminder();
-  $("btn-standort").disabled = !!t.aktiv || !status[satzId];
+  $("btn-standort").disabled = !status[satzId];
   $("stat-standort-satz").textContent = `${pruefsetName(satzId)}${d.einstellungen.pruefset === null ? " (automatisch gewählt)" : ""}. Du kannst das Prüfset in den Einstellungen ändern.`;
-  if (t.aktiv) {
-    note.textContent = "Es läuft gerade eine Sitzung. Beende oder verwirf sie zuerst auf der Seite Taktik.";
-  } else if (!anyOk) {
+  if (!anyOk) {
     note.textContent = "Die Prüfrätsel sind gerade nicht verfügbar (Daten fehlen oder keine Verbindung).";
   } else if (erinnerung) {
     note.textContent = `Deine letzte Standortbestimmung (${pruefsetName(erinnerung.pruefset)}) ist vier Wochen her. Wenn du magst, wiederhole sie.`;
@@ -228,13 +203,15 @@ export function initStatistik() {
   });
   $("btn-standort").addEventListener("click", async () => {
     const button = $("btn-standort");
-    button.disabled = true;
-    try {
-      await startStandortbestimmung(pruefsetStandard(store.get()));
-    } catch (err) {
-      $("stat-standort-meldung").textContent = "Die Prüfrätsel konnten nicht geladen werden.";
-      button.disabled = false;
-    }
+    mitSitzungsFrage("Standortbestimmung starten", async () => {
+      button.disabled = true;
+      try {
+        await startStandortbestimmung(pruefsetStandard(store.get()));
+      } catch (err) {
+        $("stat-standort-meldung").textContent = "Die Prüfrätsel konnten nicht geladen werden.";
+        button.disabled = false;
+      }
+    });
   });
   document.addEventListener("daten-geaendert", () => {
     if (!$("page-fortschritt").hidden) onShowStatistik();

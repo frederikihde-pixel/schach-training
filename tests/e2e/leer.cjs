@@ -83,7 +83,7 @@ const { startServer, launch, newPage, reporter } = require("./lib.cjs");
     await setTaktik(page, `d.taktik.karten = {a: {stufe: 1, faellig: "2999-01-01", raetsel: {id: "a", fen: "x", zuege: "a b", rating: 1400, themen: []}}};`);
     await page.reload();
     await page.waitForTimeout(500);
-    r.check("Mit Karten (noch nicht fällig): 'Fällige Wiederholungen: 0'", (await page.textContent("#taktik-info")) === "Fällige Wiederholungen: 0");
+    r.check("Mit Karten (noch nicht fällig): keine Zahl und kein Hinweis auf Wiederholungen", (await page.textContent("#taktik-info")) === "" && (await page.isHidden("#taktik-rueckstau")));
     r.check("keine Skriptfehler (leere Wiederholungen)", page.__errors.length === 0, page.__errors.join("; "));
   }
 

@@ -12,6 +12,7 @@ import { stufenName } from "../stufen.js";
 import { farbName } from "../partie.js";
 import { datumText } from "./partien-liste.js";
 import { startEigenesRaetsel } from "./taktik.js";
+import { mitSitzungsFrage } from "../ui/sitzung-frage.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -180,13 +181,14 @@ function alsRaetsel() {
   const meldung = (t) => {
     $("rb-meldung").textContent = t;
   };
-  if (store.get().taktik.aktiv) return meldung("Es läuft gerade eine Sitzung. Beende oder verwirf sie zuerst auf der Seite Taktik.");
-  let p = null;
-  store.update((d) => {
-    p = raetselFuerEintrag(d, a, e, { today: dayKey(store.now()), nowIso: store.now().toISOString() });
+  mitSitzungsFrage("Rätsel üben", () => {
+    let p = null;
+    store.update((d) => {
+      p = raetselFuerEintrag(d, a, e, { today: dayKey(store.now()), nowIso: store.now().toISOString() });
+    });
+    if (!p) return meldung("Für diese Stelle gibt es kein eindeutiges Rätsel: Mehrere Züge sind etwa gleich gut, oder es gab keinen Zug des Gegners davor.");
+    startEigenesRaetsel(p);
   });
-  if (!p) return meldung("Für diese Stelle gibt es kein eindeutiges Rätsel: Mehrere Züge sind etwa gleich gut, oder es gab keinen Zug des Gegners davor.");
-  startEigenesRaetsel(p);
 }
 
 // ---------- Ereignisse ----------

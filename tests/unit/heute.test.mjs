@@ -35,32 +35,50 @@ test("Fall a gewinnt vor allem Übrigen (auch vor fälligen Karten und offenen R
   assert.equal(naechsterSchritt(d, JETZT).fall, "a");
 });
 
-test("Fall b: fällige Wiederholungen -> 'Sitzung starten (N fällig)', eigene Fehler werden genannt", () => {
-  const d = basis();
-  d.taktik.karten.a = karte("a", "2026-11-22");
-  d.taktik.karten.b = karte("b", "2026-11-23");
-  d.taktik.karten.c = karte("c", "2026-11-24"); // morgen: noch nicht fällig
-  const s = naechsterSchritt(d, JETZT);
-  assert.equal(s.fall, "b");
-  assert.equal(s.knopf, "Sitzung starten (2 fällig)");
-  assert.equal(s.text, "2 Wiederholungen sind fällig.");
+test("Fälligkeit: Heute nennt nie die Gesamtzahl, nur die heutige Portion (mit 0, 3 und 40 Fälligen)", () => {
+  const d = ohneErledigt();
+  const s0 = naechsterSchritt(d, JETZT);
+  assert.equal(s0.fall, "t");
+  assert.equal(s0.text, "Die Sitzung bringt Neues und dein schwächstes Thema.");
+  for (const k of ["a", "b", "c"]) d.taktik.karten[k] = karte(k, "2026-11-22");
+  d.taktik.karten.zukunft = karte("zukunft", "2026-11-24"); // morgen: nicht fällig
+  const s3 = naechsterSchritt(d, JETZT);
+  assert.equal(s3.knopf, "Tagessitzung (ca. 8 Minuten)");
+  assert.equal(s3.text, "Heute dabei: 3 Wiederholungen, dazu Neues und dein schwächstes Thema.");
   d.taktik.karten.e1 = karte("e1", "2026-11-20", true);
-  const s2 = naechsterSchritt(d, JETZT);
-  assert.equal(s2.knopf, "Sitzung starten (3 fällig)");
-  assert.equal(s2.text, "3 Wiederholungen sind fällig, 1 davon aus eigenen Fehlern.");
-  assert.deepEqual(s2.zahlen, { ...s2.zahlen, faellig: 3, eigeneFaellig: 1 });
-  const einzeln = basis();
+  assert.equal(naechsterSchritt(d, JETZT).text, "Heute dabei: 4 Wiederholungen, davon 1 aus eigenen Fehlern, dazu Neues und dein schwächstes Thema.");
+  const viele = ohneErledigt();
+  for (let i = 0; i < 40; i++) viele.taktik.karten[`k${i}`] = karte(`k${i}`, "2026-11-1" + (i % 10));
+  const s40 = naechsterSchritt(viele, JETZT);
+  assert.equal(s40.fall, "t");
+  assert.match(s40.text, /^Heute dabei: 6 Wiederholungen,/, "bei Rückstau höchstens 6");
+  for (const x of [s0, s3, s40]) {
+    assert.doesNotMatch(`${x.knopf} ${x.text} ${x.neben.map((n) => n.text).join(" ")}`, /fällig|\b40\b|\b43\b/, "keine Gesamtzahl und kein 'fällig'");
+    assert.ok(!JSON.stringify(x.zahlen).includes("faellig\":"), "auch nicht in den Zahlen");
+  }
+  const einzeln = ohneErledigt();
   einzeln.taktik.karten.a = karte("a", "2026-11-23");
-  assert.equal(naechsterSchritt(einzeln, JETZT).text, "1 Wiederholung ist fällig.");
+  assert.equal(naechsterSchritt(einzeln, JETZT).text, "Heute dabei: 1 Wiederholung, dazu Neues und dein schwächstes Thema.");
 });
 
-test("Fall b gewinnt vor c, d und e", () => {
+test("Fall b ist weg: Ist die Tagessitzung erledigt, steht keine Zahl und kein 'Sitzung starten (N fällig)' mehr da", () => {
   const d = basis();
+  for (let i = 0; i < 12; i++) d.taktik.karten[`k${i}`] = karte(`k${i}`, "2026-11-22");
+  const s = naechsterSchritt(d, JETZT);
+  assert.notEqual(s.fall, "b");
+  assert.equal(s.knopf, "Weiter mit: Sicherheits-Check", "der nächste Lernschritt, nicht die Wiederholungen");
+  assert.match(s.text, /Die Tagessitzung ist erledigt/);
+  assert.equal(naechsterSchritt(allesGelernt(), JETZT).knopf, "Sitzung starten");
+  assert.doesNotMatch(`${s.knopf} ${s.text}`, /12|fällig/);
+});
+
+test("Die Tagessitzung (Fall b) gewinnt vor c, d und e", () => {
+  const d = ohneErledigt();
   d.taktik.karten.a = karte("a", "2026-11-22");
   d.spielen.partien.push({ id: "p2", datum: vorTagen(30), modus: "partie" }); // offener Rückblick, aber letzte Partie ist die von gestern
   d.spielen.partien[0].datum = vorTagen(20);
   d.taktik.standort[0].datum = vorTagen(40);
-  assert.equal(naechsterSchritt(d, JETZT).fall, "b");
+  assert.equal(naechsterSchritt(d, JETZT).fall, "t");
 });
 
 test("Fall c: ein Rückblick ist offen -> 'Rückblick ansehen', der Knopf öffnet die neueste offene Partie", () => {
@@ -173,9 +191,9 @@ test("Fall f: nichts fällig, aber ein Lernschritt offen -> 'Weiter mit: <Schrit
 });
 
 test("Der Lernschritt ersetzt nur Fall f: Wiederholungen, Rückblick, Partie und Standort gehen vor", () => {
-  const b = basis();
+  const b = ohneErledigt();
   b.taktik.karten.a = karte("a", "2026-11-22");
-  assert.equal(naechsterSchritt(b, JETZT, LEKTIONEN).fall, "b");
+  assert.equal(naechsterSchritt(b, JETZT, LEKTIONEN).fall, "t");
   const c = basis();
   c.spielen.partien.push({ id: "p2", datum: vorTagen(1), modus: "partie" });
   assert.equal(naechsterSchritt(c, JETZT, LEKTIONEN).fall, "c");
@@ -201,12 +219,12 @@ test("Etwas läuft: Fortsetzen geht allen Fällen voraus", () => {
 });
 
 test("Höchstens zwei Nebenzeilen, nie dasselbe wie der Hauptknopf, keine Doppelung 'Sitzung starten' bei Fall b", () => {
-  const d = basis();
+  const d = ohneErledigt();
   d.taktik.karten.a = karte("a", "2026-11-22");
   d.spielen.partien.push({ id: "p2", datum: vorTagen(1), modus: "partie" });
   d.taktik.standort[0].datum = vorTagen(40);
   const s = naechsterSchritt(d, JETZT);
-  assert.equal(s.fall, "b");
+  assert.equal(s.fall, "t");
   assert.ok(s.neben.length <= MAX_NEBENZEILEN);
   assert.deepEqual(s.neben.map((n) => n.text), ["Rückblick offen: 1", "Standortbestimmung ist fällig"]);
   assert.ok(!s.neben.some((n) => n.aktion.typ === "sitzung"));
@@ -243,17 +261,8 @@ test("Tagessitzung: nichts fällig, nichts offen -> 'Tagessitzung (ca. 8 Minuten
   assert.equal(s.fall, "t");
   assert.equal(s.knopf, "Tagessitzung (ca. 8 Minuten)");
   assert.equal(s.aktion.typ, "tagessitzung");
-  assert.match(s.text, /nichts fällig/);
+  assert.match(s.text, /Neues und dein schwächstes Thema/);
   assert.ok(!s.neben.some((n) => n.aktion.typ === "sitzung"));
-});
-
-test("Tagessitzung: fällige Wiederholungen ersetzen 'Sitzung starten (N fällig)', die Zahl steht in der Begründung", () => {
-  const d = ohneErledigt();
-  d.taktik.karten.a = karte("a", "2026-11-22");
-  d.taktik.karten.b = karte("b", "2026-11-23", true);
-  const s = naechsterSchritt(d, JETZT);
-  assert.equal(s.fall, "t");
-  assert.match(s.text, /2 Wiederholungen sind fällig, 1 davon aus eigenen Fehlern/);
 });
 
 test("Tagessitzung: Rückblick, Partie und Standortbestimmung gehen weiter vor", () => {
@@ -303,8 +312,8 @@ test("Tagessitzung läuft: 'Tagessitzung fortsetzen' (Rätsel oder kurzer Check)
   assert.equal(naechsterSchritt(d, JETZT).fall, "t", "ein Rest von gestern ist kein Fortsetzen");
 });
 
-test("Heute erledigt: danach gelten wieder die bisherigen Fälle (fällig, Lernschritt, Sitzung)", () => {
+test("Heute erledigt: danach gelten wieder die bisherigen Fälle (Lernschritt, Sitzung), ohne Zahl der Fälligen", () => {
   const d = basis();
   d.taktik.karten.a = karte("a", "2026-11-22");
-  assert.equal(naechsterSchritt(d, JETZT).fall, "b");
+  assert.equal(naechsterSchritt(d, JETZT).fall, "f");
 });

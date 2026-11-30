@@ -14,6 +14,9 @@ import { pruefsetName } from "../pruefsets.js";
 import { denkhilfeAktiv, DENKHILFE_TEXT } from "../denkhilfe.js";
 import { registriereUebung } from "../lernen.js";
 import { setFokus } from "../router.js";
+import { themaZeile } from "../ui/thema-zeile.js";
+import { aktualisiereRueckstau, RUECKSTAU_HINWEIS, happenText, waehleHappen } from "../tagessitzung.js";
+import { mitSitzungsFrage } from "../ui/sitzung-frage.js";
 
 const $ = (id) => document.getElementById(id);
 const today = () => dayKey(store.now());
@@ -57,14 +60,15 @@ function renderStart() {
   const aktiv = t.aktiv;
 
   $("taktik-staerke").textContent = t.eingestuft && t.staerke !== null ? `Taktikstärke: ${Math.round(t.staerke)}` : "Noch nicht eingestuft";
+  // Nie die Gesamtzahl der fälligen Wiederholungen. Nur wenn viele warten (Rückstau), steht ein ruhiger Hinweis mit dem kleinen Happen.
   const due = dueCards(t.karten, today()).length;
-  let info = "";
-  if (t.eingestuft) {
-    info = Object.keys(t.karten).length
-      ? `Fällige Wiederholungen: ${due}`
-      : "Noch keine Wiederholungen.";
+  const rueckstau = t.eingestuft && !aktiv && aktualisiereRueckstau(store.get().tagessitzung.rueckstau, due);
+  $("taktik-info").textContent = t.eingestuft && !Object.keys(t.karten).length ? "Noch keine Wiederholungen." : "";
+  $("taktik-rueckstau").hidden = !rueckstau;
+  if (rueckstau) {
+    $("taktik-rueckstau-text").textContent = RUECKSTAU_HINWEIS;
+    $("btn-happen").textContent = happenText(due);
   }
-  $("taktik-info").textContent = info;
 
   $("neu-einstufen-frage").hidden = true;
   $("btn-neu-einstufen").hidden = false;
@@ -225,6 +229,20 @@ export function startEigenesRaetsel(puzzle) {
   location.hash = "#/lernen";
 }
 
+// Der kleine Happen: bis zu 5 fällige Wiederholungen (eigene Fehler zuerst, dann die ältesten), ohne neue Rätsel. Zählt nicht als Tagessitzung.
+export function startHappen() {
+  mitSitzungsFrage("Wiederholungen üben", () => {
+    const plan = waehleHappen(dueCards(taktik().karten, today()));
+    if (!plan.length) return;
+    store.update((d) => {
+      d.taktik.aktiv = { typ: "sitzung", plan, index: 0, ergebnisse: [], filter: "", start: nowIso() };
+    });
+    autoRun = true;
+    if (/^#\/lernen\/?$/.test(location.hash)) onShowTaktik();
+    else location.hash = "#/lernen";
+  });
+}
+
 // Wird von der Startseite "Spielen" aufgerufen: die fälligen eigenen Rätsel üben (auch ohne Einstufung). Gibt false zurück,
 // wenn keins fällig ist oder schon eine Sitzung läuft.
 export function startFaelligeEigene() {
@@ -251,7 +269,9 @@ export function startFromStatistik(kind) {
 // Wird von der Statistik-Seite aufgerufen: eine Sitzung nur mit diesem Thema starten.
 export function practiceTheme(tag) {
   pendingTheme = tag;
-  location.hash = "#/lernen";
+  // Steht die Seite schon auf Lernen (zum Beispiel in der Zusammenfassung), löst dieselbe Adresse keinen Wechsel aus: direkt starten.
+  if (/^#\/lernen\/?$/.test(location.hash)) onShowTaktik();
+  else location.hash = "#/lernen";
 }
 
 // Aus dem Lernpfad: eine Sitzung nur mit diesem Thema ("Üben"). Ersetzt die Adresse, damit "Zurück" nicht gleich wieder startet.
@@ -403,6 +423,7 @@ function facts(rows) {
 function showSummary(typ, s) {
   running = false;
   showView("taktik-zusammenfassung");
+  $("zus-thema").replaceChildren();
   if (typ === "standort") {
     $("zus-titel").textContent = "Standortbestimmung abgeschlossen";
     facts([
@@ -420,10 +441,18 @@ function showSummary(typ, s) {
     ["Gelöst", `${s.ok} von ${s.n}`],
     ["Fehler", String(s.fehler)],
     ["Durchschnittliche Zeit", `${seconds(s.msSchnitt)} je Rätsel`],
-    ["Schwächstes Thema dieser Sitzung", s.schwaechstes ? themeLabel(s.schwaechstes) : "keines (keine Fehler)"],
   );
+  if (!s.schwaechstes) rows.push(["Schwächstes Thema dieser Sitzung", "keines (keine Fehler)"]);
   if (typ === "sitzung" && s.staerke !== null) rows.push(["Taktikstärke", String(s.staerke)]);
   facts(rows);
+  // Das schwächste Thema ist tippbar und startet eine Übung dazu.
+  const liste = $("zus-thema");
+  liste.replaceChildren();
+  if (s.schwaechstes) {
+    const li = document.createElement("li");
+    li.append(themaZeile(s.schwaechstes, { zusatz: "Schwächstes Thema dieser Sitzung" }));
+    liste.append(li);
+  }
 }
 
 async function finishRun() {
@@ -519,6 +548,7 @@ export function onShowTaktik() {
 export function initTaktik() {
   $("btn-einstufung").addEventListener("click", startEinstufung);
   $("btn-sitzung").addEventListener("click", startSitzung);
+  $("btn-happen").addEventListener("click", startHappen);
   $("btn-neu-einstufen").addEventListener("click", () => {
     $("neu-einstufen-frage").hidden = false;
     $("btn-neu-einstufen").hidden = true;

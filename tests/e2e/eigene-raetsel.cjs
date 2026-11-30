@@ -141,7 +141,8 @@ const state = (page) => page.evaluate(async () => JSON.parse(JSON.stringify((awa
   await page.waitForTimeout(300);
   await page.locator("#rb-liste .rb-eintrag").first().click();
   await page.click("#rb-btn-raetsel");
-  r.check("Läuft schon eine Sitzung, erklärt die App das ruhig", /läuft gerade eine Sitzung/.test(await page.textContent("#rb-meldung")));
+  r.check("Läuft schon eine Sitzung, fragt die App ruhig mit zwei Knöpfen (ohne Seitennamen)", (await page.isVisible("#sitzung-frage")) && /läuft gerade eine Sitzung/.test(await page.textContent("#sf-text")) && (await page.textContent("#sf-haupt")) === "Sitzung fortsetzen" && (await page.textContent("#sf-zweit")) === "Verwerfen und Rätsel üben" && !/Seite/.test(await page.textContent("#sf-text")));
+  await page.keyboard.press("Escape");
   await page.evaluate(async () => {
     const { store } = await import("./js/storage.js");
     store.update((d) => {

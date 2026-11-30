@@ -129,7 +129,8 @@ test("Vorbereitung: Rückstau und Hinweis, Größe aus der Einstellung, Check nu
   const v = bereiteVor(d, { heute: HEUTE, faellig, lern: null });
   assert.equal(v.rueckstau, true);
   assert.equal(v.wiederholungen.length, 6);
-  assert.match(v.hinweis, /viele Wiederholungen/);
+  assert.equal(v.hinweis, "Einige Wiederholungen warten. Eine kurze Runde reicht.");
+  assert.doesNotMatch(v.hinweis, /\d/, "der Hinweis nennt keine Zahl");
   assert.equal(v.check, false);
   assert.equal(v.minuten, 8);
   d.einstellungen.tagessitzung = "lang";
@@ -261,4 +262,63 @@ test("Versuche speichern die Themen des Rätsels (für die Schwäche der letzten
   const d = defaults(JETZT);
   recordAttempt(d.taktik, { puzzle: { id: "p", themen: ["fork", "middlegame"], rating: 500 }, art: "neu", solved: true, ms: 4000, today: HEUTE, nowIso: JETZT.toISOString() });
   assert.deepEqual(d.taktik.versuche[0].th, ["fork", "middlegame"]);
+});
+
+// ---- Der kleine Happen und die heutige Portion ----
+import { waehleHappen, happenText, happenMinuten, heutigePortion, HAPPEN_ANZAHL } from "../../js/tagessitzung.js";
+
+test("Happen: bis zu 5 Wiederholungen, eigene Fehler zuerst, dann die ältesten, keine neuen Rätsel", () => {
+  const karten = {};
+  for (const [id, f, e] of [["a", "2026-11-20", false], ["b", "2026-11-21", false], ["c", "2026-11-22", false], ["d", "2026-11-23", false], ["e1", "2026-11-28", true], ["e2", "2026-11-27", true], ["z", "2026-11-12", false]]) karten[id] = karte(id, f, e);
+  const h = waehleHappen(dueCards(karten, HEUTE));
+  assert.equal(h.length, HAPPEN_ANZAHL);
+  assert.deepEqual(h.map((x) => x.puzzle.id), ["e2", "e1", "z", "a", "b"]);
+  assert.ok(h.every((x) => x.art === "wiederholung"));
+  assert.deepEqual(waehleHappen([]), []);
+  assert.equal(waehleHappen(dueCards({ a: karte("a", "2026-11-20") }, HEUTE)).length, 1);
+  // mehr als 3 eigene Fehler: alle bis 5 kommen zuerst (anders als in der Tagessitzung)
+  const viele = {};
+  for (let i = 0; i < 7; i++) viele[`e${i}`] = karte(`e${i}`, `2026-11-1${i}`, true);
+  viele.n = karte("n", "2026-11-01");
+  assert.equal(waehleHappen(dueCards(viele, HEUTE)).filter((x) => x.puzzle.eigen).length, 5);
+});
+
+test("Happen: Beschriftung 'Noch 5 Wiederholungen (ca. 3 Minuten)', nur wenn welche fällig sind, nie die Gesamtzahl", () => {
+  assert.equal(happenText(40), "Noch 5 Wiederholungen (ca. 3 Minuten)");
+  assert.equal(happenText(5), "Noch 5 Wiederholungen (ca. 3 Minuten)");
+  assert.equal(happenText(3), "Noch 3 Wiederholungen (ca. 2 Minuten)");
+  assert.equal(happenText(1), "Noch 1 Wiederholung (ca. 1 Minute)");
+  assert.equal(happenText(0), null);
+  assert.equal(happenMinuten(5), 3);
+});
+
+test("Mehr üben: der Happen steht vorn, wenn Wiederholungen offen sind, sonst fehlt er; höchstens drei", () => {
+  const mit = mehrUeben({ faelligZahl: 12, partieNoetig: true, rueckblickOffen: 1, lern: { schritt: { titel: "x", art: "uebung" } } });
+  assert.equal(mit[0].text, "Noch 5 Wiederholungen (ca. 3 Minuten)");
+  assert.ok(mit.length <= 3);
+  const ohne = mehrUeben({ faelligZahl: 0, partieNoetig: true });
+  assert.ok(!ohne.some((m) => /Wiederholung/.test(m.text)));
+  assert.doesNotMatch(JSON.stringify(mit), /12/);
+});
+
+test("Heutige Portion: so viele, wie die Tagessitzung wirklich nimmt (4, bei Rückstau 6), nie die Gesamtzahl", () => {
+  const d = defaults(JETZT);
+  const karten = {};
+  for (let i = 0; i < 3; i++) karten[`k${i}`] = karte(`k${i}`, "2026-11-20");
+  assert.deepEqual(heutigePortion(d, dueCards(karten, HEUTE)), { n: 3, eigene: 0 });
+  for (let i = 3; i < 15; i++) karten[`k${i}`] = karte(`k${i}`, "2026-11-20");
+  assert.equal(heutigePortion(d, dueCards(karten, HEUTE)).n, 4);
+  for (let i = 15; i < 40; i++) karten[`k${i}`] = karte(`k${i}`, "2026-11-20");
+  assert.equal(heutigePortion(d, dueCards(karten, HEUTE)).n, 6);
+  d.einstellungen.tagessitzung = "kurz";
+  assert.equal(heutigePortion(d, dueCards(karten, HEUTE)).n, 4, "kurz: bei Rückstau 4, es bleibt Platz für Neues");
+});
+
+test("Wiederholungen verfallen nicht und die Abstände bleiben 1, 3, 7, 21 Tage (Leitner unverändert)", async () => {
+  const { INTERVALS, afterSuccess, afterFailure } = await import("../../js/leitner.js");
+  assert.deepEqual(INTERVALS, [1, 3, 7, 21]);
+  const alt = karte("alt", "2020-01-01");
+  assert.equal(dueCards({ alt }, HEUTE).length, 1, "eine uralte Karte ist weiter fällig und verfällt nicht");
+  assert.equal(afterFailure({ id: "x" }, HEUTE).faellig, "2026-12-01");
+  assert.equal(afterSuccess({ stufe: 1, faellig: HEUTE, raetsel: { id: "x" } }, HEUTE).faellig, "2026-12-03");
 });

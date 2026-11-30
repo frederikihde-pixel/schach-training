@@ -58,14 +58,14 @@ const RUHIG = EINGESTUFT + " d.spielen.partien.push(partie('p1', 1)); d.spielen.
   await setze(page, "");
 
   // Fall b
-  await setze(page, EINGESTUFT + " d.taktik.karten.a = karte('a', addDays(heute, -1)); d.taktik.karten.b = karte('b', heute); d.taktik.karten.e1 = karte('e1', heute, true); d.taktik.karten.z = karte('z', addDays(heute, 2)); d.spielen.partien.push(partie('p1', 1)); d.spielen.analysen.push({ id: 'p1', version: 1, summe: {} });");
+  await setze(page, EINGESTUFT + " d.taktik.karten.a = karte('a', addDays(heute, -1)); d.taktik.karten.b = karte('b', heute); d.taktik.karten.e1 = karte('e1', heute, true); d.taktik.karten.z = karte('z', addDays(heute, 2)); d.spielen.partien.push(partie('p1', 1)); d.spielen.analysen.push({ id: 'p1', version: 1, summe: {} });", { tag: true });
   s = await seite(page);
-  r.check("b: 'Sitzung starten (3 fällig)' mit Begründung, eigene Fehler genannt", s.fall === "b" && s.knopf === "Sitzung starten (3 fällig)" && s.text === "3 Wiederholungen sind fällig, 1 davon aus eigenen Fehlern.", JSON.stringify(s));
-  r.check("b: Nebenzeile 'Partie spielen' (keine doppelte Sitzung)", s.neben.join() === "Partie spielen", s.neben.join());
+  r.check("b: Tagessitzung mit der heutigen Portion (3 Wiederholungen, 1 aus eigenen Fehlern), ohne Gesamtzahl und ohne 'fällig'", s.fall === "t" && s.knopf === "Tagessitzung (ca. 10 Minuten)" && s.text === "Heute dabei: 3 Wiederholungen, davon 1 aus eigenen Fehlern, dazu Neues und dein schwächstes Thema." && !/fällig/.test(s.knopf + s.text), JSON.stringify(s));
+  r.check("b: Nebenzeile 'Partie spielen' (keine zweite Sitzung daneben)", s.neben.join() === "Partie spielen", s.neben.join());
   await page.click("#heute-haupt");
   await page.waitForSelector("#taktik-lauf:not([hidden])", { timeout: 45000 });
   const sitz = await page.evaluate(async () => { const a = (await import("./js/storage.js")).store.get().taktik.aktiv; return { typ: a.typ, n: a.plan.length }; });
-  r.check("b: ein Tipp startet die Sitzung", sitz.typ === "sitzung" && sitz.n >= 1, JSON.stringify(sitz));
+  r.check("b: ein Tipp startet die Tagessitzung", sitz.typ === "sitzung" && sitz.n >= 1, JSON.stringify(sitz));
   await setze(page, "");
 
   // Fall c

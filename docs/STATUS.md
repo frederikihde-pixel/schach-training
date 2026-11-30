@@ -49,6 +49,48 @@ Alle Tests: `tests/run-all.sh` (Logik, Python, Browser mit 390 px und Touch-Emul
 (davon 10 Kontrast-Tests), 31 Python-Tests und 575 Browser-Prüfungen in 30 Dateien, alle bestanden.
 Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/screenshots/`).
 
+## Drei Mängel beheben (Pull Request 14, keine neuen Funktionen)
+
+1. Doppeltipp-Zoom auf dem iPhone, 2. Themen müssen überall tippbar sein, 3. fällige Wiederholungen wirken erdrückend.
+
+### Abschnitt 1: Doppeltipp-Zoom (fertig)
+
+- **Ursache:** `touch-action: manipulation` stand nur bei `.board-wrap .board`. Jetzt gilt die Regel für alle Elemente (`* { touch-action: manipulation }` am Ende von `css/app.css`). Das Zoomen mit zwei
+  Fingern bleibt erlaubt (Viewport ohne `user-scalable=no` und ohne `maximum-scale`, vom Test geprüft).
+- **Eingabefelder:** `input`, `select`, `textarea` haben mindestens 16 px Schrift (waren schon 1 rem; die Regel sichert es ab), damit iOS beim Fokussieren nicht zoomt.
+- **Schutz in JavaScript** (`js/ui/doppeltipp.js`): zwei schnelle Tipps (unter 300 ms, ohne Bewegung) auf einer **leeren Fläche** werden mit `preventDefault` (`passive: false`) abgefangen. Knöpfe, Links, Eingaben,
+  `summary`, Beschriftungen und das Brett sind ausgenommen, damit ein schnelles zweites Tippen nie verschluckt wird.
+- **Test** `tests/e2e/touch-action.cjs` (36 Prüfungen): Auf 21 Seiten hat jedes sichtbare bedienbare Element `touch-action` `manipulation` oder `none`; ohne die CSS-Regel schlagen 22 Prüfungen fehl.
+  Dazu: Schutz-Skript (einzelner Tipp, zweiter Tipp, langsamer Tipp, Knopf, Ziehen), zwei schnelle Tipps auf einen Knopf ergeben zwei Klicks, Scrollen geht.
+- **Ehrlich:** Den Doppeltipp-Zoom von iOS selbst kann der Emulator nicht nachstellen. Der Test prüft die Ursache (berechneter Wert) und das Verhalten des Schutz-Skripts. Ob der Zoom weg ist, prüfst du auf dem Handy (Handytest-Liste unten).
+
+### Abschnitt 2: Themen tippbar (fertig)
+
+- **Gemeinsame Bausteine:** `js/ui/thema-zeile.js` (`themaZeile`: die ganze Zeile ist ein Knopf mit "›", mindestens 48 px hoch; `uebeThema`: startet die Übung mit der Logik von `practiceTheme`) und
+  `js/ui/sitzung-frage.js` (`mitSitzungsFrage`: kleine Rückfrage mit zwei Knöpfen, "Sitzung fortsetzen" und "Verwerfen und Thema üben"; der Text nennt keine Seiten).
+- **Überall, wo ein Thema genannt wird:** Fortschritt (Taktik: schwächste Themen und Themenliste; Lernen: Themenliste), Themen-Seite, Sitzungs-Zusammenfassung ("Schwächstes Thema dieser Sitzung"),
+  "Für heute erledigt" (neu: das Schwäche-Thema von heute, gespeichert in `tagessitzung.lauf.schwaeche` und im Eintrag `erledigt`). Der Extra-Knopf "Dieses Thema üben" und der Knopf "Üben" der Themen-Seite sind weg.
+- **Weitere Stellen mit derselben Rückfrage statt eines Textes mit nicht mehr vorhandener Seite:** Standortbestimmung auf Fortschritt (vorher: Knopf gesperrt, Text "Seite Taktik"), eigenes Rätsel aus dem Rückblick
+  ("Rätsel üben"). Ohne Einstufung erscheint dieselbe Rückfrage mit "Einstufung starten" und "Später".
+- **Fehler gefunden und behoben:** Ein Tipp auf ein Thema in der Sitzungs-Zusammenfassung startete nichts, weil die Adresse `#/lernen` schon galt und keinen Seitenwechsel auslöst. `practiceTheme` startet jetzt direkt.
+- Nicht verändert: die Auswahlliste "Thema" bei den Sitzungs-Optionen (Auswahl, keine Nennung) und `startThemenUebung` des Lernpfads.
+- Getestet: `tests/e2e/themen-zeilen.cjs` (17 Prüfungen: Fortschritt, Zusammenfassung, Für heute erledigt, Rückfrage mit zwei Knöpfen, Escape, Verwerfen löscht auch den Lauf der Tagessitzung, 44 px, kein Überlauf);
+  angepasst: `statistik.cjs`, `themen.cjs`, `fortschritt-lernen.cjs` (Zeilenform statt Extra-Knopf, Rückfrage statt Text).
+
+### Abschnitt 3: Keine Gesamtzahl fälliger Wiederholungen (fertig)
+
+- **Entfernt:** "Sitzung starten (N fällig)" (Heute, Fall b), "N Wiederholungen sind fällig" in der Begründung der Tagessitzung, "Fällige Wiederholungen: N" auf Lernen und die Zeile "Fällig" bei den eigenen
+  Rätseln auf Fortschritt. Heute nennt nur die heutige Portion ("Heute dabei: 3 Wiederholungen, davon 1 aus eigenen Fehlern ..."), höchstens 4, bei Rückstau 6, oder gar keine Zahl (`heutigePortion`).
+- **Fall b nach der Tagessitzung:** Ist sie erledigt, gibt es auf Heute keinen Fall "fällig" mehr. Heute zeigt den nächsten Lernschritt oder "Sitzung starten"; die Texte sagen "Die Tagessitzung ist erledigt."
+  (vorher "Heute ist nichts fällig", was bei offenen Wiederholungen nicht stimmte).
+- **Kleiner Happen** (`waehleHappen`, `startHappen`): "Noch 5 Wiederholungen (ca. 3 Minuten)", nur wenn welche offen sind. Bis zu 5 Wiederholungen, eigene Fehler zuerst (bis zu 5, anders als die 3 der Tagessitzung), dann die
+  ältesten, keine neuen Rätsel, zählt nicht als Tagessitzung. Er steht in "Mehr üben" (vorn) und bei Rückstau auf Lernen.
+- **Rückstands-Hinweis** (mehr als 20 fällig, bis weniger als 10): "Einige Wiederholungen warten. Eine kurze Runde reicht." ohne Zahl, nur auf Lernen, mit dem Happen darunter.
+- **Unverändert:** Leitner 1, 3, 7, 21, Reihenfolge, Nichtverfallen (jetzt auch in `docs/TAGESSITZUNG.md` beschrieben und mit einem Logik-Test belegt).
+- Getestet: `tests/e2e/faellig-zahlen.cjs` (38 Prüfungen: mit 0, 3 und 37 fälligen Karten steht nirgends eine Gesamtzahl: Heute vor und nach der Tagessitzung, Lernen, Fortschritt, Für heute erledigt, Mehr üben; der Happen nimmt 5,
+  eigene Fehler zuerst, keine neuen Rätsel; kein Überlauf, 44 px); 10 neue Logik-Tests. Angepasst, weil sich Texte ändern: `tests/unit/heute.test.mjs` (Fall b neu), `tests/unit/tagessitzung.test.mjs` (Hinweis),
+  `heute.cjs` (Fall b), `leer.cjs` und `taktik-session.cjs` (die Seite zeigt keine Zahl mehr, die Zahl der Fälligen wird aus den Daten geprüft), `eigene-raetsel.cjs` (Rückfrage statt Text).
+
 ## Tagessitzung (Pull Request 13, Teil B)
 
 Ziel: Ein Knopf auf Heute, der aus vorhandenen Bausteinen eine feste Tagesfolge baut. Keine neuen Funktionsbereiche. Regeln: `docs/TAGESSITZUNG.md`.
@@ -1084,6 +1126,10 @@ Brett-Designs und Einführung (Pull Request 4, gemergt):
   verständlich.
 - **Wischen in der Einführung** (iOS-Safari und Android-Chrome): rastet die Seite sauber ein,
   funktioniert "Weiter" und "Überspringen" mit dem Daumen, sind die Texte gut lesbar.
+
+Doppeltipp-Zoom (Pull Request 14):
+- **iPhone, Safari:** Doppeltippen auf einen Knopf, eine Karte, eine Listenzeile und auf leere Fläche: Die Seite darf nicht zoomen. Ein Tipp in ein Eingabefeld (Einstellungen, Brett) darf nicht hineinzoomen.
+  Zoomen mit zwei Fingern muss weiter gehen. Schnelles Tippen (zweimal "Weiter", Figur wählen und Feld tippen) darf nichts verschlucken. (Im Emulator nicht nachstellbar.)
 
 Lernpfad (Teil A bis C):
 - **Reiter Lernen:** Sind die drei Karten mit "Stand" verständlich? Findest du die Rätsel-Sitzung (großer Knopf oben) sofort?

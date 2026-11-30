@@ -13,13 +13,17 @@ Der **erste zutreffende Fall** gilt:
 | --- | --- | --- | --- |
 | 0 | Etwas läuft: eine Sitzung, Einstufung oder Standortbestimmung, oder eine Partie | "Sitzung fortsetzen" oder "Partie fortsetzen" | "Du hast eine Sitzung angefangen. Mach dort weiter." |
 | a | Noch keine Einstufung | "Einstufung starten" | "Zehn Rätsel zeigen, wo du stehst ..." |
-| b | Wiederholungen oder eigene Fehler sind fällig (Fälligkeit heute oder früher) | "Tagessitzung (ca. 8 Minuten)"; ist die Tagessitzung heute schon erledigt: "Sitzung starten (N fällig)" | "3 Wiederholungen sind fällig, 1 davon aus eigenen Fehlern." |
+| b | Wiederholungen oder eigene Fehler sind fällig (Fälligkeit heute oder früher) und die Tagessitzung ist heute noch nicht erledigt | "Tagessitzung (ca. 8 Minuten)" | "Heute dabei: 3 Wiederholungen, davon 1 aus eigenen Fehlern, dazu Neues und dein schwächstes Thema." |
 | c | Ein Rückblick ist offen (Partie oder Vorteil-Übung ohne fertigen Rückblick, Grundmatts zählen nicht) | "Rückblick ansehen" | "Eine Partie wartet auf ihren Rückblick ..." |
 | d | Die letzte Partie liegt 3 Tage oder länger zurück, oder es gab noch keine | "Partie spielen" | "Deine letzte Partie war vor 5 Tagen ..." |
 | e | Die Standortbestimmung ist nach 4 Wochen fällig (28 Tage nach dem letzten Ergebnis; wer noch keine gemacht hat, wird nicht erinnert) | "Standortbestimmung" | "Deine letzte Standortbestimmung ist vier Wochen her ..." |
-| f | Sonst, die Tagessitzung ist heute noch nicht erledigt | "Tagessitzung (ca. 8 Minuten)" | "Heute ist nichts fällig. Die Sitzung bringt Neues und dein schwächstes Thema." |
-| f (Tagessitzung erledigt) | Sonst, und ein Lernschritt ist offen (siehe unten) | "Weiter mit: Gabel, Lektion" | "Heute ist nichts fällig. Du kannst mit dem nächsten Lernschritt weitermachen." |
-| f (alles gelernt) | Sonst, kein Lernschritt offen | "Sitzung starten" | "Heute ist nichts fällig ..." |
+| f | Sonst, die Tagessitzung ist heute noch nicht erledigt | "Tagessitzung (ca. 8 Minuten)" | "Die Sitzung bringt Neues und dein schwächstes Thema." |
+| f (Tagessitzung erledigt) | Sonst, und ein Lernschritt ist offen (siehe unten) | "Weiter mit: Gabel, Lektion" | "Die Tagessitzung ist erledigt. Du kannst mit dem nächsten Lernschritt weitermachen." |
+| f (alles gelernt) | Sonst, kein Lernschritt offen | "Sitzung starten" | "Die Tagessitzung ist erledigt. Eine kurze Sitzung mit neuen Rätseln hält dich in Übung." |
+
+**Keine Gesamtzahl fälliger Wiederholungen.** Heute nennt nie, wie viele Wiederholungen insgesamt anliegen (das wirkt abschreckend). Genannt wird höchstens die heutige Portion: so viele,
+wie die Tagessitzung wirklich nimmt (höchstens 4, bei Rückstau 6), oder gar keine Zahl. Ist die Tagessitzung erledigt, gibt es auf Heute keinen Fall "fällig" mehr; die Wiederholungen sind dann
+über "Mehr üben" auf der Seite "Für heute erledigt" erreichbar (der kleine Happen, siehe `docs/TAGESSITZUNG.md`).
 
 Die **Tagessitzung** (`docs/TAGESSITZUNG.md`) ist der Hauptknopf in den Fällen b und f, solange sie heute nicht erledigt ist; läuft sie, heißt der Knopf "Tagessitzung fortsetzen".
 Mit einer neuen Lektion davor steht die Nebenzeile "Ohne Lektion starten".
