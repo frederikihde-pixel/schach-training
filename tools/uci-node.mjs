@@ -22,7 +22,7 @@ export function starteEngine() {
       timer = setTimeout(() => {
         abnehmer = null;
         fehler(new Error("Die Engine hat nicht rechtzeitig geantwortet."));
-      }, 120000);
+      }, 300000);
       abnehmer = (z) => {
         if (bis(z)) {
           clearTimeout(timer);

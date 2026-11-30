@@ -3,7 +3,7 @@
 // zu den höchstens zwei Zügen gehört, die das Matt am schnellsten erzwingen (Matt in N aus der Engine). Die Behauptungen werden aus der Stellung berechnet
 // (tools/lektionen-lib.mjs). Das Ergebnis sind Kandidaten; ob sie in eine Lektion kommen, entscheidet danach tools/pruefe_lektionen.mjs.
 //
-// Aufruf: node tools/finde_endspiel.mjs --figur=q --behauptung='[{"art":"kasten"}]' --n=4-9 [--anzahl=6] [--zugfigur=q] [--versuche=3000] [--seed=1] [--patt] [--alle] [--nah]
+// Aufruf: node tools/finde_endspiel.mjs --figur=q --behauptung='[{"art":"kasten"}]' --n=4-9 [--anzahl=6] [--zugfigur=q] [--versuche=3000] [--seed=1] [--patt] [--alle] [--nah] [--opp]
 import { Chess } from "../vendor/chess.js/chess.js";
 import { pruefeBehauptung, kastenGroesse } from "./lektionen-lib.mjs";
 import { pruefeMattSchnell } from "./pruefe_lektionen.mjs";
@@ -21,6 +21,8 @@ const mitPatt = process.argv.includes("--patt");
 const alleZuege = process.argv.includes("--alle");
 // Mit --nah steht der gegnerische König am Rand und der eigene König in der Nähe (dann sind die Matts kürzer, wie in einer Lektion gewünscht).
 const nah_ = process.argv.includes("--nah");
+// Mit --opp stehen die Könige schon in Opposition (gleiche Linie, ein Feld dazwischen), Weiß ist am Zug (für Fernschach und Wartezug).
+const opp_ = process.argv.includes("--opp");
 let seed = Number(arg("seed", 1)) >>> 0;
 const zufall = () => {
   seed = (seed + 0x6d2b79f5) >>> 0;
@@ -45,6 +47,14 @@ for (let i = 0; i < versuche && gefunden < anzahl; i++) {
     bk = rand[Math.floor(zufall() * rand.length)];
     const nahe = felder.filter((q) => Math.max(Math.abs(q.charCodeAt(0) - bk.charCodeAt(0)), Math.abs(Number(q[1]) - Number(bk[1]))) <= 3);
     wk = nahe[Math.floor(zufall() * nahe.length)];
+  }
+  if (opp_) {
+    const senkrecht = zufall() < 0.7;
+    const spalteX = Math.floor(zufall() * 8);
+    const reiheX = Math.floor(zufall() * 6) + 1; // 1..6 (0-basiert), damit reiheX + 2 auf dem Brett liegt
+    const a = "abcdefgh"[spalteX] + (reiheX + 1);
+    const b = senkrecht ? "abcdefgh"[spalteX] + (reiheX + 3) : "abcdefgh"[Math.min(7, spalteX + 2)] + (reiheX + 1);
+    [wk, bk] = zufall() < 0.5 ? [a, b] : [b, a];
   }
   if (new Set([wk, bk, f]).size < 3 || nah(wk, bk)) continue;
   const c = new Chess();

@@ -22,7 +22,7 @@ hervorgehoben), `aufgabe` (`beispiel`, `aufgabe`: Aufgabentext; "Du bist dran", 
 
 **Endspiel:** Jede Endspiel-Lektion hat mindestens zwei Aufgaben. In den Methoden-Lektionen zu Dame oder Turm (`uebungsart` `grundmatt-dame` oder `grundmatt-turm`)
 nennt jede Aufgabe `mattIn` (Länge des schnellsten Matts), und die Aufgaben werden nicht leichter (`mattIn` wird nicht kürzer). Die Prüfung fragt die Engine nach allen legalen
-Zügen (Tiefe mindestens 24): Der Aufgabenzug muss zu den Zügen gehören, die das Matt am schnellsten erzwingen, es sind höchstens zwei, und `richtig` besteht genau aus ihnen
+Zügen (Tiefe mindestens 26, und dasselbe Ergebnis bei vier Halbzügen mehr; bei zu kleiner Tiefe meldet die Engine ein zu langes Matt): Der Aufgabenzug muss zu den Zügen gehören, die das Matt am schnellsten erzwingen, es sind höchstens zwei, und `richtig` besteht genau aus ihnen
 (ein Zug in ein Patt hat kein Matt und fällt heraus). `mattIn` ersetzt dann die 50-Centipawn-Regel für `richtig`.
 
 Bei `ziel` (Eröffnungsaufgabe, zum Beispiel "Besetze die Mitte") besteht `richtig` aus den Zügen, die höchstens 50 Centipawn schlechter sind als der beste **und** diesem Ziel dienen (in ruhigen Eröffnungsstellungen sind viele Züge ähnlich gut).
