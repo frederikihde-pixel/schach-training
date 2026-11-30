@@ -13,12 +13,17 @@ Schrittliste: `{ "version": 1, "lektionen": [{ "id", "datei", "bereich", "titel"
 | `thema` | Lichess-Thema für die Verknüpfung mit den Rätseln (z. B. `fork`), sonst `null` |
 | `uebung` | `true`, wenn es eine Übung gibt (Knopf "Üben"); sonst nur die Lektion |
 | `uebungsart` | nur bei eigener Übung (z. B. Grundmatt): dann wird `uebung` nicht aus den Rätselzahlen abgeleitet |
-| `bildschirme` | höchstens 5, in dieser Reihenfolge, jede Art höchstens einmal |
+| `bildschirme` | höchstens 5 (im Endspiel höchstens 7), in der Reihenfolge Idee, Beispiel, Aufgabe, Merksatz, Ende; Beispiel und Aufgabe dürfen mehrfach vorkommen, die anderen höchstens einmal |
 | `beispiele` | Stellungen für die Bildschirme "beispiel" und "aufgabe" |
 
 Bildschirme: `idee` (`text`: 2 bis 3 kurze Sätze), `beispiel` (`beispiel`: Nummer; "Zug zeigen" spielt den Zug ab, die markierten Felder werden
 hervorgehoben), `aufgabe` (`beispiel`, `aufgabe`: Aufgabentext; "Du bist dran", der Nutzer findet den Zug selbst), `merksatz` (`text`: genau ein Satz),
 `ende` (`uebung`: wie in der Lektion; Knöpfe "Üben" oder "Später").
+
+**Endspiel:** Jede Endspiel-Lektion hat mindestens zwei Aufgaben. In den Methoden-Lektionen zu Dame oder Turm (`uebungsart` `grundmatt-dame` oder `grundmatt-turm`)
+nennt jede Aufgabe `mattIn` (Länge des schnellsten Matts), und die Aufgaben werden nicht leichter (`mattIn` wird nicht kürzer). Die Prüfung fragt die Engine nach allen legalen
+Zügen (Tiefe mindestens 24): Der Aufgabenzug muss zu den Zügen gehören, die das Matt am schnellsten erzwingen, es sind höchstens zwei, und `richtig` besteht genau aus ihnen
+(ein Zug in ein Patt hat kein Matt und fällt heraus). `mattIn` ersetzt dann die 50-Centipawn-Regel für `richtig`.
 
 Bei `ziel` (Eröffnungsaufgabe, zum Beispiel "Besetze die Mitte") besteht `richtig` aus den Zügen, die höchstens 50 Centipawn schlechter sind als der beste **und** diesem Ziel dienen (in ruhigen Eröffnungsstellungen sind viele Züge ähnlich gut).
 Bei `matt_in_1` besteht `richtig` aus allen Zügen, die sofort Matt setzen (aus den Regeln berechnet, denn die Engine bewertet jeden Zug gleich, der ein erzwungenes Matt behält).
@@ -28,6 +33,8 @@ Beispiel: `fen`, `zug` (UCI, z. B. `e6c7`), `behauptung`, `markiert` (Felder), `
 
 ## Behauptungen (werden aus der Stellung berechnet)
 
+`behauptung` ist ein Objekt oder eine Liste von Objekten; bei einer Liste müssen alle stimmen, `markiert` ist die Vereinigung der betroffenen Felder.
+
 | `art` | Zusatzfelder | geprüft wird |
 | --- | --- | --- |
 | `matt_in_1` | | Der Zug setzt matt. |
@@ -36,8 +43,12 @@ Beispiel: `fen`, `zug` (UCI, z. B. `e6c7`), `behauptung`, `markiert` (Felder), `
 | `gabel` | `ziele` (mindestens 2) | Die gezogene Figur greift alle `ziele` an; jedes Ziel ist König, ungedeckt oder mehr wert als die Figur; die Figur ist nicht umsonst zu schlagen. |
 | `fesselung` | `angreifer`, `gefesselt`, `dahinter`; optional `absolut`, `kannNichtSchlagen` | Läufer, Turm oder Dame auf einer Linie; genau eine Figur dazwischen; dahinter der König oder eine wertvollere Figur. `absolut: true`: Dahinter steht der König, und jeder legale Zug der gefesselten Figur bleibt auf der Linie (sie darf entlang der Linie ziehen, auch auf den Fesselnden). `kannNichtSchlagen: true`: Die gefesselte Figur hat keinen legalen Zug auf das Feld des Fesselnden. |
 | `spiess` | `angreifer`, `vorne`, `hinten` | Wie Fesselung, aber die vordere Figur ist mehr wert als die hintere. |
-| `opposition` | | Der Zug ist ein Königszug; danach stehen die Könige auf derselben Reihe oder Linie mit genau einem Feld dazwischen, und der Gegner ist am Zug. |
+| `opposition` | optional `figur` (`k` oder `r`), `warten` | Standard ist ein Königszug; mit `figur: r` ein Zug des Turms, mit `warten: true` ein Wartezug entlang seiner Reihe oder Linie. Danach stehen die Könige auf derselben Reihe oder Linie mit genau einem Feld dazwischen, und der Gegner ist am Zug. |
 | `ziel` | `ziel`: `mitte`, `entwicklung` oder `rochade` | Das Eröffnungsziel des Zuges, berechnet in `js/eroeffnung.js`: Rochade (der König rochiert), Mitte (ein Bauer zieht auf d4, e4, d5 oder e5), Entwicklung (ein Springer oder Läufer verlässt die Grundreihe). |
+| `kasten` | optional `vorher`, `nachher` | Dame im Springerabstand zum gegnerischen König; der Kasten (Felder, in die der König über Königsschritte gelangen kann, ohne ein angegriffenes oder von Weiß besetztes Feld zu betreten, sein eigenes Feld zählt mit) ist nach dem Zug kleiner. Die Feldzahlen werden verglichen. |
+| `turm_sicher` | `linie`: `reihe` oder `linie` | Turmzug; der König steht nicht im Schach, jedes Feld der Reihe oder Linie des Turms ist gesperrt (vom Turm angegriffen oder weiß besetzt), und der König hat keinen legalen Zug auf den Turm. |
+| `fernschach` | | Turmzug mit Schach, mindestens zwei Felder zwischen Turm und König; jeder legale Königszug entfernt den König von unserem König (eine Reihe oder Linie zurück). |
+| `kein_patt` | optional `fluchtfelder` | Nach dem Zug ist es kein Patt (Matt ist erlaubt); `fluchtfelder` ist die Zahl der legalen Züge des Gegners. |
 | `abzugsangriff` | `angreifer`, `ziel` | Die gezogene Figur stand zwischen Läufer, Turm oder Dame und dem Ziel; nach dem Zug greift diese Figur das Ziel an (vorher nicht). |
 
 `markiert` muss genau die betroffenen Felder enthalten (zum Beispiel bei der Gabel: Feld der gezogenen Figur und alle Ziele).

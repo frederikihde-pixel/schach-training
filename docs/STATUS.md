@@ -47,6 +47,26 @@ Alle Tests: `tests/run-all.sh` (Logik, Python, Browser mit 390 px und Touch-Emul
 (davon 10 Kontrast-Tests), 31 Python-Tests und 575 Browser-Prüfungen in 30 Dateien, alle bestanden.
 Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/screenshots/`).
 
+## Endspiel: mehr Erklärung (Pull Request 12, Teil A)
+
+Ziel: Wie man mit Dame oder Turm und König den gegnerischen König an den Rand treibt und mattsetzt, in mehreren kurzen Lektionen mit geprüften Aufgaben. Keine neuen
+Funktionsbereiche. Teil B (Tagessitzung) folgt im nächsten Pull Request nach dem "weiter".
+
+### Abschnitt 1: Prüfwerkzeug und Format (fertig)
+
+- **Format:** Endspiel-Lektionen dürfen bis zu **7 Bildschirme** haben (sonst weiter 5; `maxBildschirme` in `tools/lektionen-lib.mjs`); Beispiel und Aufgabe dürfen mehrfach vorkommen.
+  Jede Endspiel-Lektion braucht **mindestens zwei Aufgaben**. `behauptung` darf eine Liste sein (alle müssen stimmen).
+- **Neue Behauptungen**, alle aus der Stellung berechnet: `kasten` (Dame im Springerabstand, der Kasten wird kleiner, mit Feldzahlen), `turm_sicher` (Reihe oder Linie gesperrt, kein Schach,
+  der König kann den Turm nicht schlagen), `fernschach` (Schach aus der Ferne, jeder Königszug geht zurück), `kein_patt` (mit Zahl der Fluchtzüge), `opposition` auch mit dem Turm
+  (Wartezug entlang der Linie).
+- **Neue Engine-Regel für Aufgaben der Dame- und Turm-Methoden:** Der Aufgabenzug muss einer der höchstens zwei Züge sein, die das Matt am schnellsten erzwingen (Matt in N aus der Engine,
+  Tiefe mindestens 24, alle legalen Züge bewertet); `mattIn` und `richtig` müssen dazu passen, ein Patt-Zug fällt von selbst heraus. Die Aufgaben einer Lektion werden nicht leichter (`mattIn` nicht kürzer).
+- **Belegte Aussage:** Ein Test zählt alle Stellungen mit Dame oder Turm und König gegen König durch: **Jedes Matt steht am Rand** (die Ecke wird nicht gebraucht). Die Aussage "die Ecke ist
+  meist der kürzeste Weg" habe ich nicht belegen können und nicht aufgenommen.
+- Getestet: 11 neue Logik-Tests in `lektionen-pruefung.test.mjs` (jede Behauptung richtig und falsch, Listen, Bildschirm-Grenzen, Aufgaben, Länge des Matts, schnellste Mattzüge mit der Engine,
+  Matt nur am Rand). `docs/LEKTIONEN.md` beschreibt das Format. **Die vorhandenen Endspiel-Lektionen erfüllen die neuen Regeln noch nicht** (zweite Aufgabe, `mattIn`); das folgt in Abschnitt 2 und 3,
+  bis dahin meldet `tools/pruefe_lektionen.mjs` diese Fehler.
+
 ## Lernpfad (Branch `claude/chess-learning-path-middlegame-wr51fe`, Pull Request 1: Teil A bis C)
 
 Ziel: Reiter "Lernen" mit drei Bereichen (Eröffnung, Mittelspiel, Endspiel), Lektionen (erst verstehen), Übungen und ruhigem Stand. Keine
