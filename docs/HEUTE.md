@@ -13,17 +13,22 @@ Der **erste zutreffende Fall** gilt:
 | --- | --- | --- | --- |
 | 0 | Etwas läuft: eine Sitzung, Einstufung oder Standortbestimmung, oder eine Partie | "Sitzung fortsetzen" oder "Partie fortsetzen" | "Du hast eine Sitzung angefangen. Mach dort weiter." |
 | a | Noch keine Einstufung | "Einstufung starten" | "Zehn Rätsel zeigen, wo du stehst ..." |
-| b | Wiederholungen oder eigene Fehler sind fällig (Fälligkeit heute oder früher) | "Sitzung starten (N fällig)" | "3 Wiederholungen sind fällig, 1 davon aus eigenen Fehlern." |
+| b | Wiederholungen oder eigene Fehler sind fällig (Fälligkeit heute oder früher) | "Tagessitzung (ca. 8 Minuten)"; ist die Tagessitzung heute schon erledigt: "Sitzung starten (N fällig)" | "3 Wiederholungen sind fällig, 1 davon aus eigenen Fehlern." |
 | c | Ein Rückblick ist offen (Partie oder Vorteil-Übung ohne fertigen Rückblick, Grundmatts zählen nicht) | "Rückblick ansehen" | "Eine Partie wartet auf ihren Rückblick ..." |
 | d | Die letzte Partie liegt 3 Tage oder länger zurück, oder es gab noch keine | "Partie spielen" | "Deine letzte Partie war vor 5 Tagen ..." |
 | e | Die Standortbestimmung ist nach 4 Wochen fällig (28 Tage nach dem letzten Ergebnis; wer noch keine gemacht hat, wird nicht erinnert) | "Standortbestimmung" | "Deine letzte Standortbestimmung ist vier Wochen her ..." |
-| f | Sonst, und ein Lernschritt ist offen (siehe unten) | "Weiter mit: Gabel, Lektion" | "Heute ist nichts fällig. Du kannst mit dem nächsten Lernschritt weitermachen." |
+| f | Sonst, die Tagessitzung ist heute noch nicht erledigt | "Tagessitzung (ca. 8 Minuten)" | "Heute ist nichts fällig. Die Sitzung bringt Neues und dein schwächstes Thema." |
+| f (Tagessitzung erledigt) | Sonst, und ein Lernschritt ist offen (siehe unten) | "Weiter mit: Gabel, Lektion" | "Heute ist nichts fällig. Du kannst mit dem nächsten Lernschritt weitermachen." |
 | f (alles gelernt) | Sonst, kein Lernschritt offen | "Sitzung starten" | "Heute ist nichts fällig ..." |
+
+Die **Tagessitzung** (`docs/TAGESSITZUNG.md`) ist der Hauptknopf in den Fällen b und f, solange sie heute nicht erledigt ist; läuft sie, heißt der Knopf "Tagessitzung fortsetzen".
+Mit einer neuen Lektion davor steht die Nebenzeile "Ohne Lektion starten".
 
 Fall 0 ist die einzige Ergänzung zur ursprünglichen Reihenfolge a bis f: Läuft schon etwas, wäre ein neuer Start falsch.
 
 Was der Knopf tut:
 - Fortsetzen: macht dort weiter, wo du aufgehört hast.
+- Tagessitzung: stellt die Rätsel zusammen und startet (mit einer neuen Lektion zuerst, wenn eine dran ist).
 - Einstufung, Sitzung: startet sofort (Sitzung mit 10 Rätseln und allen Themen; Länge und Thema lassen sich auf der Seite Taktik unter
   "Mehr Optionen" ändern).
 - Rückblick: öffnet den neuesten offenen Rückblick (die Analyse startet dort, wenn sie noch nicht lief).
@@ -46,7 +51,7 @@ Höchstens zwei, nie dasselbe wie der Hauptknopf, in dieser Reihenfolge, nur wen
 1. "Rückblick offen: N" (wenn ein Rückblick offen ist)
 2. "Standortbestimmung ist fällig" (Fall e trifft zu)
 3. "Partie spielen"
-4. "Sitzung starten" (nicht, wenn der Hauptknopf schon eine Sitzung startet; mit einem Lernschritt als Hauptknopf bleibt die Sitzung hier erreichbar)
+4. "Sitzung starten" (nicht, wenn der Hauptknopf schon eine Sitzung oder die Tagessitzung startet; mit einem Lernschritt als Hauptknopf bleibt die Sitzung hier erreichbar)
 
 Vor der Einstufung gibt es keine Nebenzeilen.
 
