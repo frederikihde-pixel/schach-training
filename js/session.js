@@ -12,7 +12,7 @@ export function makeRng(seed) {
   };
 }
 
-function shuffled(list, rng) {
+export function shuffled(list, rng) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));

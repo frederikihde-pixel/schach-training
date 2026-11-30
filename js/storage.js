@@ -6,7 +6,7 @@ import { PRUEFSET_IDS, DEFAULT_PRUEFSET } from "./pruefsets.js";
 
 export const APP_ID = "schach-training";
 export const STORAGE_KEY = "schach-training";
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 export const EXPORT_REMINDER_DAYS = 14;
 
 // Begrenzungen, damit die Daten klein bleiben (localStorage hat etwa 5 MB).
@@ -20,6 +20,10 @@ export const SPIELEN_CAPS = { partien: 30, versuche: 100, analysen: 50, eigene: 
 // Lernen: je Thema die letzten 10 Übungsergebnisse (Anzeige "Übung: 7 von 10"), die letzten 20 Durchgänge des Sicherheits-Checks.
 // Lektionen: ein kleiner Eintrag je gesehener Lektion (es gibt nur wenige Dutzend).
 export const LERNEN_CAPS = { uebung: 10, sicherheit: 20 };
+
+// Tagessitzung: die letzten 10 Schwäche-Themen (für das Wechseln) und die letzten 60 erledigten Tage.
+export const TAGES_CAPS = { schwaeche: 10, erledigt: 60 };
+export const TAGES_GROESSEN = ["kurz", "normal", "lang"];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -37,6 +41,7 @@ export function defaults(now = new Date()) {
       zuruecknahme: false, // Standard für "Zug zurücknehmen erlauben" bei neuen Partien
       patzerWarnung: null, // Standard der Patzer-Warnung: null = automatisch (an für die ersten 3 Partien), sonst true/false
       pruefset: null, // Prüfset der Standortbestimmung: null = automatisch (nach Taktikstärke), sonst "einsteiger" oder "fortgeschritten"
+      tagessitzung: "normal", // Länge der Tagessitzung: "kurz" (6 Rätsel), "normal" (10) oder "lang" (15)
     },
     spielen: {
       partien: [], // abgeschlossene Partien gegen den Computer (höchstens SPIELEN_CAPS.partien)
@@ -51,6 +56,13 @@ export function defaults(now = new Date()) {
       lektionen: {}, // je Lektions-Id: { gesehen: ISO-Datum der ersten Ansicht, zuletzt: ISO-Datum, anzahl }
       uebungen: {}, // je Thema die letzten Übungsergebnisse: [{ t: ISO-Datum, ok: true/false }]
       sicherheit: [], // Durchgänge des Sicherheits-Checks: { t, richtig, von }
+    },
+    tagessitzung: {
+      rueckstau: false, // viele Wiederholungen liegen an (mehr als 20): bis weniger als 10 anliegen, sind bis zu 6 pro Tag erlaubt
+      schwaeche: [], // gewählte Schwäche-Themen der letzten Tage: { datum, tag }
+      lektionDatum: null, // Tag, an dem zuletzt eine neue Lektion vorgeschlagen wurde (höchstens eine pro Tag)
+      lauf: null, // die Tagessitzung von heute: { datum, phase, lektion, check } (Rätsel stehen in taktik.aktiv)
+      erledigt: [], // erledigte Tage: { datum, n, ok }
     },
     taktik: {
       staerke: null, // geschätzte Taktikstärke, null bis zur Einstufung
@@ -165,6 +177,23 @@ export const MIGRATIONS = {
       },
     };
   },
+  // Version 9: Tagessitzung (Einstellung "Länge", Bereich mit Rückstau, Schwäche-Themen, Lauf von heute, erledigte Tage).
+  8(data) {
+    const e = data.einstellungen || {};
+    const ts = data.tagessitzung || {};
+    return {
+      ...data,
+      version: 9,
+      einstellungen: { ...e, tagessitzung: TAGES_GROESSEN.includes(e.tagessitzung) ? e.tagessitzung : "normal" },
+      tagessitzung: {
+        rueckstau: ts.rueckstau === true,
+        schwaeche: Array.isArray(ts.schwaeche) ? ts.schwaeche : [],
+        lektionDatum: typeof ts.lektionDatum === "string" ? ts.lektionDatum : null,
+        lauf: ts.lauf && typeof ts.lauf === "object" && !Array.isArray(ts.lauf) ? ts.lauf : null,
+        erledigt: Array.isArray(ts.erledigt) ? ts.erledigt : [],
+      },
+    };
+  },
 };
 
 export class DataError extends Error {}
@@ -213,6 +242,15 @@ export function validate(data) {
   if (typeof ein.zuruecknahme !== "boolean") fail('Die Einstellung "Zug zurücknehmen" ist ungültig.');
   if (ein.patzerWarnung !== null && typeof ein.patzerWarnung !== "boolean") fail('Die Einstellung "Patzer-Warnung" ist ungültig.');
   if (ein.pruefset !== null && !PRUEFSET_IDS.includes(ein.pruefset)) fail('Die Einstellung "Prüfset" ist ungültig.');
+  if (!TAGES_GROESSEN.includes(ein.tagessitzung)) fail('Die Einstellung "Tagessitzung" ist ungültig.');
+  const ts = data.tagessitzung;
+  if (!ts || typeof ts !== "object") fail('In der Datei fehlen die Daten der Tagessitzung ("tagessitzung").');
+  for (const key of ["schwaeche", "erledigt"]) {
+    if (!Array.isArray(ts[key])) fail(`Tagessitzung: "${key}" ist ungültig.`);
+  }
+  if (typeof ts.rueckstau !== "boolean") fail('Tagessitzung: "rueckstau" ist ungültig.');
+  if (ts.lektionDatum !== null && typeof ts.lektionDatum !== "string") fail('Tagessitzung: "lektionDatum" ist ungültig.');
+  if (ts.lauf !== null && (typeof ts.lauf !== "object" || Array.isArray(ts.lauf) || typeof ts.lauf.datum !== "string")) fail("Die Tagessitzung von heute ist ungültig.");
   const w = data.einstellungen.chesscomWertung;
   if (w !== null && !(typeof w === "number" && Number.isFinite(w))) fail("Die Chess.com-Wertung ist ungültig.");
   const sp = data.spielen;
@@ -269,6 +307,12 @@ export function trim(state) {
       if (le.uebungen[thema].length > LERNEN_CAPS.uebung) le.uebungen[thema] = le.uebungen[thema].slice(-LERNEN_CAPS.uebung);
     }
     if (le.sicherheit.length > LERNEN_CAPS.sicherheit) le.sicherheit = le.sicherheit.slice(-LERNEN_CAPS.sicherheit);
+  }
+  const ts = state.tagessitzung;
+  if (ts) {
+    for (const key of Object.keys(TAGES_CAPS)) {
+      if (ts[key].length > TAGES_CAPS[key]) ts[key] = ts[key].slice(-TAGES_CAPS[key]);
+    }
   }
   return state;
 }
