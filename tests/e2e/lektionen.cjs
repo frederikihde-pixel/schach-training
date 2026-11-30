@@ -172,6 +172,26 @@ const lernstand = (page) => page.evaluate(async () => { const { store } = await 
   const oppAkt = await page.evaluate(async () => { const a = (await import("./js/storage.js")).store.get().taktik.aktiv; return { filter: a.filter, alle: a.plan.every((x) => x.puzzle.themen.includes("pawnEndgame")), n: a.plan.length }; });
   r.check("Opposition, 'Üben': Sitzung mit Rätseln zum Thema Bauernendspiel", oppAkt.filter === "pawnEndgame" && oppAkt.alle && oppAkt.n >= 5, JSON.stringify(oppAkt));
 
+  // ---- Eröffnung: Die drei Ziele, Aufgabe zu einem Ziel, Üben führt zu den Entwicklungszügen ----
+  await page.goto(url + "index.html#/lernen/lektion/eroeffnung-ziele");
+  await page.waitForSelector("#lk-inhalt:not([hidden])");
+  await page.tap("#lk-weiter");
+  await page.tap("#lk-zeigen");
+  await page.waitForTimeout(500);
+  r.check("Die drei Ziele, Beispiel: Rochade wird gespielt (König g1, Turm f1), Erklärung nennt beides", /König rochiert nach g1/.test(await text(page, "lk-meldung")) && (await page.locator("#lk-board piece.king.white").count()) === 1 && (await page.locator("#lk-board svg circle").count()) >= 2);
+  await page.tap("#lk-weiter");
+  await tapMove(page, "a2", "a3", "white", "#lk-board");
+  await page.waitForTimeout(900);
+  r.check("Aufgabe 'Besetze die Mitte': a3 ist nicht richtig (zählt nicht, auch wenn die Engine es nicht schlecht findet)", /noch nicht/.test(await text(page, "lk-meldung")));
+  await tapMove(page, "d2", "d4", "white", "#lk-board");
+  await page.waitForTimeout(500);
+  r.check("d4 ist richtig (Mitte besetzen), ebenso e4", /^Richtig\./.test(await text(page, "lk-meldung")));
+  await page.tap("#lk-weiter");
+  await page.tap("#lk-weiter");
+  await page.tap("#lk-ueben");
+  await page.waitForTimeout(500);
+  r.check("'Üben' am Ende der Lektion öffnet Gute Entwicklungszüge", (await page.evaluate(() => location.hash)) === "#/lernen/eroeffnung/entwicklung" && await page.evaluate(() => !document.getElementById("en-start").hidden));
+
   // ---- Lektion, die es nicht gibt ----
   await page.goto(url + "index.html#/lernen/lektion/gibt-es-nicht");
   await page.waitForSelector("#lk-fehler:not([hidden])");

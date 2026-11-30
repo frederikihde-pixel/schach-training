@@ -52,7 +52,8 @@ eigene Lizenz (siehe `vendor/*/LICENSE`).
   `js/pages/lernen.js`, `lektion.js`, `sicherheit.js`). Lektionen sind JSON-Dateien unter `data/lektionen/` (Format: `docs/LEKTIONEN.md`, Liste in `index.json`); jede Lektion
   hat höchstens 5 Bildschirme. **Jedes Lektionsbeispiel muss `tools/pruefe_lektionen.mjs` bestehen** (Behauptung aus der Stellung berechnet, Stockfish bestätigt den Zug; läuft in
   `tests/run-all.sh`). Schachaussagen in Lektionen nur, wenn sie so geprüft oder allgemein anerkannt sind. Lernstand (gesehen, Übungen, Sicherheits-Check) liegt im Bereich
-  `lernen` von `js/storage.js`; neue Lektionen und Daten gehören in die `PRECACHE`-Liste in `sw.js`.
+  `lernen` von `js/storage.js`; neue Lektionen und Daten gehören in die `PRECACHE`-Liste in `sw.js`. Das Eröffnungsziel eines Zuges (Mitte, Entwicklung, Rochade) rechnet
+  `js/eroeffnung.js` aus dem Zug; die Stellungen der Übung "Gute Entwicklungszüge" erzeugt `tools/baue_eroeffnung.mjs` mit der Engine.
 - Alle gespeicherten Daten gehen ausschließlich über `js/storage.js` (ein
   Schlüssel mit Versionsnummer und Migration). Kein direktes `localStorage`
   anderswo. Neue Felder: Standardwerte in `defaults()` ergänzen, bei Formatänderung

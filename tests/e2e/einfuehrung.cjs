@@ -21,15 +21,15 @@ const { startServer, launch, newPage, reporter } = require("./lib.cjs");
   await page.goto(url + "index.html#/brett");
   await page.waitForTimeout(600);
   r.check("Erster Start: Einführung erscheint automatisch", await visible(page));
-  r.check("Anzeige 'Seite 1 von 8'", (await seite(page)) === "Seite 1 von 8");
-  r.check("Acht Seiten (Seite 7: häufigster Fehler, Seite 8: Wie Partien dir helfen)", (await page.$$("#intro-slides .intro-slide")).length === 8);
+  r.check("Anzeige 'Seite 1 von 9'", (await seite(page)) === "Seite 1 von 9");
+  r.check("Neun Seiten (Seite 7: häufigster Fehler, Seite 8: Wie Partien dir helfen, Seite 9: Lernen)", (await page.$$("#intro-slides .intro-slide")).length === 9);
   r.check("Zurück ist auf der ersten Seite gesperrt", await page.evaluate(() => document.getElementById("intro-zurueck").disabled));
   r.check("Kein seitlicher Überlauf", await page.evaluate(() => document.documentElement.scrollWidth === window.innerWidth));
 
   const text = await page.evaluate(() => document.getElementById("intro").textContent.replace(/\s+/g, " "));
   const noetig = [
     ["Brett, frei spielen", /Brett:[^.]*frei spielen/],
-    ["Taktik", /Taktik:/],
+    ["Lernen (Reiter heißt nicht mehr Taktik)", /Lernen:/],
     ["Standortbestimmung", /Standortbestimmung:/],
     ["Statistik", /Statistik:/],
     ["Daten sichern", /Daten sichern:/],
@@ -70,10 +70,10 @@ const { startServer, launch, newPage, reporter } = require("./lib.cjs");
   // Weiter und Zurück
   await page.click("#intro-weiter");
   await page.waitForTimeout(250);
-  r.check("Weiter: Seite 2 von 8, Zurück ist frei", (await seite(page)) === "Seite 2 von 8" && !(await page.evaluate(() => document.getElementById("intro-zurueck").disabled)));
+  r.check("Weiter: Seite 2 von 9, Zurück ist frei", (await seite(page)) === "Seite 2 von 9" && !(await page.evaluate(() => document.getElementById("intro-zurueck").disabled)));
   await page.click("#intro-zurueck");
   await page.waitForTimeout(250);
-  r.check("Zurück: wieder Seite 1", (await seite(page)) === "Seite 1 von 8");
+  r.check("Zurück: wieder Seite 1", (await seite(page)) === "Seite 1 von 9");
 
   // Wischen (Touch)
   const client = await page.context().newCDPSession(page);
@@ -87,18 +87,24 @@ const { startServer, launch, newPage, reporter } = require("./lib.cjs");
     await page.waitForTimeout(600);
   };
   await swipe(330, 40);
-  r.check("Wischen nach links: Seite 2", (await seite(page)) === "Seite 2 von 8", await seite(page));
+  r.check("Wischen nach links: Seite 2", (await seite(page)) === "Seite 2 von 9", await seite(page));
   await swipe(330, 40);
-  r.check("Nochmal wischen: Seite 3", (await seite(page)) === "Seite 3 von 8", await seite(page));
+  r.check("Nochmal wischen: Seite 3", (await seite(page)) === "Seite 3 von 9", await seite(page));
   await swipe(40, 330);
-  r.check("Wischen nach rechts: zurück auf Seite 2", (await seite(page)) === "Seite 2 von 8", await seite(page));
+  r.check("Wischen nach rechts: zurück auf Seite 2", (await seite(page)) === "Seite 2 von 9", await seite(page));
 
   // Bis zum Ende
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 7; i++) {
     await page.click("#intro-weiter");
     await page.waitForTimeout(200);
   }
-  r.check("Letzte Seite: Knopf heißt 'Fertig'", (await seite(page)) === "Seite 8 von 8" && (await page.textContent("#intro-weiter")) === "Fertig", await seite(page));
+  r.check("Letzte Seite: Knopf heißt 'Fertig'", (await seite(page)) === "Seite 9 von 9" && (await page.textContent("#intro-weiter")) === "Fertig", await seite(page));
+  r.check("Seite 9: 'Lernen: erst verstehen, dann üben' (drei Bereiche, empfohlener Ablauf, Lektion unter zwei Minuten, freies Öffnen)", await page.evaluate(() => {
+    const el = document.querySelectorAll("#intro-slides .intro-slide")[8];
+    const t = el.innerText;
+    return /Lernen: erst verstehen, dann üben/.test(t) && /Eröffnung/.test(t) && /Mittelspiel/.test(t) && /Endspiel/.test(t) && /Erst die Lektion ansehen/.test(t) && /unter zwei Minuten/.test(t) && /Dann üben/.test(t) && /frei öffnen/.test(t) && el.querySelectorAll("ul li").length === 3 && !/\p{Extended_Pictographic}/u.test(t);
+  }));
+  r.check("Seite 1 nennt den Reiter Lernen (nicht mehr Taktik)", await page.evaluate(() => { const t = document.querySelectorAll("#intro-slides .intro-slide")[0].innerText; return /Lernen:/.test(t) && !/Taktik:/.test(t); }));
   r.check("Seite 8: Wie Partien dir helfen (Wochenablauf, Rückblick, eigene Fehler, Grundmatts unter 20 Zügen, vier Fragen)", await page.evaluate(() => {
     const el = document.querySelectorAll("#intro-slides .intro-slide")[7];
     const t = el.innerText;
@@ -126,7 +132,7 @@ const { startServer, launch, newPage, reporter } = require("./lib.cjs");
   }));
   await page.click("#btn-einfuehrung");
   await page.waitForTimeout(200);
-  r.check("Mehr > Einführung öffnet sie jederzeit wieder (Seite 1)", (await visible(page)) && (await seite(page)) === "Seite 1 von 8");
+  r.check("Mehr > Einführung öffnet sie jederzeit wieder (Seite 1)", (await visible(page)) && (await seite(page)) === "Seite 1 von 9");
   await page.click("#intro-ueberspringen");
   r.check("Überspringen schließt sie wieder", !(await visible(page)));
   r.check("keine Skriptfehler (erster Start)", page.__errors.length === 0, page.__errors.join("; "));

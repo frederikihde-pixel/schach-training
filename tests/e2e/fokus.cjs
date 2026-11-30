@@ -133,6 +133,40 @@ const gut = (z, n = 1) => !z.leiste && z.pfeil && z.knoepfe.length >= n && z.kno
   const ze = await zustand(page);
   r.check("Sicherheits-Check, Ende: Knopf 'Noch ein Durchgang' im Fenster, Zurück-Pfeil da", gut(ze), JSON.stringify(ze));
 
+  // ---- Gute Entwicklungszüge (Eröffnung): zehn Aufgaben vor und nach der Antwort ----
+  const ECHT = JSON.parse(fs.readFileSync(path.join(__dirname, "../../data/lektionen/eroeffnung.json"), "utf8")).stellungen;
+  await page.goto(url + "index.html#/lernen/eroeffnung/entwicklung");
+  await page.waitForSelector("#en-start:not([hidden])");
+  const ze0 = await zustand(page);
+  r.check("Gute Entwicklungszüge, Start: keine untere Leiste, Zurück-Pfeil zur Eröffnung, Startknopf im Fenster", gut(ze0) && ze0.href === "#/lernen/eroeffnung", JSON.stringify(ze0));
+  await page.tap("#en-start-btn");
+  await page.waitForSelector("#en-lauf:not([hidden])");
+  const pe = [];
+  for (let i = 0; i < 10; i++) {
+    const info = await page.evaluate(() => ({ id: document.getElementById("en-board").dataset.id, seite: document.getElementById("en-seite").textContent }));
+    const st = ECHT.find((x) => x.id === info.id);
+    const farbe = /Schwarz/.test(info.seite) ? "black" : "white";
+    const bb = await page.evaluate(() => { const b = document.getElementById("en-board").getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; });
+    const z0 = await zustand(page);
+    if (z0.leiste || !z0.pfeil || bb[0] < 0 || bb[1] > 664) pe.push(`Aufgabe ${i + 1} vorher: Brett ${bb} ${JSON.stringify(z0)}`);
+    // ungerade Aufgaben richtig, gerade falsch (ein anderer legaler Zug)
+    let u = st.richtig[0];
+    if (i % 2) {
+      const ch = new (require("../../vendor/chess.js/chess.js")).Chess(st.fen);
+      const falsch = ch.moves({ verbose: true }).find((m) => !st.richtig.includes(m.from + m.to + (m.promotion || "")));
+      u = falsch.from + falsch.to;
+    }
+    await tapMove(page, u.slice(0, 2), u.slice(2, 4), farbe, "#en-board");
+    await page.waitForTimeout(200);
+    const z1 = await zustand(page, ["#en-weiter"]);
+    if (!gut(z1)) pe.push(`Aufgabe ${i + 1} nachher: ${JSON.stringify(z1)}`);
+    await page.tap("#en-weiter");
+    await page.waitForTimeout(60);
+  }
+  r.check("Gute Entwicklungszüge: alle 10 Aufgaben, vor und nach der Antwort: Brett im Fenster, 'Weiter' im Fenster und frei, keine untere Leiste", pe.length === 0, pe.join(" | "));
+  await page.waitForSelector("#en-ende:not([hidden])");
+  r.check("Gute Entwicklungszüge, Ende: 'Noch ein Durchgang' im Fenster", gut(await zustand(page)));
+
   // ---- Rätsel-Lauf ----
   await page.evaluate(async () => { const { store } = await import("./js/storage.js"); store.update((d) => { d.taktik.eingestuft = true; d.taktik.staerke = 500; d.taktik.anzahl = 30; }); });
   await page.goto(url + "index.html#/lernen");

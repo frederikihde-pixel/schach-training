@@ -35,8 +35,8 @@ Was der Knopf tut:
 
 Er kommt aus dem Lernpfad (`js/lernpfad.js`, Seite Lernen). Es zählt der **erste Schritt, der noch nicht erledigt ist**, in der Reihenfolge Mittelspiel, Endspiel,
 Eröffnung (der Schwerpunkt liegt auf dem Mittelspiel); innerhalb eines Bereichs in der Reihenfolge der Schrittliste (zuerst im Mittelspiel der Sicherheits-Check, dann
-je Thema Lektion und Übung). Erledigt heißt: Lektion gesehen; Themen-Übung mit mindestens 10 gelösten oder versuchten Rätseln; Grundmatt-Übung mit mindestens
-5 Versuchen; Sicherheits-Check mindestens einmal gemacht. Es gibt keine Sperren: Wer einen späteren Schritt öffnet, bekommt trotzdem den ersten offenen genannt.
+je Thema Lektion und Übung). Erledigt heißt: Lektion gesehen; Themen-Übung (auch die Endspiel-Rätsel und die Gute Entwicklungszüge der Eröffnung) mit mindestens 10 gelösten oder
+versuchten Aufgaben; Grundmatt-Übung mit mindestens 5 Versuchen; Sicherheits-Check mindestens einmal gemacht. Es gibt keine Sperren: Wer einen späteren Schritt öffnet, bekommt trotzdem den ersten offenen genannt.
 Sind alle Schritte erledigt, gilt wieder "Sitzung starten".
 
 ## Die Nebenzeilen

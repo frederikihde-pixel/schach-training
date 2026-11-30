@@ -15,7 +15,7 @@ const text = (page, sel) => page.evaluate((s) => document.querySelector(s).textC
   await page.waitForTimeout(300);
   const leer = await page.evaluate(() => [...document.querySelectorAll("#fl-liste .fl-zeile")].map((li) => li.textContent.replace(/\s+/g, " ").trim()));
   r.check("neuer Nutzer: drei Zeilen Eröffnung, Mittelspiel, Endspiel", leer.length === 3 && /^Eröffnung/.test(leer[0]) && /^Mittelspiel/.test(leer[1]) && /^Endspiel/.test(leer[2]), JSON.stringify(leer));
-  r.check("Eröffnung: 'Noch nicht begonnen.'", /Noch nicht begonnen\.$/.test(leer[0]));
+  r.check("Eröffnung ohne Daten: 'Noch nicht begonnen.' und Entwicklungszüge 'zu wenig Daten'", /^Eröffnung\s*Noch nicht begonnen\. Entwicklungszüge: noch zu wenig Daten \(ab 5 Zügen\)\.$/.test(leer[0]), leer[0]);
   r.check("Endspiel ohne Daten: Schritte, Grundmatt 'noch keine Versuche', Endspiel-Rätsel 'zu wenig Daten'", /Noch nicht begonnen\. Grundmatt, Züge bis zum Matt \(letzte 5 Versuche\): Dame: noch keine Versuche, Turm: noch keine Versuche\. Endspiel-Rätsel: noch zu wenig Daten \(ab 5 Rätseln\)\.$/.test(leer[2]), leer[2]);
   r.check("Mittelspiel ohne Daten: 'zu wenig Daten' und 'Sicherheits-Check: noch nicht gemacht'", /Themen-Rätsel: noch zu wenig Daten \(ab 5 Rätseln je Thema\)\. Sicherheits-Check: noch nicht gemacht\./.test(leer[1]), leer[1]);
 

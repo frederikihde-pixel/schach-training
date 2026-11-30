@@ -7,8 +7,8 @@ Abschnitt aktualisiert. Stand: 30.11.2026.
 
 Pull Request 1 bis 10 sind gemergt (Pull Request 10 = Lernpfad Teil A bis C). Auf `main` liegt alles bis dahin.
 
-1. **Lernpfad, Teil D bis F (Pull Request 2 des Lernpfads, in Arbeit auf `claude/chess-learning-path-middlegame-wr51fe`):** Vorab-Abschnitt (Korrekturen an den
-   Lektionen Fesselung und Gabel, Fokus-Modus, diese Datei) ist fertig; danach Endspiel (Teil D), Eröffnung (Teil E), Einführung und Abschluss (Teil F).
+1. **Lernpfad, Pull Request 2 (Teil D bis F, Branch `claude/chess-learning-path-middlegame-wr51fe`) prüfen und mergen:** Korrekturen an den Lektionen Fesselung und Gabel, Fokus-Modus, Endspiel, Eröffnung, Einführung. Danach
+   die Handytest-Liste "Lernpfad" unten durchgehen.
 2. **Auf dem echten Handy prüfen** (nichts davon ist bisher bestätigt; Listen ganz unten): den **Lernpfad** (Reiter Lernen, Lektionen, Sicherheits-Check, Heute) mit dem
    **Fokus-Modus** bei Browserleiste, die **Stufen 1 bis 3** des Computergegners (Stufenversion 2; offene Entscheidung: Stufe 6 und 7 übersehen ein Matt in 1 in etwa
    jedem zweiten Fall, nicht geändert), Bedenkzeit, Wärme und Akku, App-Wechsel auf dem iPhone, die **Dauer der Analyse** (Schätzung 30 bis 40 Sekunden für 80 Stellungen,
@@ -37,7 +37,7 @@ Pull Request 1 bis 10 sind gemergt (Pull Request 10 = Lernpfad Teil A bis C). Au
 | Lernpfad, Teil A bis C: Reiter Lernen, Lektionen-Format mit Prüfung, Mittelspiel (7 Lektionen, Übungen, Sicherheits-Check), Heute, Fortschritt | fertig, gemergt (Pull Request 10), emuliert getestet; Handytest offen |
 | Lernpfad, Vorab-Abschnitt: Korrekturen an Lektionen, Fokus-Modus | fertig, emuliert getestet (Pull Request 2 des Lernpfads, in Arbeit) |
 | Lernpfad, Teil D: Bereich Endspiel (3 Lektionen, Grundmatt-Übungen, Opposition, Endspiel-Rätsel, Stand) | fertig, emuliert getestet (Pull Request 2 des Lernpfads, in Arbeit) |
-| Lernpfad, Teil E und F: Eröffnung, Einführung | in Arbeit |
+| Lernpfad, Teil E und F: Eröffnung (2 Lektionen, Gute Entwicklungszüge, Stand), Einführung (Seite 9) | fertig, emuliert getestet (Pull Request 2 des Lernpfads) |
 | Phase 3 (Partien von Chess.com holen) | nicht begonnen; die Analyse dafür ist fertig und quellenunabhängig |
 | Phase 4 (Eröffnung und Endspiel) | wird durch den Lernpfad umgesetzt (Teil D bis F, in Arbeit); festes Eröffnungssystem später |
 | Phase 5 (Tagesplan) | nicht begonnen |
@@ -249,6 +249,42 @@ Einführung) folgt nach dem "weiter".
   drei Endspiel-Lektionen, Üben zu den Grundmatts, Üben zu Bauernendspiel-Rätseln), `fokus.cjs` (37: alle 10 Lektionen bei 390 x 664), `fortschritt-lernen.cjs` (12).
 - **Anpassungen an Tests:** `lernen.cjs` (Endspiel ohne Lektionen-Liste hat drei Schritte: zwei Grundmatt-Übungen und die Endspiel-Rätsel; Stand "0 von 3"), `heute.cjs` und `heute.test.mjs` ("alles
   gelernt" umfasst jetzt auch die Endspiel-Lektionen und die Endspiel-Rätsel), `fortschritt-lernen.cjs` (Endspiel-Zeile, Beschriftung "Themen anzeigen"), `fokus.cjs` (Pfeil führt zum Bereich der Lektion).
+
+### Teil E: Bereich Eröffnung (fertig)
+
+- **Schritte:** Lektion "Die drei Ziele" (Mitte besetzen, Figuren entwickeln, rochieren), Lektion "Typische Fehler in der Eröffnung" (Dame zu früh, dieselbe Figur zweimal, Randbauern),
+  dann die Übung **Gute Entwicklungszüge** (`#/lernen/eroeffnung/entwicklung`, Fokus-Modus). Auf der Bereichsseite steht der Hinweis "Ein festes Eröffnungssystem folgt später."
+  Keine Eröffnungs-Rätsel aus den Lichess-Daten (zu wenige).
+- **Übung:** Durchgang mit 10 Stellungen (aufsteigend nach Halbzug), der Nutzer zieht selbst; **richtig ist jeder Zug, der höchstens 40 Centipawn schlechter ist als der beste**.
+  Nach der Antwort steht ein Satz, welchem Ziel der gespielte Zug dient: "Mitte: Der Bauer besetzt ein Mittelfeld.", "Entwicklung: Der Springer verlässt die Grundreihe.", "Rochade: Der König
+  kommt in Sicherheit, und der Turm kommt ins Spiel." oder "Dieser Zug dient keinem der drei Ziele (Mitte, Entwicklung, Rochade)." Das Ziel wird **aus dem Zug berechnet**
+  (`js/eroeffnung.js`: Rochade = der König rochiert; Mitte = ein Bauer zieht auf d4, e4, d5 oder e5; Entwicklung = ein Springer oder Läufer verlässt die Grundreihe), nicht gespeichert.
+  Bei einem falschen Zug zeigt ein roter Pfeil den eigenen und ein grüner den besten Zug, dazu "Gut wäre zum Beispiel: ...". Die Ergebnisse zählen in `lernen.uebungen.entwicklung` (letzte 10).
+- **Stellungen** (`data/lektionen/eroeffnung.json`, **47 Stellungen**, in der Vorab-Liste): erzeugt mit `tools/baue_eroeffnung.mjs` (Stockfish Tiefe 14, Rechenzeit etwa 18 Minuten): 70 kurze Partien
+  aus der Grundstellung, in denen abwechselnd Weiß und Schwarz zufällig einen der drei besten Züge der Engine spielt (fester Startwert); Kandidaten sind die Stellungen vor dem 1. bis 10. Halbzug.
+  Filter: ausgeglichen (höchstens 1,2 Bauerneinheiten), mindestens 1 und höchstens 6 richtige Züge, und mindestens ein richtiger Zug dient einem der drei Ziele. **Übrig sind Stellungen aus
+  den Halbzügen 3 bis 9** (die Halbzüge 1 und 2 haben zu viele gleich gute Züge; die Grundstellung ist keine Übung); **41 verschiedene Eröffnungslinien** (erste vier Halbzüge), erste Züge d4, Nf3 und e4,
+  in 23 Stellungen ist Weiß am Zug, in 24 Schwarz (je Halbzug: 6, 7, 6, 9, 9, 7, 3 für die Halbzüge 3 bis 9). Kontrolle bei Tiefe 18 mit 40 Linien: 47 von 48 Stellungen stimmen; eine (Nf3 e6 e4, "b7b6" war in der Liste, aber klar schlechter) wurde entfernt.
+- **Ehrlich zur 40-Centipawn-Regel:** In ruhigen Eröffnungsstellungen sind oft mehrere Züge fast gleich gut, auch Randbauernzüge wie a6 oder h6. Sie zählen dann als richtig, und der Satz sagt ehrlich, dass der Zug
+  keinem der drei Ziele dient. Das passt nicht ganz zur Lektion über typische Fehler (Randbauern); ich habe die Regel nicht verschärft, weil sie so vorgegeben ist. Bitte beurteilen (Liste "Entscheidungen").
+  Bei den Aufgaben **in den Lektionen** zu einem Ziel ("Besetze die Mitte", "Entwickle eine Figur") zählen nur die guten Züge, die auch diesem Ziel dienen (neue Prüfung im Werkzeug).
+- **Lektionen:** 2 Lektionen, 4 Beispiele, alle bestanden die Prüfung (neue Behauptung `ziel`: mitte, entwicklung, rochade). **Ersetzt wurde bei der Prüfung nichts**; ich habe die Aufgabe der Lektion
+  "Die drei Ziele" vor dem Abschluss selbst ersetzt (die erste Fassung ließ a3 und h3 als "gut" zählen und passte nicht zu "Besetze die Mitte").
+- **Stand Eröffnung:** Schritte erledigt (Übung ab 10 Antworten) und "Entwicklungszüge: 80 Prozent richtig (8 von 10)" (letzte 10, ab 5 Antworten, sonst "noch zu wenig Daten").
+- Getestet: 7 Logik-Tests `eroeffnung.test.mjs` (Ziel eines Zuges), 7 Logik-Tests `eroeffnung-daten.test.mjs` (mindestens 40 Stellungen, ersten 10 Halbzüge, Zugfolge führt zur Stellung, Linien, Regel, Stichprobe
+  mit der Engine, Auswahl eines Durchgangs), Tests zu Behauptung `ziel` und Stand in `lektionen-pruefung.test.mjs` und `lernpfad.test.mjs`; `tests/e2e/entwicklung.cjs` (21 Prüfungen: Bereichsseite, Durchgang mit
+  richtigen und falschen Zügen, Sätze zum Ziel, Pfeile, "7 von 10", Lernstand, andere Stellungen im zweiten Durchgang, Fortschritt, echte Daten); `fokus.cjs` (bei 390 x 664 auch die zehn Aufgaben der Übung), `lektionen.cjs`.
+- **Anpassungen an Tests:** `lernen.cjs` (Eröffnung ohne Lektionen-Liste hat einen Schritt, die Entwicklungszüge), `heute.cjs` und `heute.test.mjs` ("alles gelernt" umfasst jetzt auch die Eröffnung),
+  `fortschritt-lernen.cjs` (Eröffnungs-Zeile), `messziele.cjs` (zwei neue Seiten).
+
+### Teil F: Einführung und Abschluss (fertig)
+
+- **Einführung** hat jetzt **9 Seiten**: neue Seite 9 "Lernen: erst verstehen, dann üben" (die drei Bereiche, der empfohlene Ablauf: erst die Lektion unter zwei Minuten, dann üben; der große Knopf zeigt den nächsten
+  Schritt, auf Heute steht er bei nichts Fälligem; alles frei öffnen). Seite 1 nennt den Reiter jetzt "Lernen" statt "Taktik", Seite 8 verweist für die Grundmatts auf Lernen, Endspiel. Die neue Seite steht am Ende, damit die
+  vorhandenen Seiten ihre Nummern behalten; sie lässt sich auf Wunsch weiter nach vorn setzen.
+- **`docs/HEUTE.md`** nennt die Übung "Gute Entwicklungszüge" und die Endspiel-Rätsel als Lernschritte; die Regeln der Startseite sind sonst unverändert.
+- **Handytest-Liste** (ganz unten) um Fokus-Modus, Endspiel, Eröffnung und die Einführung ergänzt.
+- **Anpassungen an Tests:** `einfuehrung.cjs` (9 statt 8 Seiten, "Lernen:" statt "Taktik:").
 
 ## Phase 1 — Ein Brett, auf dem ich beide Seiten spielen kann
 
@@ -992,3 +1028,14 @@ Lernpfad (Teil A bis C):
 - **Heute:** Wirkt "Weiter mit: Gabel, Lektion" richtig statt "Sitzung starten"? Ist die Sitzung als Nebenzeile noch gut zu finden?
 - **Fortschritt, Abschnitt Lernen:** Sind die Zeilen je Bereich verständlich, nicht zu dicht?
 - **Offline:** Lektionen und Sicherheits-Check nach dem ersten Öffnen im Flugmodus (die Dateien liegen im Zwischenspeicher der App).
+
+Lernpfad, Pull Request 2 (Fokus-Modus, Endspiel, Eröffnung, Einführung):
+- **Fokus-Modus mit Browserleiste** (iPhone Safari, Android Chrome): In Lektion, Sicherheits-Check, Gute Entwicklungszügen und im Rätsel-Lauf fehlt die untere Leiste; der Zurück-Pfeil oben funktioniert; der Hauptknopf
+  ("Weiter", "Zug zeigen", "Fertig", "Üben") ist ohne Scrollen sichtbar und lässt sich mit dem Daumen gut treffen. Stört die fehlende Leiste, oder fehlt dir der Weg zurück? Beim Rätsel-Lauf führt der Pfeil zu Heute (die Sitzung
+  bleibt, "Sitzung fortsetzen").
+- **Sicherheits-Check Aufgabe B** mit dem etwas kleineren Brett (340 px): Sind die Figuren noch gut zu erkennen?
+- **Endspiel:** Lektionen Dame und König, Turm und König (Matt in 1; sind die Sätze verständlich?), Opposition (Aufgabe: Königszug; ist "Opposition" klar erklärt?); "Üben" führt zu den Grundmatts beziehungsweise zu Bauernendspiel-Rätseln.
+  Die Zeile "Grundmatt, Züge bis zum Matt (letzte 5 Versuche)" im Fortschritt: verständlich?
+- **Eröffnung:** Die Lektionen "Die drei Ziele" und "Typische Fehler". In **Gute Entwicklungszüge**: Sind die Stellungen verständlich und machbar? Wirkt es verwirrend, dass auch Züge wie a6 oder h6 als richtig gelten (mit dem Satz
+  "dient keinem der drei Ziele")? Ist die Rückmeldung (grüner und roter Pfeil, "Gut wäre zum Beispiel: ...") hilfreich? Lassen sich Figuren mit dem Finger gut ziehen?
+- **Einführung:** Seite 9 "Lernen: erst verstehen, dann üben": verständlich, nicht zu lang?

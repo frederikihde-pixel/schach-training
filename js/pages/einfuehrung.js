@@ -1,4 +1,4 @@
-// Einführung: sechs kurze Seiten zum Wischen oder mit "Weiter". Erscheint beim ersten Start
+// Einführung: neun kurze Seiten zum Wischen oder mit "Weiter". Erscheint beim ersten Start
 // (nur für neue Nutzer) und ist unter "Mehr" jederzeit wieder aufrufbar. Überspringen und Fertig
 // zählen als gesehen.
 import { store } from "../storage.js";
