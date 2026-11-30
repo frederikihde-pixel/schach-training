@@ -3,7 +3,7 @@
 // zu den höchstens zwei Zügen gehört, die das Matt am schnellsten erzwingen (Matt in N aus der Engine). Die Behauptungen werden aus der Stellung berechnet
 // (tools/lektionen-lib.mjs). Das Ergebnis sind Kandidaten; ob sie in eine Lektion kommen, entscheidet danach tools/pruefe_lektionen.mjs.
 //
-// Aufruf: node tools/finde_endspiel.mjs --figur=q --behauptung='[{"art":"kasten"}]' --n=4-9 [--anzahl=6] [--zugfigur=q] [--versuche=3000] [--seed=1] [--patt] [--alle]
+// Aufruf: node tools/finde_endspiel.mjs --figur=q --behauptung='[{"art":"kasten"}]' --n=4-9 [--anzahl=6] [--zugfigur=q] [--versuche=3000] [--seed=1] [--patt] [--alle] [--nah]
 import { Chess } from "../vendor/chess.js/chess.js";
 import { pruefeBehauptung, kastenGroesse } from "./lektionen-lib.mjs";
 import { pruefeMattSchnell } from "./pruefe_lektionen.mjs";
@@ -19,6 +19,8 @@ const versuche = Number(arg("versuche", 4000));
 const mitPatt = process.argv.includes("--patt");
 // Mit --alle müssen ALLE schnellsten Mattzüge die Behauptungen erfüllen (für Aufgaben, deren Text genau diese Art Zug verlangt).
 const alleZuege = process.argv.includes("--alle");
+// Mit --nah steht der gegnerische König am Rand und der eigene König in der Nähe (dann sind die Matts kürzer, wie in einer Lektion gewünscht).
+const nah_ = process.argv.includes("--nah");
 let seed = Number(arg("seed", 1)) >>> 0;
 const zufall = () => {
   seed = (seed + 0x6d2b79f5) >>> 0;
@@ -36,7 +38,14 @@ const eng = starteEngine();
 let gefunden = 0;
 let geprueft = 0;
 for (let i = 0; i < versuche && gefunden < anzahl; i++) {
-  const wk = pick(), bk = pick(), f = pick();
+  let wk = pick(), bk = pick();
+  const f = pick();
+  if (nah_) {
+    const rand = felder.filter((q) => "ah".includes(q[0]) || "18".includes(q[1]));
+    bk = rand[Math.floor(zufall() * rand.length)];
+    const nahe = felder.filter((q) => Math.max(Math.abs(q.charCodeAt(0) - bk.charCodeAt(0)), Math.abs(Number(q[1]) - Number(bk[1]))) <= 3);
+    wk = nahe[Math.floor(zufall() * nahe.length)];
+  }
   if (new Set([wk, bk, f]).size < 3 || nah(wk, bk)) continue;
   const c = new Chess();
   c.clear();
@@ -70,12 +79,28 @@ for (let i = 0; i < versuche && gefunden < anzahl; i++) {
     if (!pattZug) continue;
   }
   geprueft += 1;
-  const lin = await eng.analysiere(fen, { tiefe: 2 * nMax + 10, multipv: weiss.moves().length });
-  const matte = lin.filter((x) => x.score && x.score.type === "mate" && x.score.value > 0);
-  if (!matte.length) continue;
-  const n = Math.min(...matte.map((x) => x.score.value));
-  if (n < nMin || n > nMax) continue;
-  const schnell = matte.filter((x) => x.score.value === n).map((x) => x.zug).sort();
+  // Stufe 1: schnelle Suche nach Matt in höchstens nMax Zügen (Länge nicht immer die kürzeste). Stufe 2: genaue Prüfung mit fester Tiefe.
+  let lin;
+  try {
+    lin = await eng.analysiere(fen, { mate: nMax, multipv: weiss.moves().length });
+  } catch (e) {
+    continue;
+  }
+  const matte1 = lin.filter((x) => x.score && x.score.type === "mate" && x.score.value > 0);
+  if (!matte1.length) continue;
+  const n1 = Math.min(...matte1.map((x) => x.score.value));
+  if (n1 < nMin || n1 > nMax) continue;
+  const kandidat = matte1.filter((x) => x.score.value === n1).map((x) => x.zug).find((u) => passend.includes(u));
+  if (!kandidat) continue;
+  let genau;
+  try {
+    genau = await pruefeMattSchnell(eng, { fen, zug: kandidat, mattIn: n1 });
+  } catch (e) {
+    continue;
+  }
+  const n = genau.n;
+  if (n === undefined || n < nMin || n > nMax) continue;
+  const schnell = genau.schnell;
   if (schnell.length > 2) continue;
   const zug = schnell.find((u) => passend.includes(u));
   if (!zug) continue;
@@ -88,4 +113,3 @@ for (let i = 0; i < versuche && gefunden < anzahl; i++) {
 }
 await eng.schliessen();
 console.error(`${geprueft} Stellungen mit passendem Zug geprüft, ${gefunden} gefunden`);
-void pruefeMattSchnell;

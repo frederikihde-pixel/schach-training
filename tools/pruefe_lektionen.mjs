@@ -119,13 +119,22 @@ export async function pruefeMitEngine(eng, ex, { tiefe = 14 } = {}) {
 // dazu passen. Ein Zug in ein Patt hat kein Matt und fällt dadurch von selbst heraus.
 export async function pruefeMattSchnell(eng, ex, { tiefe } = {}) {
   const legale = legaleZuege(ex.fen);
-  const t = tiefe || Math.max(24, 2 * (ex.mattIn || 1) + 12);
-  const linien = await eng.analysiere(ex.fen, { tiefe: t, multipv: legale.length });
+  // Matt in N braucht eine Suchtiefe von deutlich mehr als 2N Halbzügen; bei zu kleiner Tiefe meldet die Engine ein längeres Matt. Darum wird mit zwei Tiefen
+  // gerechnet, und beide müssen dasselbe ergeben (Länge und schnellste Züge).
+  const t1 = tiefe || Math.max(26, 2 * (ex.mattIn || 1) + 12);
+  const rechne = async (t) => {
+    const linien = await eng.analysiere(ex.fen, { tiefe: t, multipv: legale.length });
+    const matte = linien.filter((x) => x.score && x.score.type === "mate" && x.score.value > 0);
+    if (!matte.length) return null;
+    const n = Math.min(...matte.map((x) => x.score.value));
+    return { n, schnell: matte.filter((x) => x.score.value === n).map((x) => x.zug).sort() };
+  };
+  const a = await rechne(t1);
+  if (!a) return { fehler: [`Die Engine findet bei Tiefe ${t1} kein erzwungenes Matt.`], schnell: [] };
+  const b = await rechne(t1 + 4);
   const fehler = [];
-  const matte = linien.filter((x) => x.score && x.score.type === "mate" && x.score.value > 0);
-  if (!matte.length) return { fehler: [`Die Engine findet bei Tiefe ${t} kein erzwungenes Matt.`], schnell: [] };
-  const n = Math.min(...matte.map((x) => x.score.value));
-  const schnell = matte.filter((x) => x.score.value === n).map((x) => x.zug).sort();
+  if (!b || b.n !== a.n || b.schnell.join(" ") !== a.schnell.join(" ")) return { fehler: [`Das Ergebnis hängt von der Suchtiefe ab (Tiefe ${t1}: Matt in ${a.n}, ${a.schnell.join(" ")}; Tiefe ${t1 + 4}: ${b ? `Matt in ${b.n}, ${b.schnell.join(" ")}` : "kein Matt"}).`], schnell: a.schnell, n: a.n };
+  const { n, schnell } = a;
   if (ex.mattIn !== n) fehler.push(`Das schnellste Matt ist Matt in ${n}, eingetragen ist "mattIn": ${ex.mattIn}.`);
   if (schnell.length > 2) fehler.push(`${schnell.length} Züge erzwingen das Matt in ${n} (${schnell.join(" ")}); erlaubt sind höchstens zwei.`);
   if (!schnell.includes(ex.zug)) fehler.push(`Der Zug ${ex.zug} gehört nicht zu den schnellsten Mattzügen (${schnell.join(" ")}).`);

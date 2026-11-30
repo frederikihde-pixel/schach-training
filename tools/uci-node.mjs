@@ -46,7 +46,7 @@ export function starteEngine() {
 
   // Gibt die besten Linien zurück (höchstens multipv), beste zuerst:
   // [{ rang, zug, cp (aus Sicht des Zugrechts, auf +/-1000 gedeckelt), score, pv }]
-  function analysiere(fen, { tiefe = 14, multipv = 1 } = {}) {
+  function analysiere(fen, { tiefe = 14, multipv = 1, mate = null } = {}) {
     const lauf = async () => {
       await bereit;
       const infos = new Map();
@@ -58,7 +58,8 @@ export function starteEngine() {
         if (info && info.bound === null) infos.set(info.multipv, info);
         return parseBestmove(z) !== null;
       });
-      senden(`go depth ${tiefe}`);
+      // mate: nur nach einem Matt in höchstens so vielen Zügen suchen (schnell, aber die Länge ist nicht immer die kürzeste); sonst feste Tiefe
+      senden(mate ? `go mate ${mate}` : `go depth ${tiefe}`);
       await fertig;
       return [...infos.values()]
         .sort((a, b) => a.multipv - b.multipv)

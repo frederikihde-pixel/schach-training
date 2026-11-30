@@ -23,6 +23,11 @@
    "aufgabe": "Du bist dran. Hole dir die Opposition."
   },
   {
+   "art": "aufgabe",
+   "beispiel": 2,
+   "aufgabe": "Du bist dran. Hole dir wieder die Opposition."
+  },
+  {
    "art": "merksatz",
    "text": "Stelle deinen König dem gegnerischen König mit einem Feld dazwischen gegenüber, sodass der Gegner am Zug ist."
   },
@@ -35,9 +40,11 @@
   {
    "fen": "8/8/4k3/8/8/3PK3/8/8 w - - 0 1",
    "zug": "e3e4",
-   "behauptung": {
-    "art": "opposition"
-   },
+   "behauptung": [
+    {
+     "art": "opposition"
+    }
+   ],
    "markiert": [
     "e4",
     "e6"
@@ -47,9 +54,11 @@
   {
    "fen": "8/4k3/8/5K2/4P3/8/8/8 w - - 0 1",
    "zug": "f5e5",
-   "behauptung": {
-    "art": "opposition"
-   },
+   "behauptung": [
+    {
+     "art": "opposition"
+    }
+   ],
    "markiert": [
     "e5",
     "e7"
@@ -57,6 +66,23 @@
    "erklaerung": "Der weiße König geht nach e5. Er steht dem schwarzen König mit einem Feld dazwischen gegenüber.",
    "richtig": [
     "f5e5"
+   ]
+  },
+  {
+   "fen": "8/8/5k2/8/8/3P1K2/8/8 w - - 0 1",
+   "zug": "f3f4",
+   "behauptung": [
+    {
+     "art": "opposition"
+    }
+   ],
+   "markiert": [
+    "f4",
+    "f6"
+   ],
+   "erklaerung": "Der weiße König geht nach f4. Er steht dem schwarzen König mit einem Feld dazwischen gegenüber.",
+   "richtig": [
+    "f3f4"
    ]
   }
  ]

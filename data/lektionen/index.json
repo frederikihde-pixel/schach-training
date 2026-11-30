@@ -61,7 +61,25 @@
    "id": "dame-gegen-koenig",
    "datei": "dame-gegen-koenig.json",
    "bereich": "endspiel",
-   "titel": "Dame und König gegen König",
+   "titel": "Dame: Überblick",
+   "thema": null,
+   "uebung": false,
+   "uebungsart": "grundmatt-dame"
+  },
+  {
+   "id": "dame-kasten",
+   "datei": "dame-kasten.json",
+   "bereich": "endspiel",
+   "titel": "Dame: Der Kasten",
+   "thema": null,
+   "uebung": false,
+   "uebungsart": "grundmatt-dame"
+  },
+  {
+   "id": "dame-matt-patt",
+   "datei": "dame-matt-patt.json",
+   "bereich": "endspiel",
+   "titel": "Dame: Matt setzen und Patt vermeiden",
    "thema": null,
    "uebung": true,
    "uebungsart": "grundmatt-dame"
