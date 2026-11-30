@@ -59,6 +59,7 @@ export function fuehreSchrittAus(s) {
   if (s.art === "lektion") location.hash = `#/lernen/lektion/${s.lektionId}`;
   else if (s.art === "grundmatt") location.hash = "#/lernen/endspiel/grundmatt";
   else if (s.art === "sicherheit") location.hash = "#/lernen/mittelspiel/sicherheit";
+  else if (s.art === "entwicklung") location.hash = "#/lernen/eroeffnung/entwicklung";
   else if (s.art === "uebung") location.hash = `#/lernen/uebung/${s.thema}`;
 }
 
@@ -91,17 +92,18 @@ function zeichneBereich() {
   }
   const haupt = $("bereich-weiter");
   const hinweis = $("bereich-hinweis");
+  const zusatz = bereich === "eroeffnung" ? " Ein festes Eröffnungssystem folgt später." : "";
   if (!schritte.length) {
     haupt.hidden = true;
-    hinweis.textContent = "Hier gibt es noch keine Schritte. Sie kommen später dazu.";
+    hinweis.textContent = "Hier gibt es noch keine Schritte. Sie kommen später dazu." + zusatz;
   } else if (naechster) {
     haupt.hidden = false;
     haupt.textContent = `Weiter: ${naechster.titel}`;
     haupt.onclick = () => fuehreSchrittAus(naechster);
-    hinweis.textContent = "Du kannst jeden Schritt frei öffnen. Der Hauptknopf zeigt nur den nächsten.";
+    hinweis.textContent = "Du kannst jeden Schritt frei öffnen. Der Hauptknopf zeigt nur den nächsten." + zusatz;
   } else {
     haupt.hidden = true;
-    hinweis.textContent = "Alle Schritte sind erledigt. Du kannst jeden wieder öffnen.";
+    hinweis.textContent = "Alle Schritte sind erledigt. Du kannst jeden wieder öffnen." + zusatz;
   }
 }
 

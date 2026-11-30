@@ -148,6 +148,42 @@
         </div>
       </div>
 
+      <div id="page-entwicklung" class="page" hidden>
+        <div id="en-start" class="page-inner stack-gross">
+          <p>Gute Eröffnungszüge folgen den drei Zielen: die Mitte besetzen, Figuren entwickeln und rochieren.</p>
+          <p class="muted">Zehn Stellungen aus den ersten Zügen. Mehrere Züge können richtig sein: alle, die höchstens 0,4 Bauerneinheiten schlechter sind als der beste.</p>
+          <p id="en-zuletzt" class="muted"></p>
+          <button id="en-start-btn" type="button" class="btn-haupt">Durchgang starten</button>
+          <p id="en-meldung" class="message" role="status" aria-live="polite"></p>
+        </div>
+
+        <div id="en-lauf" hidden>
+          <div class="fokus-kopf">
+            <span id="en-fortschritt" aria-live="polite"></span>
+            <span id="en-seite"></span>
+          </div>
+          <div class="fokus-text">
+            <p id="en-frage" class="si-frage">Finde einen guten Eröffnungszug.</p>
+            <p id="en-rueckmeldung" class="si-frage" role="status" aria-live="polite" hidden></p>
+          </div>
+          <div class="board-row">
+            <div class="board-wrap">
+              <div id="en-board" class="board"></div>
+            </div>
+          </div>
+          <div class="aktionsleiste">
+            <button id="en-weiter" type="button" class="btn-haupt" hidden>Weiter</button>
+          </div>
+        </div>
+
+        <div id="en-ende" class="page-inner stack-gross" hidden>
+          <p id="en-ergebnis" class="strength"></p>
+          <p class="muted">Das Ergebnis ist nur für dich. Mach den Durchgang gern später noch einmal, es kommen andere Stellungen.</p>
+          <button id="en-nochmal" type="button" class="btn-haupt">Noch ein Durchgang</button>
+          <a class="btn-link-quiet" href="#/lernen/eroeffnung">Zurück zur Eröffnung</a>
+        </div>
+      </div>
+
       <div id="page-sicherheit" class="page" hidden>
         <div id="si-start" class="page-inner stack-gross">
           <p>Der häufigste Fehler: eine Figur ungedeckt lassen oder eine Drohung übersehen. Hier übst du, beides zu sehen.</p>

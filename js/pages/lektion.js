@@ -160,7 +160,8 @@ function weiter() {
 }
 
 function ueben() {
-  if (lektion.uebungsart && lektion.uebungsart.startsWith("grundmatt-")) location.hash = "#/lernen/endspiel/grundmatt";
+  if (lektion.uebungsart === "entwicklung") location.hash = "#/lernen/eroeffnung/entwicklung";
+  else if (lektion.uebungsart && lektion.uebungsart.startsWith("grundmatt-")) location.hash = "#/lernen/endspiel/grundmatt";
   else location.hash = `#/lernen/uebung/${lektion.thema}`;
 }
 

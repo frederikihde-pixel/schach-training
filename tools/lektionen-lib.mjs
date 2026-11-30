@@ -1,11 +1,12 @@
 // Prüfung der Lektionen (ohne Engine): Aufbau der Dateien und die Behauptungen zu den Beispielen.
 // Jede Behauptung wird aus der Stellung berechnet (chess.js), nicht geglaubt. Der Aufbau der Dateien steht in docs/LEKTIONEN.md.
 import { Chess } from "../vendor/chess.js/chess.js";
+import { zielDesZuges } from "../js/eroeffnung.js";
 
 export const BEREICHE = ["eroeffnung", "mittelspiel", "endspiel"];
 export const BILDSCHIRM_ARTEN = ["idee", "beispiel", "aufgabe", "merksatz", "ende"];
 export const MAX_BILDSCHIRME = 5;
-export const BEHAUPTUNGEN = ["matt_in_1", "matt_in_2", "ungedeckt", "gabel", "fesselung", "spiess", "abzugsangriff", "opposition"];
+export const BEHAUPTUNGEN = ["matt_in_1", "matt_in_2", "ungedeckt", "gabel", "fesselung", "spiess", "abzugsangriff", "opposition", "ziel"];
 // Anerkannte Figurenwerte; der König zählt hier wie "unendlich" (nur für Vergleiche bei Fesselung und Spieß).
 const WERT = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 
@@ -96,6 +97,14 @@ export function pruefeBehauptung(fen, uci, b) {
     case "matt_in_1": {
       if (!nachher.isCheckmate()) fehler.push("Der Zug setzt nicht matt.");
       return ergebnis([zug.to, koenigFeld(nachher, er)]);
+    }
+    case "ziel": {
+      // Eröffnungsziel des Zuges (js/eroeffnung.js): "mitte", "entwicklung" oder "rochade".
+      const z = zielDesZuges(zug);
+      if (!["mitte", "entwicklung", "rochade"].includes(b.ziel)) fehler.push(`Unbekanntes Ziel "${b.ziel}".`);
+      else if (z !== b.ziel) fehler.push(`Der Zug dient dem Ziel "${z || "keines"}", nicht "${b.ziel}".`);
+      const felder = z === "rochade" ? [zug.to, zug.color === "w" ? (zug.to === "g1" ? "f1" : "d1") : zug.to === "g8" ? "f8" : "d8"] : [zug.to];
+      return ergebnis(felder);
     }
     case "opposition": {
       // Nach dem Zug stehen die Könige auf derselben Linie (Reihe oder Spalte) mit genau einem Feld dazwischen, und der Gegner ist am Zug:

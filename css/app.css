@@ -1559,3 +1559,7 @@ body.fokus .tabbar {
 #taktik-lauf .run-message {
   margin: 6px 0 4px;
 }
+
+#en-lauf .fokus-text {
+  min-height: 104px;
+}

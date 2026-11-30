@@ -29,7 +29,9 @@ export function schritteFuer(bereich, index = []) {
   if (bereich === "mittelspiel") schritte.push({ id: "sicherheit", art: "sicherheit", titel: "Sicherheits-Check" });
   for (const l of index.filter((x) => x.bereich === bereich)) {
     schritte.push({ id: `lektion:${l.id}`, art: "lektion", titel: `${l.titel}, Lektion`, lektionId: l.id });
-    if (l.uebung && l.uebungsart && l.uebungsart.startsWith("grundmatt-")) {
+    if (l.uebung && l.uebungsart === "entwicklung") {
+      // Die Übung "Gute Entwicklungszüge" gehört zu mehreren Lektionen und steht einmal am Ende des Bereichs.
+    } else if (l.uebung && l.uebungsart && l.uebungsart.startsWith("grundmatt-")) {
       schritte.push({ id: `grundmatt:${l.uebungsart.slice(10)}`, art: "grundmatt", titel: `${l.titel}, Übung`, grundmatt: l.uebungsart.slice(10) });
     } else if (l.uebung && l.thema) {
       schritte.push({ id: `uebung:${l.thema}`, art: "uebung", titel: `${l.titel}, Übung`, thema: l.thema });
@@ -40,6 +42,8 @@ export function schritteFuer(bereich, index = []) {
     schritte.push({ id: "grundmatt:dame", art: "grundmatt", titel: "Dame und König gegen König, Übung", grundmatt: "dame" });
     schritte.push({ id: "grundmatt:turm", art: "grundmatt", titel: "Turm und König gegen König, Übung", grundmatt: "turm" });
   }
+  // Die Eröffnung schließt mit der Übung "Gute Entwicklungszüge".
+  if (bereich === "eroeffnung") schritte.push({ id: "entwicklung", art: "entwicklung", titel: "Gute Entwicklungszüge, Übung" });
   // Das Endspiel schließt mit gemischten Endspiel-Rätseln.
   if (bereich === "endspiel") schritte.push({ id: "uebung:endgame", art: "uebung", titel: "Endspiel-Rätsel, Übung", thema: "endgame" });
   return schritte;
@@ -51,8 +55,8 @@ export function schrittStatus(state, s) {
     const gesehen = istGesehen(state, s.lektionId);
     return { wort: gesehen ? "gesehen" : "neu", erledigt: gesehen, begonnen: gesehen };
   }
-  if (s.art === "uebung") {
-    const { von, richtig } = uebungStand(state, s.thema);
+  if (s.art === "uebung" || s.art === "entwicklung") {
+    const { von, richtig } = uebungStand(state, s.art === "entwicklung" ? "entwicklung" : s.thema);
     return { wort: von ? `Übung: ${richtig} von ${von}` : "neu", erledigt: von >= UEBUNG_ERLEDIGT_AB, begonnen: von > 0 };
   }
   if (s.art === "grundmatt") {
@@ -121,6 +125,11 @@ export function bereichStandZeile(state, bereich, index = []) {
     teile.push(t.quote === null ? `Themen-Rätsel: noch zu wenig Daten (ab ${MIN_ATTEMPTS} Rätseln je Thema).` : `Themen-Rätsel: ${prozent(t.quote)} richtig (${t.ok} von ${t.n}).`);
     const letzte = sicherheitLetzte(state, 3);
     teile.push(letzte.length ? `Sicherheits-Check zuletzt: ${letzte.map((x) => x.richtig).join(", ")} von ${letzte[letzte.length - 1].von}.` : "Sicherheits-Check: noch nicht gemacht.");
+  }
+  if (bereich === "eroeffnung") {
+    // Trefferquote der Entwicklungszüge (die letzten 10, ab 5 Zügen).
+    const { von, richtig } = uebungStand(state, "entwicklung");
+    teile.push(von < MIN_ATTEMPTS ? `Entwicklungszüge: noch zu wenig Daten (ab ${MIN_ATTEMPTS} Zügen).` : `Entwicklungszüge: ${prozent(richtig / von)} richtig (${richtig} von ${von}).`);
   }
   if (bereich === "endspiel") {
     // Züge bis zum Matt der letzten 5 Grundmatt-Versuche (je Figur) und Trefferquote der Endspiel-Rätsel (Thema endgame, ab 5 Versuchen).

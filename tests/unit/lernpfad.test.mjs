@@ -20,8 +20,11 @@ test("Bereiche: drei, Empfehlung beginnt im Mittelspiel", () => {
 
 test("Schritte: im Mittelspiel zuerst der Sicherheits-Check, dann Lektion und Übung (nur mit Übung) in der Reihenfolge der Liste", () => {
   assert.deepEqual(schritteFuer("mittelspiel", INDEX).map((s) => s.id), ["sicherheit", "lektion:matt-in-1", "uebung:mateIn1", "lektion:gabel", "uebung:fork", "lektion:spiess"]);
-  assert.deepEqual(schritteFuer("eroeffnung", INDEX).map((s) => s.titel), ["Die drei Ziele, Lektion"]);
-  assert.deepEqual(schritteFuer("eroeffnung", []), []);
+  assert.deepEqual(schritteFuer("eroeffnung", INDEX).map((s) => s.titel), ["Die drei Ziele, Lektion", "Gute Entwicklungszüge, Übung"]);
+  // Eine Lektion mit der Übungsart "entwicklung" bekommt keinen eigenen Übungsschritt: Die Übung steht einmal am Ende des Bereichs.
+  const zwei = [{ id: "ziele", bereich: "eroeffnung", titel: "Die drei Ziele", thema: null, uebung: true, uebungsart: "entwicklung" }, { id: "fehler", bereich: "eroeffnung", titel: "Typische Fehler", thema: null, uebung: true, uebungsart: "entwicklung" }];
+  assert.deepEqual(schritteFuer("eroeffnung", zwei).map((s) => s.id), ["lektion:ziele", "lektion:fehler", "entwicklung"]);
+  assert.deepEqual(schritteFuer("eroeffnung", []).map((s) => s.id), ["entwicklung"]);
 });
 
 test("Endspiel ohne eingebundene Lektionen: die beiden Grundmatt-Übungen, dann die gemischten Endspiel-Rätsel", () => {
@@ -90,6 +93,8 @@ test("Empfehlung ist null, wenn alles erledigt ist", () => {
   for (let i = 0; i < 10; i++) d.spielen.versuche.push({ modus: "grundmatt", art: i % 2 ? "dame" : "turm", matt: true });
   assert.equal(empfohlenerSchritt(d, []).schritt.id, "uebung:endgame", "zuletzt fehlen die gemischten Endspiel-Rätsel");
   for (let i = 0; i < 10; i++) registriereUebung(d, "endgame", true);
+  assert.equal(empfohlenerSchritt(d, []).schritt.id, "entwicklung", "zuletzt fehlen die Entwicklungszüge der Eröffnung");
+  for (let i = 0; i < 10; i++) registriereUebung(d, "entwicklung", true);
   assert.equal(empfohlenerSchritt(d, []), null);
 });
 
@@ -123,7 +128,7 @@ test("Themen im Bereich: die Themen der Lektionen, ohne Doppelte und ohne leere"
 test("Zeile zum Stand: Mittelspiel mit Trefferquote und Sicherheits-Check, andere Bereiche nur mit Schritten", () => {
   const d = neu();
   assert.equal(bereichStandZeile(d, "mittelspiel", INDEX), "Noch nicht begonnen. Themen-Rätsel: noch zu wenig Daten (ab 5 Rätseln je Thema). Sicherheits-Check: noch nicht gemacht.");
-  assert.equal(bereichStandZeile(d, "eroeffnung", INDEX), "Noch nicht begonnen.");
+  assert.equal(bereichStandZeile(d, "eroeffnung", INDEX), "Noch nicht begonnen. Entwicklungszüge: noch zu wenig Daten (ab 5 Zügen).");
   d.taktik.themen = { fork: { n: 8, ok: 5, ms: 1 } };
   markiereGesehen(d, "gabel");
   registriereSicherheit(d, 5, 10);
@@ -145,4 +150,14 @@ test("Zeile zum Stand im Endspiel: Züge bis zum Matt der letzten 5 Grundmatt-Ve
   assert.match(z, /Dame 8, Turm: noch kein Matt\./, z);
   assert.match(z, /Endspiel-Rätsel: 70 Prozent richtig \(7 von 10\)\./, "nur das Thema endgame zählt, pawnEndgame ist dasselbe Rätsel");
   assert.deepEqual(themenImBereich("endspiel", []), ["endgame"]);
+});
+
+test("Zeile zum Stand in der Eröffnung: Trefferquote der Entwicklungszüge (letzte 10, ab 5)", () => {
+  const d = neu();
+  for (let i = 0; i < 4; i++) registriereUebung(d, "entwicklung", true);
+  assert.match(bereichStandZeile(d, "eroeffnung", []), /Entwicklungszüge: noch zu wenig Daten/);
+  for (const ok of [true, false, true, true, false, true]) registriereUebung(d, "entwicklung", ok);
+  // zehn Ergebnisse: 4 richtige davor und 4 von 6 danach = 8 richtig
+  assert.match(bereichStandZeile(d, "eroeffnung", []), /Entwicklungszüge: 80 Prozent richtig \(8 von 10\)\./);
+  assert.equal(schrittStatus(d, { id: "entwicklung", art: "entwicklung", titel: "x" }).wort, "Übung: 8 von 10");
 });
