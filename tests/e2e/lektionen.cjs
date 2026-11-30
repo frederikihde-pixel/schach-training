@@ -67,6 +67,22 @@ const lernstand = (page) => page.evaluate(async () => { const { store } = await 
   await page.waitForTimeout(400);
   r.check("Später führt zum Mittelspiel, dort steht 'Gabel, Lektion gesehen'", (await page.evaluate(() => location.hash)) === "#/lernen/mittelspiel" && /Gabel, Lektion\s+gesehen/.test(await text(page, "bereich-schritte")));
 
+  // ---- Texte der Lektionen Gabel und Fesselung (Korrekturen) ----
+  await page.goto(url + "index.html#/lernen/lektion/gabel");
+  await page.waitForSelector("#lk-inhalt:not([hidden])");
+  r.check("Gabel: 'weil er über andere Figuren springt und man seinen Angriff nicht blockieren kann' (nicht mehr 'L-Form')", /weil er über andere Figuren springt und man seinen Angriff nicht blockieren kann/.test(await text(page, "lk-text")) && !/L-Form/.test(await text(page, "lk-text")));
+  await page.goto(url + "index.html#/lernen/lektion/fesselung");
+  await page.waitForSelector("#lk-inhalt:not([hidden])");
+  r.check("Fesselung: 'darf die Figur die Linie nicht verlassen' (nicht mehr 'gar nicht ziehen')", /darf die Figur die Linie nicht verlassen/.test(await text(page, "lk-text")) && !/gar nicht ziehen/.test(await text(page, "lk-text")));
+  await page.tap("#lk-weiter");
+  await page.tap("#lk-weiter");
+  await page.waitForSelector("#lk-board piece");
+  // Aufgabe: Turm nach b8 fesselt den Läufer; der Läufer kann den Turm nicht schlagen
+  await tapMove(page, "b2", "b8", "white", "#lk-board");
+  await page.waitForTimeout(500);
+  r.check("Fesselung, Aufgabe: Tb8 ist richtig ('Der Läufer kann den Turm nicht schlagen')", /^Richtig\./.test(await text(page, "lk-meldung")) && /Läufer kann den Turm nicht schlagen/.test(await text(page, "lk-meldung")), await text(page, "lk-meldung"));
+  await page.goto(url + "index.html#/lernen/mittelspiel");
+
   // ---- Wiederaufnahme: Neuladen behält den Lernstand ----
   await page.reload();
   await page.waitForSelector("#bereich-schritte .schritt");

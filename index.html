@@ -123,29 +123,27 @@
       </div>
 
       <div id="page-lektion" class="page" hidden>
-        <div class="page-inner stack-gross">
-          <p id="lk-fehler" class="message error" role="alert" hidden></p>
-          <div id="lk-inhalt" class="stack-gross" hidden>
-            <p id="lk-fortschritt" class="muted" aria-live="polite"></p>
-            <div id="lk-text" class="stack"></div>
+        <p id="lk-fehler" class="message error page-inner" role="alert" hidden></p>
+        <div id="lk-inhalt" hidden>
+          <div class="fokus-kopf">
+            <span id="lk-fortschritt" aria-live="polite"></span>
+            <span id="lk-seite"></span>
           </div>
-        </div>
-        <div id="lk-brett" hidden>
-          <p id="lk-seite" class="muted lk-seite"></p>
-          <div class="board-row">
-            <div class="board-wrap">
-              <div id="lk-board" class="board"></div>
+          <div id="lk-text" class="fokus-text stack"></div>
+          <div id="lk-brett" hidden>
+            <div class="board-row">
+              <div class="board-wrap">
+                <div id="lk-board" class="board"></div>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="page-inner stack-gross">
-          <p id="lk-meldung" class="run-message" role="status" aria-live="polite"></p>
-          <div class="stack">
+          <p id="lk-meldung" class="lk-meldung" role="status" aria-live="polite"></p>
+          <div class="aktionsleiste">
+            <button id="lk-zurueck" type="button" class="btn-quiet">Zurück</button>
             <button id="lk-zeigen" type="button" class="btn-haupt" hidden>Zug zeigen</button>
+            <button id="lk-loesung" type="button" hidden>Lösung zeigen</button>
             <button id="lk-ueben" type="button" class="btn-haupt" hidden>Üben</button>
             <button id="lk-weiter" type="button" class="btn-haupt">Weiter</button>
-            <button id="lk-loesung" type="button" hidden>Lösung zeigen</button>
-            <button id="lk-zurueck" type="button" class="btn-quiet">Zurück</button>
           </div>
         </div>
       </div>
@@ -160,23 +158,25 @@
         </div>
 
         <div id="si-lauf" hidden>
-          <div class="page-inner">
-            <p id="si-fortschritt" class="muted" aria-live="polite"></p>
-            <p id="si-frage" class="lektion-text"></p>
-            <p id="si-seite" class="muted"></p>
+          <div class="fokus-kopf">
+            <span id="si-fortschritt" aria-live="polite"></span>
+            <span id="si-seite"></span>
+          </div>
+          <div class="fokus-text">
+            <p id="si-frage" class="si-frage"></p>
+            <p id="si-rueckmeldung" class="si-frage" role="status" aria-live="polite" hidden></p>
           </div>
           <div class="board-row">
             <div class="board-wrap">
               <div id="si-board" class="board"></div>
             </div>
           </div>
-          <div class="page-inner stack-gross">
-            <div id="si-optionen" class="stack" hidden>
-              <button type="button" class="si-option" data-nr="0"></button>
-              <button type="button" class="si-option" data-nr="1"></button>
-              <button type="button" class="si-option" data-nr="2"></button>
-            </div>
-            <p id="si-rueckmeldung" class="run-message" role="status" aria-live="polite"></p>
+          <div id="si-optionen" class="si-optionen" hidden>
+            <button type="button" class="si-option" data-nr="0"></button>
+            <button type="button" class="si-option" data-nr="1"></button>
+            <button type="button" class="si-option" data-nr="2"></button>
+          </div>
+          <div id="si-aktionen" class="aktionsleiste">
             <button id="si-fertig" type="button" class="btn-haupt">Fertig</button>
             <button id="si-weiter" type="button" class="btn-haupt" hidden>Weiter</button>
           </div>
@@ -275,7 +275,7 @@
           </div>
           <div class="page-inner">
             <p id="lauf-meldung" class="run-message" role="status" aria-live="polite"></p>
-            <div class="stack">
+            <div class="aktionsleiste">
               <button id="btn-weiter" type="button" hidden>Weiter</button>
             </div>
             <div class="stack run-end">

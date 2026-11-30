@@ -13,8 +13,26 @@ export const START_ROUTE = "heute";
 
 // prefix: Die Route gilt auch für Pfade darunter (z. B. "spielen/rueckblick/<id>"); onShow bekommt den ganzen Pfad.
 // parent: Route, zu der der Zurück-Pfeil führt (fehlt bei Hauptorten). tab: markierter Reiter der unteren Leiste.
-export function addRoute(path, { page, tab = null, title, onShow = null, prefix = false, parent = null }) {
-  routes.set(path, { page, tab, title, onShow, prefix, parent });
+// fokus: Fokus-Modus (Lektion, Sicherheits-Check): Die untere Leiste ist ausgeblendet, oben bleibt der Zurück-Pfeil.
+export function addRoute(path, { page, tab = null, title, onShow = null, prefix = false, parent = null, fokus = false }) {
+  routes.set(path, { page, tab, title, onShow, prefix, parent, fokus });
+}
+
+let aktuelleRoute = null;
+
+// Schaltet den Fokus-Modus ein oder aus. Mit `zurueck` (Adresse) zeigt die Kopfzeile in dieser Ansicht einen Zurück-Pfeil dorthin,
+// auch wenn die Seite sonst keinen hat (zum Beispiel beim Rätsel-Lauf). Beim nächsten Seitenwechsel gilt wieder die Einstellung der Route.
+export function setFokus(an, zurueck = null) {
+  document.body.classList.toggle("fokus", !!an);
+  const pfeil = document.getElementById("btn-zurueck");
+  if (!pfeil) return;
+  if (an && zurueck) {
+    pfeil.hidden = false;
+    pfeil.setAttribute("href", zurueck);
+  } else if (aktuelleRoute) {
+    pfeil.hidden = !aktuelleRoute.parent;
+    if (aktuelleRoute.parent) pfeil.setAttribute("href", `#/${aktuelleRoute.parent}`);
+  }
 }
 
 // Alte Adresse (ohne "#/") auf neue Adresse (ohne "#/") umleiten.
@@ -69,7 +87,9 @@ function show() {
     if (link.id === `tab-${route.tab}`) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
+  aktuelleRoute = route;
   aktualisiereKopf(path, route);
+  setFokus(route.fokus);
 
   document.title = `${route.title} - Schach-Training`;
   if (current !== path) window.scrollTo(0, 0);

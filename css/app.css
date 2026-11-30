@@ -1446,3 +1446,116 @@ details.optionen > summary {
 .fl-zeile span {
   color: var(--text-muted);
 }
+
+/* Fokus-Modus (Lektion, Sicherheits-Check, Rätsel): keine untere Leiste, damit der Hauptknopf ohne Scrollen sichtbar ist */
+body.fokus {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+body.fokus .tabbar {
+  display: none;
+}
+
+.fokus-kopf {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 16px 0;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.fokus-text {
+  min-height: 2.4em;
+  padding: 6px 16px 8px;
+}
+
+.fokus-text p {
+  margin: 0;
+}
+
+.aktionsleiste {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+
+.aktionsleiste[hidden] {
+  display: none;
+}
+
+.aktionsleiste button {
+  flex: 1 1 0;
+  min-height: 52px;
+  padding: 8px 10px;
+}
+
+.aktionsleiste button.btn-haupt {
+  flex: 2 1 0;
+}
+
+.aktionsleiste button[hidden] {
+  display: none;
+}
+
+.lk-meldung {
+  min-height: 3.6em;
+  margin: 0;
+  padding: 6px 16px 8px;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.si-frage {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.si-optionen {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 16px;
+}
+
+.si-optionen[hidden] {
+  display: none;
+}
+
+.fokus-text:empty {
+  display: none;
+}
+
+/* Eine Aktionsleiste ohne sichtbaren Knopf zeigt nichts (zum Beispiel im Rätsel-Lauf vor der Antwort). */
+.aktionsleiste:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+/* Sicherheits-Check: Bei Aufgabe B stehen drei Zugvorschläge unter dem Brett; damit alles ohne Scrollen auf ein 664 px hohes Fenster passt, ist das Brett dort etwas kleiner. */
+#si-lauf.si-b .board-wrap {
+  max-width: 340px;
+}
+
+#si-lauf:not(.si-b) .fokus-text {
+  min-height: 104px;
+}
+
+.si-option {
+  min-height: 48px;
+  padding: 6px 12px;
+}
+
+/* Rätsel-Lauf im Fokus-Modus: weniger Luft unter dem Brett, damit die Meldung und "Weiter" ohne Scrollen im Fenster stehen. */
+#taktik-lauf > .page-inner {
+  padding-top: 0;
+}
+
+#taktik-lauf .run-message {
+  margin: 6px 0 4px;
+}

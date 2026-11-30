@@ -25,9 +25,9 @@ addRoute("lernen", { page: "page-taktik", tab: "lernen", title: "Lernen", onShow
 addRoute("lernen/themen", { page: "page-themen", tab: "lernen", title: "Themen", onShow: onShowThemen, parent: "lernen" });
 addRoute("lernen/eroeffnung", { page: "page-bereich", tab: "lernen", title: "Eröffnung", onShow: onShowBereich, parent: "lernen" });
 addRoute("lernen/mittelspiel", { page: "page-bereich", tab: "lernen", title: "Mittelspiel", onShow: onShowBereich, parent: "lernen" });
-addRoute("lernen/lektion", { page: "page-lektion", tab: "lernen", title: "Lektion", onShow: onShowLektion, prefix: true, parent: "lernen" });
+addRoute("lernen/lektion", { page: "page-lektion", tab: "lernen", title: "Lektion", onShow: onShowLektion, prefix: true, parent: "lernen", fokus: true });
 addRoute("lernen/uebung", { page: "page-taktik", tab: "lernen", title: "Lernen", onShow: (p) => startThemenUebung(p.split("/")[2]), prefix: true, parent: "lernen" });
-addRoute("lernen/mittelspiel/sicherheit", { page: "page-sicherheit", tab: "lernen", title: "Sicherheits-Check", onShow: onShowSicherheit, parent: "lernen/mittelspiel" });
+addRoute("lernen/mittelspiel/sicherheit", { page: "page-sicherheit", tab: "lernen", title: "Sicherheits-Check", onShow: onShowSicherheit, parent: "lernen/mittelspiel", fokus: true });
 addRoute("lernen/endspiel", { page: "page-bereich", tab: "lernen", title: "Endspiel", onShow: onShowBereich, parent: "lernen" });
 addRoute("spielen", { page: "page-spielen", tab: "spielen", title: "Spielen", onShow: onShowSpielen });
 addRoute("spielen/vorteil", { page: "page-spielen", tab: "spielen", title: "Vorteil verwerten", onShow: onShowSpielen, parent: "spielen" });

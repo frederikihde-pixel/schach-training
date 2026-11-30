@@ -96,23 +96,28 @@ function zeigeAufgabe() {
   const farbe = toColor(chess.turn());
   const spielerName = chess.turn() === "w" ? "Weiß" : "Schwarz";
   aktuell = { art: a.art, fen: a.fen, spieler: chess.turn() };
+  $("si-lauf").classList.toggle("si-b", a.art === "B");
   getippt = new Set();
   beantwortet = false;
   zeige("si-lauf");
   $("si-fortschritt").textContent = `Aufgabe ${nr + 1} von ${aufgaben.length}${a.quelle === "partie" ? ", aus deiner Partie" : ""}`;
   $("si-seite").textContent = `Du bist am Zug: ${spielerName}.`;
   $("si-rueckmeldung").textContent = "";
+  $("si-rueckmeldung").hidden = true;
+  $("si-frage").hidden = false;
   $("si-weiter").hidden = true;
   baueBrett(a.fen, farbe);
   if (a.art === "A") {
     aktuell.gefahr = figurenInGefahr(a.fen);
     $("si-frage").textContent = "Tippe alle Figuren von dir an, die der Gegner schlagen kann, ohne etwas zu verlieren. Bauern zählen hier nicht. Ist keine in Gefahr, tippe gleich auf Fertig.";
     $("si-optionen").hidden = true;
+    $("si-aktionen").hidden = false;
     $("si-fertig").hidden = false;
   } else {
     aktuell.b = aufgabeB(a.fen);
-    $("si-frage").textContent = "Welcher Zug des Gegners droht? Stell dir vor, er wäre jetzt am Zug.";
+    $("si-frage").textContent = "Welcher Zug des Gegners droht, wenn er am Zug wäre?";
     $("si-fertig").hidden = true;
+    $("si-aktionen").hidden = true;
     $("si-optionen").hidden = false;
     $("si-optionen").querySelectorAll(".si-option").forEach((b, i) => {
       b.disabled = false;
@@ -135,11 +140,7 @@ function brettGetippt(e) {
   const chess = new Chess(aktuell.fen);
   const f = chess.get(key);
   if (!f || f.color !== aktuell.spieler || f.type === "k") return;
-  if (f.type === "p") {
-    $("si-rueckmeldung").textContent = "Bauern zählen hier nicht.";
-    return;
-  }
-  $("si-rueckmeldung").textContent = "";
+  if (f.type === "p") return; // Bauern zählen hier nicht (steht in der Aufgabe)
   if (getippt.has(key)) getippt.delete(key);
   else getippt.add(key);
   zeichneAuswahl();
@@ -162,9 +163,16 @@ function auswertenA() {
   if (!aktuell.gefahr.length) zeilen.push("Keine Figur von dir war in Gefahr.");
   for (const g of aktuell.gefahr) zeilen.push(`${figurNom(g.type)} auf ${g.square} war in Gefahr (${g.grund}).`);
   if (r.zuViel.length) zeilen.push(`Rot: ${r.zuViel.join(", ")} war nicht in Gefahr.`);
-  $("si-rueckmeldung").textContent = zeilen.join(" ");
+  zeigeRueckmeldung(zeilen.join(" "));
   $("si-fertig").hidden = true;
   $("si-weiter").hidden = false;
+}
+
+// Die Rückmeldung steht an der Stelle der Frage (über dem Brett), damit das Brett und die Knöpfe nicht rutschen.
+function zeigeRueckmeldung(text) {
+  $("si-frage").hidden = true;
+  $("si-rueckmeldung").textContent = text;
+  $("si-rueckmeldung").hidden = false;
 }
 
 // ---------- Aufgabe B: Zug wählen ----------
@@ -184,7 +192,10 @@ function auswertenB(i) {
     if (b.optionen[k].richtig) btn.setAttribute("data-ergebnis", "richtig");
     else if (k === i) btn.setAttribute("data-ergebnis", "falsch");
   });
-  $("si-rueckmeldung").textContent = ok ? `Richtig. ${zugText(b.richtig, { matt: b.richtig.matt })}` : `Nicht ganz. Die Drohung war: ${zugText(b.richtig, { matt: b.richtig.matt })}`;
+  zeigeRueckmeldung(ok ? `Richtig. ${zugText(b.richtig, { matt: b.richtig.matt })}` : `Nicht ganz. Die Drohung war: ${zugText(b.richtig, { matt: b.richtig.matt })}`);
+  $("si-optionen").hidden = true;
+  $("si-aktionen").hidden = false;
+  $("si-fertig").hidden = true;
   $("si-weiter").hidden = false;
 }
 
