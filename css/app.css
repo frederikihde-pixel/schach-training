@@ -1656,3 +1656,17 @@ textarea {
 .frage p {
   margin: 0;
 }
+
+/* Vorsatz: ruhige, einklappbare Zeile über dem Brett und Auswahl im Rückblick */
+.vorsatz-zeile {
+  margin: 0 16px 8px;
+}
+
+#rb-vorsatz-liste button {
+  text-align: left;
+  height: auto;
+}
+
+#rb-vorsatz-liste button[aria-pressed="true"] {
+  border-color: var(--accent);
+}

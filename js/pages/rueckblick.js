@@ -8,6 +8,7 @@ import { ART_TEXT, PHASE_TEXT } from "../analyse.js";
 import { raetselFuerEintrag } from "../eigene.js";
 import { dayKey } from "../leitner.js";
 import { keepBoundsFresh, toColor } from "../ui/board-util.js";
+import { SAETZE, SATZ_IDS, vorsatzZeile, vorschlag, waehleVorsatz } from "../vorsatz.js";
 import { stufenName } from "../stufen.js";
 import { farbName } from "../partie.js";
 import { datumText } from "./partien-liste.js";
@@ -23,6 +24,7 @@ let index = 0; // Eintrag in der Detailansicht
 let nachZug = false;
 let ordnung = []; // Indizes der Einträge in der angezeigten Reihenfolge (Patzer, verpasste Chance, Fehler)
 let wende = null;
+let gewaehlt = null; // im Rückblick ausgewählter Vorsatz (noch nicht übernommen)
 
 function spiel(id) {
   const sp = store.get().spielen;
@@ -137,10 +139,45 @@ function zeigeErgebnis(a) {
     li.appendChild(b);
     ul.appendChild(li);
   });
+  const vz = p ? vorsatzZeile(p.vorsatzAus || null, a) : null;
+  $("rb-vorsatz-zeile").hidden = !vz;
+  $("rb-vorsatz-zeile").textContent = vz || "";
+  zeigeVorsatz(a, p);
   const mehr = $("rb-btn-mehr");
   mehr.hidden = ordnung.length <= SICHTBAR;
   mehr.setAttribute("aria-expanded", "false");
   mehr.textContent = `Weitere ${ordnung.length - SICHTBAR} anzeigen`;
+}
+
+// Auswahl des Vorsatzes: vorausgewählt ist der Vorschlag zur häufigsten Ursache (oder der schon übernommene Vorsatz).
+function zeigeVorsatz(a, p) {
+  const schon = p && p.vorsatz && SAETZE[p.vorsatz.satz] ? p.vorsatz.satz : null;
+  gewaehlt = schon || vorschlag(a);
+  const box = $("rb-vorsatz-liste");
+  box.innerHTML = "";
+  for (const id of SATZ_IDS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.satz = id;
+    b.textContent = SAETZE[id].satz;
+    b.setAttribute("aria-pressed", String(id === gewaehlt));
+    b.addEventListener("click", () => {
+      gewaehlt = id;
+      for (const x of box.children) x.setAttribute("aria-pressed", String(x.dataset.satz === id));
+      $("rb-vorsatz-status").textContent = "";
+    });
+    box.appendChild(b);
+  }
+  $("rb-vorsatz-status").textContent = schon ? `Übernommen für die nächste Partie: ${SAETZE[schon].kurz}.` : "";
+}
+
+function speichereVorsatz(satz) {
+  const a = rueckblick.eintrag(aktuelleId);
+  if (!a) return;
+  store.update((d) => {
+    waehleVorsatz(d, aktuelleId, satz, a);
+  });
+  $("rb-vorsatz-status").textContent = satz ? `Übernommen für die nächste Partie: ${SAETZE[satz].kurz}.` : "Kein Vorsatz für die nächste Partie.";
 }
 
 function mehrUmschalten() {
@@ -255,6 +292,8 @@ export function initRueckblick() {
   $("rb-btn-zurueck-stelle").addEventListener("click", () => zeigeDetail(ordnung[Math.max(0, ordnung.indexOf(index) - 1)]));
   $("rb-btn-weiter-stelle").addEventListener("click", () => zeigeDetail(ordnung[Math.min(ordnung.length - 1, ordnung.indexOf(index) + 1)]));
   $("rb-btn-mehr").addEventListener("click", mehrUmschalten);
+  $("rb-vorsatz-ok").addEventListener("click", () => speichereVorsatz(gewaehlt));
+  $("rb-vorsatz-nein").addEventListener("click", () => speichereVorsatz(null));
   $("rb-btn-wende").addEventListener("click", () => {
     if (wende && wende.index >= 0) zeigeDetail(wende.index);
   });

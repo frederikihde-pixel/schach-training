@@ -10,6 +10,7 @@ import { STUFEN, stufe as stufeDaten, stufenName, ungefaehreStaerke, STAERKE_HIN
 import { neueAktive, stellung, legaleUci, ende, endeText, ausgang, farbName, kannZuruecknehmen, zuruecknehmen, eintrag, zugAnwenden, spielerAmZug, spielerZuege } from "../partie.js";
 import { GRUNDMATT, VORTEIL_ARTEN, vorteilStart } from "../uebungen.js";
 import { pruefeZug } from "../warnung.js";
+import { SAETZE, uebernimmVorsatz } from "../vorsatz.js";
 import { empfehlung } from "../empfehlung.js";
 import { ladePgn } from "./brett.js";
 import { zeigeRueckblick } from "./rueckblick.js";
@@ -243,6 +244,7 @@ function grundmattEvents() {
 
 function starte(aktiv) {
   store.update((d) => {
+    uebernimmVorsatz(d, aktiv);
     d.spielen.aktiv = aktiv;
     if (aktiv.modus !== "grundmatt") d.spielen.gestartet += 1;
   });
@@ -302,6 +304,9 @@ function ladeLauf() {
   $("sp-lauf-titel").textContent = aktiv.modus === "vorteil" ? `${modus}: ${VORTEIL_ARTEN[aktiv.art].kurz}` : modus;
   $("sp-lauf-stufe").textContent = aktiv.modus === "grundmatt" ? `Referenz: ${GRUNDMATT[aktiv.art].referenz} Züge` : stufenName(aktiv.stufe);
   $("sp-aufgeben-text").textContent = aktiv.modus === "grundmatt" ? "Wirklich aufgeben? Der Versuch zählt dann als Misserfolg." : "Wirklich aufgeben? Die Partie zählt dann als verloren.";
+  const vs = aktiv.vorsatzAus && SAETZE[aktiv.vorsatzAus.satz];
+  $("sp-vorsatz").hidden = !vs;
+  if (vs) $("sp-vorsatz-text").textContent = vs.satz;
   $("sp-warnung").hidden = !sitz.wartetWarnung;
   $("sp-fehler").hidden = !sitz.fehler;
   $("sp-aufgeben-frage").hidden = true;

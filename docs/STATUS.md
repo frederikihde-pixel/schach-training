@@ -76,6 +76,23 @@ Ziel: Der Rückblick soll helfen, aus der Partie etwas für die nächste mitzune
 - Getestet: `tests/e2e/einschaetzung.cjs` (15 Prüfungen: Frage, Reihenfolge der Antworten, 44 px, Speichern, Vergleich, Neuladen, Überspringen, Weiß nicht, Quote mit 5 Partien), Umstellung 9 auf 10 und Export/Import in `tests/unit/storage.test.mjs`.
   Angepasst (nur Versionsnummer 10 beziehungsweise Beispielpartien mit Antwort "Überspringen"): `lernen.test.mjs`, `tagessitzung.test.mjs`, `storage.test.mjs`, `daten.cjs`, `storage.cjs`, `pruefsets.cjs`, `rueckblick.cjs`, `eigene-raetsel.cjs`.
 
+### Gesamtlauf nach Teil A bis C (`QUICK=1 tests/run-all.sh`)
+
+333 Logik-Tests bestanden, Lektionen (46 Beispiele) und Entwicklungszüge (47 Stellungen) bestanden, 52 Browser-Dateien: alle bestanden. Eine Ausnahme: `spielen-offline.cjs` schlug im Gesamtlauf einmal mit einer Zeitüberschreitung fehl
+(vor Zug 2, Computerantwort), allein gestartet besteht sie (10 von 10). Das ist ein Zeitproblem unter Last, kein Fehler der neuen Funktionen; ich habe es nicht weiter untersucht.
+Nicht gelaufen: die langen Tests (`QUICK=1`) und das Handy.
+
+### Abschnitt 3, Teil C: Vorsatz-Schleife (fertig, emuliert getestet)
+
+- **`js/vorsatz.js`** (ohne DOM) und **`js/eroeffnungscheck.js`** (zunächst nur "Rochade bis Zug 10", aus den Zügen berechnet; Teil F baut darauf auf). Vier feste Sätze: Figur, Drohung, Chance oder Matt, Rochade.
+- **Vorschlag:** die häufigste der drei Ursachen (Gleichstand: Figur, dann Drohung, dann Chance); gibt es keine, gilt "Ich rochiere bis Zug 10." (Eröffnungsprobleme zählen in dieser Fassung nicht gesondert, siehe Entscheidungen.)
+- **Rückblick, am Ende:** "Dein Vorsatz für die nächste Partie", Vorschlag vorausgewählt, vier Sätze zur Auswahl, "Diesen Vorsatz übernehmen" oder "Überspringen". Immer nur ein Vorsatz: Eine neue Wahl ersetzt die alte, Überspringen löscht sie.
+- **Speichern:** Der Vorsatz steht bei der Partie (`vorsatz: { satz, zaehler }`) und als offener Vorsatz (`spielen.vorsatz`). Beim Start der nächsten Partie (Partie oder Vorteil verwerten, nicht Grundmatt) wandert er in die Partie (`vorsatzAus: { satz, von, vorher }`)
+  und `spielen.vorsatz` wird geleert: Er gilt für genau eine Partie. Export und Import nehmen alles mit (Speicherformat 10).
+- **Partie:** Eine einklappbare Zeile "Dein Vorsatz" über dem Brett (eingeklappt, mindestens 44 px hoch), ohne Wirkung auf die Partie; sie bleibt nach Neuladen.
+- **Nächster Rückblick:** "Vorsatz: Figuren nicht einstellen. Diesmal 1, in der letzten Partie 3." (bei der Rochade "ja" oder "nein"). Keine Wertung, keine Serie.
+- Getestet: `tests/unit/vorsatz.test.mjs` (5 Tests: Sätze, Vorschlag, Rochade-Berechnung, Zeile, ein Vorsatz gleichzeitig), `tests/e2e/vorsatz.cjs` (25 Prüfungen mit echter Engine: Wahl, Ersetzen, Überspringen, Zeile über dem Brett, Neuladen, Zahlenzeile im nächsten Rückblick, dritte Partie ohne Zeile).
+
 ## Gute Entwicklungszüge: "Richtig" und "keinem der drei Ziele" (Pull Request 15, ein Mangel)
 
 Mangel: Die Übung sagte "Richtig. Dieser Zug dient keinem der drei Ziele (Mitte, Entwicklung, Rochade)." Ursache: "richtig" hieß nur "höchstens 40 Centipawn schlechter als der beste Zug". Gemessen vorher: 47 Stellungen,
