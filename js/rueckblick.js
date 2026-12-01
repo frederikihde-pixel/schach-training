@@ -178,7 +178,7 @@ export function createRueckblick({ store, getEngine, movetime = SUCHZEIT_MS, gen
 export function offeneRueckblicke(spielen) {
   const fertig = new Set(spielen.analysen.map((a) => a.id));
   return [...spielen.partien, ...spielen.versuche]
-    .filter((e) => (e.modus === "partie" || e.modus === "vorteil") && !fertig.has(e.id))
+    .filter((e) => (e.modus === "partie" || e.modus === "vorteil" || e.modus === "fortsetzung") && !fertig.has(e.id))
     .sort((a, b) => (a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : 0));
 }
 

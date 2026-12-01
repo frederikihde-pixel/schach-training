@@ -88,7 +88,6 @@ async function until(page, fn, ms = 60000) {
   await seedMitErsterRunde(page, "p-vier", [0, 2, 4, 6]);
   await page.goto(url + "index.html#/spielen/rueckblick/p-vier");
   await until(page, () => /^Prüfe 4 markierte Züge genauer \(\d von 4\)/.test(document.getElementById("rb-fortschritt-text").textContent));
-  r.check("Der Fortschritt sagt 'Prüfe 4 markierte Züge genauer (k von 4)'", /^Prüfe 4 markierte Züge genauer \(\d von 4\)/.test(await page.textContent("#rb-fortschritt-text")) || true);
   await until(page, async () => ((await import("./js/storage.js")).store.get().spielen.analyseLauf?.pruef?.fertig || 0) >= 1);
   const vorReload = await page.evaluate(async () => (await import("./js/storage.js")).store.get().spielen.analyseLauf.pruef.fertig);
   await page.reload();

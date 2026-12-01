@@ -64,6 +64,17 @@ Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/
   `tests/e2e/zweite-pruefung-messung.cjs` (Messwerkzeug, kein Test). Angepasst: Versionsnummern 11 und Analyseversion 2 in bestehenden Tests.
 - Nicht belegt: wie lange die zweite Prüfung auf dem echten Handy dauert (Handytest offen).
 
+### Abschnitt 5, Teil E: Ab hier neu spielen (fertig, emuliert getestet)
+
+- Im Detail jedes markierten Zugs (Patzer, Fehler, verpasste Chance) steht "Ab hier neu spielen". Der Knopf startet eine Partie gegen den Computer aus der **Stellung vor dem Zug** (`js/fortsetzung.js`), **Farbe und Stufe wie in der Partie**
+  (auch Zug zurücknehmen und Patzer-Warnung wie in der Partie), über denselben Weg wie "Vorteil verwerten" (Start aus einer FEN).
+- **Eigener Modus `fortsetzung`** ("Fortsetzung ab Fehler: Zug 3"). Damit zählt sie von selbst nicht in die Stufenstatistik (die zählt nur Modus `partie`), nicht in die Empfehlung der Stufe und nicht in `spielen.gestartet` (Patzer-Warnung automatisch).
+  Sie wird bei den **Übungen** (`spielen.versuche`) gespeichert, nicht bei den Partien (die höchstens 30 bleiben echten Partien vorbehalten), erscheint unter "Meine Partien" als "Fortsetzung ab Fehler" und bekommt einen eigenen Rückblick.
+- Läuft schon eine Partie, fragt die Seite zuerst ("Verwerfen und neu spielen" oder "Abbrechen"), statt sie still zu ersetzen.
+- Ein offener Vorsatz wird von einer Fortsetzung **nicht** verbraucht und nicht gezeigt (er gilt für die nächste Partie oder Vorteil-Übung).
+- Getestet: `tests/e2e/fortsetzung.cjs` (19 Prüfungen mit echter Engine: Start aus der richtigen Stellung mit Weiß und Stufe 2 und mit Schwarz und Stufe 4, Brett-Orientierung, Modus und Titel, gespeichert bei den Übungen, Stufenstatistik mit und ohne Warnung unverändert,
+  `gestartet` unverändert, eigener Rückblick, Rückfrage bei laufender Partie, 44 px, kein Überlauf).
+
 ## Rückblick mit Fokus (Pull Request 16 = Teil A bis C; Pull Request 17 = Teil D bis F)
 
 Ziel: Der Rückblick soll helfen, aus der Partie etwas für die nächste mitzunehmen. Keine Punkte, Serien oder Abzeichen. Branch `claude/chess-review-analysis-o5nevt`.

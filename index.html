@@ -488,6 +488,18 @@
               </div>
               <div class="stack">
                 <button id="rb-btn-raetsel" type="button">Als Rätsel üben</button>
+                <button id="rb-btn-neu" type="button">Ab hier neu spielen</button>
+              </div>
+              <p class="muted">
+                "Ab hier neu spielen" startet eine neue Partie aus der Stellung vor diesem Zug, mit deiner Farbe und derselben Stufe.
+                Sie zählt nicht in die normale Statistik.
+              </p>
+              <div id="rb-neu-frage" class="confirm" hidden>
+                <p>Es läuft noch eine Partie oder Übung. Sie wird verworfen, wenn du hier neu startest.</p>
+                <div class="stack">
+                  <button id="rb-neu-ja" type="button">Verwerfen und neu spielen</button>
+                  <button id="rb-neu-nein" type="button" class="btn-quiet">Abbrechen</button>
+                </div>
               </div>
               <div class="controls sp-controls">
                 <button id="rb-btn-zurueck-stelle" type="button">Vorige Stelle</button>

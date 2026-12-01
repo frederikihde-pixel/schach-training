@@ -12,7 +12,7 @@ export function neueId(now = new Date()) {
   return now.toISOString().replace(/[-:.TZ]/g, "") + Math.floor(Math.random() * 1000).toString().padStart(3, "0");
 }
 
-// modus: "partie" | "vorteil" | "grundmatt"
+// modus: "partie" | "vorteil" | "grundmatt" | "fortsetzung" (Fortsetzung ab Fehler, siehe js/fortsetzung.js)
 export function neueAktive({ modus, farbe, stufe, startFen = START_FEN, zuruecknahme = false, warnung = false, extra = {}, now = new Date() }) {
   return {
     id: neueId(now),
@@ -120,7 +120,7 @@ function pgnDatum(iso) {
   return iso.slice(0, 10).replace(/-/g, ".");
 }
 
-const MODUS_TEXT = { partie: "Partie", vorteil: "Vorteil verwerten", grundmatt: "Grundmatt" };
+const MODUS_TEXT = { partie: "Partie", vorteil: "Vorteil verwerten", grundmatt: "Grundmatt", fortsetzung: "Fortsetzung ab Fehler" };
 
 export function pgnVon(aktiv, e, { stufenText = `Computer Stufe ${aktiv.stufe}` } = {}) {
   const chess = stellung(aktiv);
@@ -160,7 +160,7 @@ export function eintrag(aktiv, e, { now = new Date() } = {}) {
     vorsatz: null, // im Rückblick dieser Partie gewählter Vorsatz: { satz, zaehler }
     vorsatzAus: aktiv.vorsatzAus || null, // Vorsatz, mit dem diese Partie begann: { satz, von, vorher }
   };
-  for (const key of ["art", "stellung", "stellungNr"]) if (aktiv[key] !== undefined) out[key] = aktiv[key];
+  for (const key of ["art", "stellung", "stellungNr", "fortsetzung"]) if (aktiv[key] !== undefined) out[key] = aktiv[key];
   if (aktiv.modus === "grundmatt") {
     out.matt = e.grund === "Matt" && e.ergebnis === (aktiv.farbe === "w" ? "1-0" : "0-1");
     out.mattIn = out.matt ? out.zuege : null;
