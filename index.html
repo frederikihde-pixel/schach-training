@@ -416,6 +416,12 @@
           <div class="page-inner">
             <p id="rb-kopf" class="muted"></p>
 
+            <div id="rb-frage" class="block" hidden>
+              <p id="rb-frage-titel" class="strength">Woran lag es für dich?</p>
+              <p class="muted">Eine kurze Vermutung vor der Analyse. Danach siehst du, was sie zeigt. Es gibt keine falsche Antwort.</p>
+              <div id="rb-antworten" class="stack"></div>
+            </div>
+
             <div id="rb-fortschritt" class="block" hidden>
               <p id="rb-fortschritt-text" role="status" aria-live="polite"></p>
               <progress id="rb-balken" class="rb-balken" max="1" value="0"></progress>
@@ -440,6 +446,7 @@
                 <p id="rb-wende"></p>
                 <div class="stack"><button id="rb-btn-wende" type="button" class="btn-quiet" hidden>Diese Stelle ansehen</button></div>
                 <p id="rb-muster"></p>
+                <p id="rb-vergleich" class="muted" hidden></p>
               </div>
               <p id="rb-zusammen" class="muted"></p>
               <p id="rb-leer" class="muted" hidden></p>
@@ -678,6 +685,7 @@
                   <p id="fs-diagramm-hinweis" class="muted"></p>
                 </div>
               </div>
+              <dl id="fs-einschaetzung" class="facts"></dl>
               <details class="optionen">
                 <summary>Weitere Zahlen anzeigen</summary>
                 <div class="optionen-inhalt">

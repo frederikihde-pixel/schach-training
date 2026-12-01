@@ -64,6 +64,18 @@ Ziel: Der Rückblick soll helfen, aus der Partie etwas für die nächste mitzune
   (auf- und zuklappbar). "Vorige/Nächste Stelle" folgt der Reihenfolge der Liste. Erklärungen und "Als Rätsel üben" bleiben.
 - Getestet: `tests/unit/fokus.test.mjs` (7 Tests), `tests/e2e/fokus.cjs` (19 Prüfungen: Beispielpartie mit bekanntem Patzer mit echter Engine, Partie ohne Fund, künstliche Analyse mit 5 Einträgen, 44 px, kein Überlauf).
 
+### Abschnitt 2, Teil B: Selbsteinschätzung (fertig, emuliert getestet)
+
+- **Speicherformat 10** mit Umstellung von 9: Partien und Übungen bekommen `einschaetzung`, `vorsatz`, `vorsatzAus` (alle zunächst `null`), `spielen.vorsatz` (offener Vorsatz, `null`). `validate` prüft die Felder, Export und Import nehmen sie mit.
+- **Frage** "Woran lag es für dich?" (6 Antworten, `ANTWORTEN` in `js/fokus.js`) erscheint, wenn der Rückblick einer Partie neu beginnt (weder Analyse noch Antwort vorhanden). Die Antwort wird mit der Partie gespeichert, dann startet die Analyse.
+  Auch ältere, nie analysierte Partien werden gefragt. Wer die Seite verlässt, ohne zu antworten, wird beim nächsten Öffnen erneut gefragt.
+- **Vergleich** nach der Analyse: "Du hast vermutet: ... Die Analyse zeigt: ...". Bei "Weiß nicht", "Überspringen" oder ohne Antwort: keine Zeile, keine Wertung.
+- **Quote** (`einschaetzungQuote` in `js/fortschritt.js`, Anzeige unter Fortschritt, Partien): ab 5 Partien mit echter Vermutung und vergleichbarem Rückblick "stimmte in N von M Partien", sonst "zu wenig Daten". Die Vermutung passt, wenn ihre Ursache zu den häufigsten
+  der Partie gehört (Gleichstand zählt); "Der Gegner war besser" passt, wenn die Analyse keine Figur, Drohung oder Chance fand; Partien ohne etwas zum Vergleichen zählen nicht. Es gelten dieselben Gruppen wie bei den anderen Zahlen
+  (aktuelle Stufenversion, mit oder ohne Patzer-Warnung, Analyseversion).
+- Getestet: `tests/e2e/einschaetzung.cjs` (15 Prüfungen: Frage, Reihenfolge der Antworten, 44 px, Speichern, Vergleich, Neuladen, Überspringen, Weiß nicht, Quote mit 5 Partien), Umstellung 9 auf 10 und Export/Import in `tests/unit/storage.test.mjs`.
+  Angepasst (nur Versionsnummer 10 beziehungsweise Beispielpartien mit Antwort "Überspringen"): `lernen.test.mjs`, `tagessitzung.test.mjs`, `storage.test.mjs`, `daten.cjs`, `storage.cjs`, `pruefsets.cjs`, `rueckblick.cjs`, `eigene-raetsel.cjs`.
+
 ## Gute Entwicklungszüge: "Richtig" und "keinem der drei Ziele" (Pull Request 15, ein Mangel)
 
 Mangel: Die Übung sagte "Richtig. Dieser Zug dient keinem der drei Ziele (Mitte, Entwicklung, Rochade)." Ursache: "richtig" hieß nur "höchstens 40 Centipawn schlechter als der beste Zug". Gemessen vorher: 47 Stellungen,

@@ -156,6 +156,9 @@ export function eintrag(aktiv, e, { now = new Date() } = {}) {
     trotzdem: aktiv.trotzdem,
     zuruecknahme: !!aktiv.zuruecknahme,
     zurueck: aktiv.zurueck,
+    einschaetzung: null, // "Woran lag es für dich?", gesetzt beim Start des Rückblicks
+    vorsatz: null, // im Rückblick dieser Partie gewählter Vorsatz: { satz, zaehler }
+    vorsatzAus: aktiv.vorsatzAus || null, // Vorsatz, mit dem diese Partie begann: { satz, von, vorher }
   };
   for (const key of ["art", "stellung", "stellungNr"]) if (aktiv[key] !== undefined) out[key] = aktiv[key];
   if (aktiv.modus === "grundmatt") {

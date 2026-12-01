@@ -13,7 +13,7 @@ import { farbName } from "../partie.js";
 import { datumText } from "./partien-liste.js";
 import { startEigenesRaetsel } from "./taktik.js";
 import { mitSitzungsFrage } from "../ui/sitzung-frage.js";
-import { SICHTBAR, musterText, reihenfolge, wendepunkt, zaehleUrsachen } from "../fokus.js";
+import { ANTWORTEN, SICHTBAR, musterText, reihenfolge, setzeEinschaetzung, vergleichText, wendepunkt, zaehleUrsachen } from "../fokus.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -30,7 +30,7 @@ function spiel(id) {
 }
 
 function teile(show) {
-  for (const id of ["rb-fortschritt", "rb-fehler", "rb-andere", "rb-ergebnis", "rb-detail"]) $(id).hidden = !show.includes(id);
+  for (const id of ["rb-frage", "rb-fortschritt", "rb-fehler", "rb-andere", "rb-ergebnis", "rb-detail"]) $(id).hidden = !show.includes(id);
 }
 
 const AUSGANG = { gewonnen: "gewonnen", remis: "remis", verloren: "verloren" };
@@ -55,7 +55,32 @@ export function zeigeRueckblick(id) {
     $("rb-andere-link").setAttribute("href", `#/spielen/rueckblick/${st.id}`);
     return;
   }
-  // Noch nicht analysiert: die Analyse beginnt jetzt (der Nutzer hat den Rückblick selbst geöffnet).
+  // Noch nicht analysiert: erst die Frage "Woran lag es für dich?", dann beginnt die Analyse (der Nutzer hat den Rückblick selbst geöffnet).
+  if (!st && (p.einschaetzung ?? null) === null) return zeigeFrage();
+  rueckblick.starte({ id, pgn: p.pgn, farbe: p.farbe });
+  zeigeFortschritt();
+}
+
+function zeigeFrage() {
+  teile(["rb-frage"]);
+  const box = $("rb-antworten");
+  box.innerHTML = "";
+  for (const a of ANTWORTEN) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = a.text;
+    if (a.id === "uebersprungen") b.className = "btn-quiet";
+    b.addEventListener("click", () => antworte(a.id));
+    box.appendChild(b);
+  }
+}
+
+function antworte(wert) {
+  const id = aktuelleId;
+  store.update((d) => {
+    setzeEinschaetzung(d, id, wert);
+  });
+  const p = spiel(id);
   rueckblick.starte({ id, pgn: p.pgn, farbe: p.farbe });
   zeigeFortschritt();
 }
@@ -84,7 +109,11 @@ function zeigeErgebnis(a) {
   wende = wendepunkt(a);
   $("rb-wende").textContent = wende.text;
   $("rb-btn-wende").hidden = wende.index < 0;
-  $("rb-muster").textContent = musterText(zaehleUrsachen(a.eintraege));
+  const ursachen = zaehleUrsachen(a.eintraege);
+  $("rb-muster").textContent = musterText(ursachen);
+  const vergleich = p ? vergleichText(p.einschaetzung ?? null, ursachen) : null;
+  $("rb-vergleich").hidden = !vergleich;
+  $("rb-vergleich").textContent = vergleich || "";
   $("rb-zusammen").textContent = `${s.patzer} ${s.patzer === 1 ? "Patzer" : "Patzer"}, ${s.fehler} ${s.fehler === 1 ? "Fehler" : "Fehler"}, ${s.chancen} verpasste ${s.chancen === 1 ? "Chance" : "Chancen"}`;
   const leer = $("rb-leer");
   leer.hidden = a.eintraege.length > 0;

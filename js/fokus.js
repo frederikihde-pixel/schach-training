@@ -102,3 +102,11 @@ export function passt(einschaetzung, z) {
   if (gesamt === 0) return null;
   return z[einschaetzung] === Math.max(z.figur, z.drohung, z.chance);
 }
+
+// Trägt die Antwort in die Partie ein (d: Speicherstand). Gibt true zurück, wenn die Partie gefunden wurde.
+export function setzeEinschaetzung(d, id, wert) {
+  const e = d.spielen.partien.find((x) => x.id === id) || d.spielen.versuche.find((x) => x.id === id);
+  if (!e || !ANTWORTEN.some((a) => a.id === wert)) return false;
+  e.einschaetzung = wert;
+  return true;
+}
