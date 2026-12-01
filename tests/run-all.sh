@@ -17,6 +17,7 @@ for t in tests/e2e/*.cjs; do
   [ "$(basename "$t")" = "screenshots.cjs" ] && continue  # erzeugt Bilder, ist kein Test
   [ "$(basename "$t")" = "seiten-messen.cjs" ] && continue  # Messwerkzeug (Vorher/Nachher), ist kein Test
   [ "$(basename "$t")" = "stufen-beispiele.cjs" ] && continue  # Werkzeug: erzeugt docs/STUFEN-BEISPIELE.md, ist kein Test
+  [ "$(basename "$t")" = "zweite-pruefung-messung.cjs" ] && continue  # Messwerkzeug (dauert mehrere Minuten, überschreibt tests/zweite-messung.json), ist kein Test
   if [ -n "${QUICK:-}" ] && echo " $SLOW " | grep -q " $(basename "$t") "; then echo "== $t (übersprungen, QUICK)"; continue; fi
   echo "== $t"
   node "$t" || fail=1

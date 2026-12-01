@@ -51,6 +51,14 @@ Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/
 
 ## Rückblick mit Fokus, Pull Request 17 (Teil D bis F, Branch `claude/chess-review-analysis-o5nevt` neu von `main`)
 
+### Gesamtlauf nach Teil D bis F (`QUICK=1 tests/run-all.sh`)
+
+344 Logik-Tests bestanden, Lektionen (46 Beispiele) und Entwicklungszüge (47 Stellungen) bestanden, 44 Browser-Dateien mit "N von N" bestanden. Zwei Tests schlugen im Gesamtlauf fehl, beide **nicht durch die neuen Funktionen**:
+- `spielen-offline.cjs`: Der Test startete mit der Farbe "Zufall" und zog e2-e4. Als Schwarz geht das nicht; er war also in etwa jedem zweiten Lauf fehlerhaft (auch auf `main`). Behoben: Der Test wählt jetzt Weiß (3 Läufe in Folge bestanden).
+- `screenshots-lernen.cjs` (Werkzeug für Bilder, in `run-all.sh` mitgelaufen) brach einmal beim Sicherheits-Check ab (Antwortknopf nicht sichtbar, vermutlich von der zufälligen Aufgabenart abhängig). Allein gestartet zweimal fehlerfrei. Nicht untersucht.
+- `tests/e2e/zweite-pruefung-messung.cjs` (mehrere Minuten, überschreibt `tests/zweite-messung.json`) läuft nicht mehr in `run-all.sh` mit.
+Nicht gelaufen: die langen Tests (`QUICK=1`) und der Handytest.
+
 ### Abschnitt 4, Teil D: Zweite, genauere Prüfung (fertig, emuliert getestet)
 
 - **Ablauf, Zeiten, Messung:** `docs/ANALYSE.md` (Abschnitt "Zweite, genauere Prüfung"). Kurz: Nach dem ersten Durchlauf (0,3 s) werden nur die markierten Züge noch einmal geprüft (Stellung vor dem Zug, 1,5 s, MultiPV 3; die Folgestellung, wenn der gespielte

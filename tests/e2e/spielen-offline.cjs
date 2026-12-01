@@ -25,6 +25,7 @@ let arguments_page;
   await page.evaluate(() => navigator.serviceWorker.ready);
   const engineVorher = Object.keys(hits).filter((k) => /stockfish-19.*\.(js|wasm)$/.test(k));
   r.check("Vor dem Spielen ist die Engine nicht geladen", engineVorher.length === 0);
+  await waehle(page, "#sp-farbe", "w"); // sonst zufällig: als Schwarz ginge der Zug e2-e4 nicht
   await waehle(page, "#sp-stufe", "1");
   await page.evaluate(() => { document.getElementById("sp-optionen").open = true; });
   if ((await page.getAttribute("#sp-sw-warnung", "aria-checked")) === "true") await page.click("#sp-sw-warnung");
