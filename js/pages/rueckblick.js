@@ -14,6 +14,7 @@ import { farbName } from "../partie.js";
 import { datumText } from "./partien-liste.js";
 import { startEigenesRaetsel } from "./taktik.js";
 import { fortsetzungAktiv, starteFortsetzung } from "../fortsetzung.js";
+import { eroeffnungsCheck } from "../eroeffnungscheck.js";
 import { mitSitzungsFrage } from "../ui/sitzung-frage.js";
 import { ANTWORTEN, SICHTBAR, musterText, reihenfolge, setzeEinschaetzung, vergleichText, wendepunkt, zaehleUrsachen } from "../fokus.js";
 
@@ -151,11 +152,30 @@ function zeigeErgebnis(a) {
   const vz = p ? vorsatzZeile(p.vorsatzAus || null, a) : null;
   $("rb-vorsatz-zeile").hidden = !vz;
   $("rb-vorsatz-zeile").textContent = vz || "";
+  zeigeCheck(a);
   zeigeVorsatz(a, p);
   const mehr = $("rb-btn-mehr");
   mehr.hidden = ordnung.length <= SICHTBAR;
   mehr.setAttribute("aria-expanded", "false");
   mehr.textContent = `Weitere ${ordnung.length - SICHTBAR} anzeigen`;
+}
+
+// Eröffnungs-Check: vier Prüfungen der ersten Züge, aus den Zügen berechnet (ohne Engine). Nur bei Partien aus der Grundstellung.
+function zeigeCheck(a) {
+  const c = eroeffnungsCheck(a.startFen, a.zuegeUci, a.farbe);
+  $("rb-check").hidden = !c.anwendbar;
+  const dl = $("rb-check-liste");
+  dl.innerHTML = "";
+  for (const p of c.punkte) {
+    const row = document.createElement("div");
+    const dt = document.createElement("dt");
+    dt.textContent = p.text;
+    const dd = document.createElement("dd");
+    dd.textContent = p.ja ? "ja" : "nein";
+    row.append(dt, dd);
+    dl.appendChild(row);
+  }
+  $("rb-check-kurz").hidden = !c.kurz;
 }
 
 // Auswahl des Vorsatzes: vorausgewählt ist der Vorschlag zur häufigsten Ursache (oder der schon übernommene Vorsatz).

@@ -75,6 +75,17 @@ Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/
 - Getestet: `tests/e2e/fortsetzung.cjs` (19 Prüfungen mit echter Engine: Start aus der richtigen Stellung mit Weiß und Stufe 2 und mit Schwarz und Stufe 4, Brett-Orientierung, Modus und Titel, gespeichert bei den Übungen, Stufenstatistik mit und ohne Warnung unverändert,
   `gestartet` unverändert, eigener Rückblick, Rückfrage bei laufender Partie, 44 px, kein Überlauf).
 
+### Abschnitt 6, Teil F: Eröffnungs-Check ohne Engine (fertig, emuliert getestet)
+
+- **`js/eroeffnungscheck.js`** (`eroeffnungsCheck`): vier Prüfungen der Züge des Spielers, nur aus den Zügen berechnet. Im Rückblick eine schlichte Liste mit "ja" oder "nein" und dem Link "Lernen > Eröffnung" (`#/lernen/eroeffnung`).
+  - **Rochiert bis Zug 10:** Rochade im Zug 1 bis 10 des Spielers.
+  - **Mitte besetzt:** ein eigener Bauer auf d4, e4, d5 oder e5 nach einem der eigenen Züge 1 bis 6 (ein später geschlagener Bauer zählt, wenn er dort stand).
+  - **Mindestens 3 Springer oder Läufer entwickelt:** mindestens drei der vier Leichtfiguren haben bis Zug 10 ihr Startfeld verlassen (jede Figur zählt einmal, auch wenn sie zurückkehrt).
+  - **Dame nicht vor Zug 8 gezogen:** kein Damenzug in Zug 1 bis 7.
+- Nur bei Partien aus der Grundstellung (nicht bei "Vorteil verwerten" oder Fortsetzungen: dort ist der Block ausgeblendet). War die Partie kürzer als 10 Züge, steht ein Hinweis, damit "nein" nicht unfair wirkt.
+- **Fortschritt (Partien):** Zeile "Rochade bis Zug 10" mit Anteil und Prozent ab 5 Partien (die letzten 30 gespeicherten Partien der gezeigten Gruppe), sonst "zu wenig Daten". Zählt auch Partien ohne Rückblick (kommt ohne Engine aus).
+- Getestet: 4 neue Logik-Tests in `tests/unit/vorsatz.test.mjs` (Beispielpartie, keine Rochade und frühe Dame, Grenzen Zug 6, 7, 8 und 10, andere Stellung), `tests/e2e/eroeffnung-check.cjs` (13 Prüfungen: Texte, Rochade ja und nein, Dame früh, Rochade erst im 11. Zug, Schwarz, Link, Quote, 44 px, kein Überlauf).
+
 ## Rückblick mit Fokus (Pull Request 16 = Teil A bis C; Pull Request 17 = Teil D bis F)
 
 Ziel: Der Rückblick soll helfen, aus der Partie etwas für die nächste mitzunehmen. Keine Punkte, Serien oder Abzeichen. Branch `claude/chess-review-analysis-o5nevt`.

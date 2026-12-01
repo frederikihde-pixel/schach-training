@@ -7,6 +7,9 @@
 import { STUFENVERSION } from "./stufen.js";
 import { ANALYSE_VERSION } from "./analyse.js";
 import { passt, zaehleUrsachen } from "./fokus.js";
+import { rochiertBis } from "./eroeffnungscheck.js";
+import { Chess } from "../vendor/chess.js/chess.js";
+import { uciMove } from "./engine.js";
 
 export const MIN_PARTIEN = 5; // darunter: "zu wenig Daten"
 export const FENSTER = 5; // Mittel der letzten 5 Partien
@@ -85,6 +88,26 @@ export function einschaetzungQuote(spielen, { stufenversion = STUFENVERSION, war
     if (ok) passend += 1;
   }
   return { n, passend, genug: n >= MIN_PARTIEN };
+}
+
+// Anteil der Partien mit Rochade bis Zug 10 (aus den Zügen der gespeicherten Partien, ohne Engine). Ab MIN_PARTIEN, sonst "zu wenig Daten".
+export function rochadeQuote(spielen, { stufenversion = STUFENVERSION, warnung = false } = {}) {
+  let n = 0;
+  let rochiert = 0;
+  for (const p of partienGruppe(spielen, { stufenversion, warnung })) {
+    let zuege;
+    try {
+      const c = new Chess();
+      c.loadPgn(p.pgn);
+      if (c.header().FEN) continue;
+      zuege = c.history({ verbose: true }).map(uciMove);
+    } catch (err) {
+      continue;
+    }
+    n += 1;
+    if (rochiertBis(new Chess().fen(), zuege, p.farbe)) rochiert += 1;
+  }
+  return { n, rochiert, genug: n >= MIN_PARTIEN };
 }
 
 // Grundmatts: Quote und die letzten 5 Versuche je Figur.
