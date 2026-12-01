@@ -8,11 +8,13 @@ import { ART_TEXT, PHASE_TEXT } from "../analyse.js";
 import { raetselFuerEintrag } from "../eigene.js";
 import { dayKey } from "../leitner.js";
 import { keepBoundsFresh, toColor } from "../ui/board-util.js";
+import { SAETZE, SATZ_IDS, vorsatzZeile, vorschlag, waehleVorsatz } from "../vorsatz.js";
 import { stufenName } from "../stufen.js";
 import { farbName } from "../partie.js";
 import { datumText } from "./partien-liste.js";
 import { startEigenesRaetsel } from "./taktik.js";
 import { mitSitzungsFrage } from "../ui/sitzung-frage.js";
+import { ANTWORTEN, SICHTBAR, musterText, reihenfolge, setzeEinschaetzung, vergleichText, wendepunkt, zaehleUrsachen } from "../fokus.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -20,6 +22,9 @@ let aktuelleId = null;
 let cg = null;
 let index = 0; // Eintrag in der Detailansicht
 let nachZug = false;
+let ordnung = []; // Indizes der Einträge in der angezeigten Reihenfolge (Patzer, verpasste Chance, Fehler)
+let wende = null;
+let gewaehlt = null; // im Rückblick ausgewählter Vorsatz (noch nicht übernommen)
 
 function spiel(id) {
   const sp = store.get().spielen;
@@ -27,7 +32,7 @@ function spiel(id) {
 }
 
 function teile(show) {
-  for (const id of ["rb-fortschritt", "rb-fehler", "rb-andere", "rb-ergebnis", "rb-detail"]) $(id).hidden = !show.includes(id);
+  for (const id of ["rb-frage", "rb-fortschritt", "rb-fehler", "rb-andere", "rb-ergebnis", "rb-detail"]) $(id).hidden = !show.includes(id);
 }
 
 const AUSGANG = { gewonnen: "gewonnen", remis: "remis", verloren: "verloren" };
@@ -52,7 +57,32 @@ export function zeigeRueckblick(id) {
     $("rb-andere-link").setAttribute("href", `#/spielen/rueckblick/${st.id}`);
     return;
   }
-  // Noch nicht analysiert: die Analyse beginnt jetzt (der Nutzer hat den Rückblick selbst geöffnet).
+  // Noch nicht analysiert: erst die Frage "Woran lag es für dich?", dann beginnt die Analyse (der Nutzer hat den Rückblick selbst geöffnet).
+  if (!st && (p.einschaetzung ?? null) === null) return zeigeFrage();
+  rueckblick.starte({ id, pgn: p.pgn, farbe: p.farbe });
+  zeigeFortschritt();
+}
+
+function zeigeFrage() {
+  teile(["rb-frage"]);
+  const box = $("rb-antworten");
+  box.innerHTML = "";
+  for (const a of ANTWORTEN) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = a.text;
+    if (a.id === "uebersprungen") b.className = "btn-quiet";
+    b.addEventListener("click", () => antworte(a.id));
+    box.appendChild(b);
+  }
+}
+
+function antworte(wert) {
+  const id = aktuelleId;
+  store.update((d) => {
+    setzeEinschaetzung(d, id, wert);
+  });
+  const p = spiel(id);
   rueckblick.starte({ id, pgn: p.pgn, farbe: p.farbe });
   zeigeFortschritt();
 }
@@ -76,14 +106,27 @@ function zeigeFortschritt() {
 function zeigeErgebnis(a) {
   teile(["rb-ergebnis"]);
   const s = a.summe;
+  const p = spiel(aktuelleId);
+  $("rb-ausgang").textContent = p ? `Ergebnis: ${AUSGANG[p.ausgang]}${p.grund ? ` (${p.grund})` : ""}` : "";
+  wende = wendepunkt(a);
+  $("rb-wende").textContent = wende.text;
+  $("rb-btn-wende").hidden = wende.index < 0;
+  const ursachen = zaehleUrsachen(a.eintraege);
+  $("rb-muster").textContent = musterText(ursachen);
+  const vergleich = p ? vergleichText(p.einschaetzung ?? null, ursachen) : null;
+  $("rb-vergleich").hidden = !vergleich;
+  $("rb-vergleich").textContent = vergleich || "";
   $("rb-zusammen").textContent = `${s.patzer} ${s.patzer === 1 ? "Patzer" : "Patzer"}, ${s.fehler} ${s.fehler === 1 ? "Fehler" : "Fehler"}, ${s.chancen} verpasste ${s.chancen === 1 ? "Chance" : "Chancen"}`;
   const leer = $("rb-leer");
   leer.hidden = a.eintraege.length > 0;
   leer.textContent = "Die Analyse hat keine groben Fehler gefunden. Kleine Ungenauigkeiten zeigt sie nicht an.";
   const ul = $("rb-liste");
   ul.innerHTML = "";
-  a.eintraege.forEach((e, i) => {
+  ordnung = reihenfolge(a.eintraege);
+  ordnung.forEach((i, pos) => {
+    const e = a.eintraege[i];
     const li = document.createElement("li");
+    li.hidden = pos >= SICHTBAR;
     const b = document.createElement("button");
     b.type = "button";
     b.className = "rb-eintrag";
@@ -96,11 +139,54 @@ function zeigeErgebnis(a) {
     li.appendChild(b);
     ul.appendChild(li);
   });
+  const vz = p ? vorsatzZeile(p.vorsatzAus || null, a) : null;
+  $("rb-vorsatz-zeile").hidden = !vz;
+  $("rb-vorsatz-zeile").textContent = vz || "";
+  zeigeVorsatz(a, p);
+  const mehr = $("rb-btn-mehr");
+  mehr.hidden = ordnung.length <= SICHTBAR;
+  mehr.setAttribute("aria-expanded", "false");
+  mehr.textContent = `Weitere ${ordnung.length - SICHTBAR} anzeigen`;
 }
 
-function eintraege() {
+// Auswahl des Vorsatzes: vorausgewählt ist der Vorschlag zur häufigsten Ursache (oder der schon übernommene Vorsatz).
+function zeigeVorsatz(a, p) {
+  const schon = p && p.vorsatz && SAETZE[p.vorsatz.satz] ? p.vorsatz.satz : null;
+  gewaehlt = schon || vorschlag(a);
+  const box = $("rb-vorsatz-liste");
+  box.innerHTML = "";
+  for (const id of SATZ_IDS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.satz = id;
+    b.textContent = SAETZE[id].satz;
+    b.setAttribute("aria-pressed", String(id === gewaehlt));
+    b.addEventListener("click", () => {
+      gewaehlt = id;
+      for (const x of box.children) x.setAttribute("aria-pressed", String(x.dataset.satz === id));
+      $("rb-vorsatz-status").textContent = "";
+    });
+    box.appendChild(b);
+  }
+  $("rb-vorsatz-status").textContent = schon ? `Übernommen für die nächste Partie: ${SAETZE[schon].kurz}.` : "";
+}
+
+function speichereVorsatz(satz) {
   const a = rueckblick.eintrag(aktuelleId);
-  return a ? a.eintraege : [];
+  if (!a) return;
+  store.update((d) => {
+    waehleVorsatz(d, aktuelleId, satz, a);
+  });
+  $("rb-vorsatz-status").textContent = satz ? `Übernommen für die nächste Partie: ${SAETZE[satz].kurz}.` : "Kein Vorsatz für die nächste Partie.";
+}
+
+function mehrUmschalten() {
+  const offen = $("rb-btn-mehr").getAttribute("aria-expanded") !== "true";
+  [...$("rb-liste").children].forEach((li, pos) => {
+    li.hidden = !offen && pos >= SICHTBAR;
+  });
+  $("rb-btn-mehr").setAttribute("aria-expanded", String(offen));
+  $("rb-btn-mehr").textContent = offen ? "Weniger anzeigen" : `Weitere ${ordnung.length - SICHTBAR} anzeigen`;
 }
 
 // Das Brett wird bei jedem Öffnen der Detailansicht neu aufgebaut, wenn die Seite sichtbar ist. Eine Brettgröße, die
@@ -170,8 +256,9 @@ function zeichneDetail() {
   $("rb-text").textContent = e.text;
   $("rb-btn-vor").disabled = !nachZug;
   $("rb-btn-nach").disabled = nachZug;
-  $("rb-btn-zurueck-stelle").disabled = index === 0;
-  $("rb-btn-weiter-stelle").disabled = index >= a.eintraege.length - 1;
+  const pos = ordnung.indexOf(index);
+  $("rb-btn-zurueck-stelle").disabled = pos <= 0;
+  $("rb-btn-weiter-stelle").disabled = pos < 0 || pos >= ordnung.length - 1;
   $("rb-meldung").textContent = "";
 }
 
@@ -202,8 +289,14 @@ export function initRueckblick() {
     nachZug = true;
     zeichneDetail();
   });
-  $("rb-btn-zurueck-stelle").addEventListener("click", () => zeigeDetail(Math.max(0, index - 1)));
-  $("rb-btn-weiter-stelle").addEventListener("click", () => zeigeDetail(Math.min(eintraege().length - 1, index + 1)));
+  $("rb-btn-zurueck-stelle").addEventListener("click", () => zeigeDetail(ordnung[Math.max(0, ordnung.indexOf(index) - 1)]));
+  $("rb-btn-weiter-stelle").addEventListener("click", () => zeigeDetail(ordnung[Math.min(ordnung.length - 1, ordnung.indexOf(index) + 1)]));
+  $("rb-btn-mehr").addEventListener("click", mehrUmschalten);
+  $("rb-vorsatz-ok").addEventListener("click", () => speichereVorsatz(gewaehlt));
+  $("rb-vorsatz-nein").addEventListener("click", () => speichereVorsatz(null));
+  $("rb-btn-wende").addEventListener("click", () => {
+    if (wende && wende.index >= 0) zeigeDetail(wende.index);
+  });
   $("rb-btn-liste").addEventListener("click", () => {
     const a = rueckblick.eintrag(aktuelleId);
     if (a) zeigeErgebnis(a);

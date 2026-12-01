@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  createStore, defaults, migrate, validate, trim, exportReminderDue, standortReminderDue, standortReminder,
+  createStore, defaults, migrate, validate, parseImport, trim, exportReminderDue, standortReminderDue, standortReminder,
   DataError, STORAGE_KEY, SCHEMA_VERSION, CAPS,
 } from "../../js/storage.js";
 
@@ -260,7 +260,7 @@ test("Migration 4 auf 5: Bereich spielen und Wertung kommen dazu, alles Bisherig
   v4.taktik.standort = [{ datum: "2026-11-01T10:00:00.000Z", geloest: 5, von: 20, msSchnitt: 1, satz: "x", pruefset: "einsteiger" }];
   const m = migrate(structuredClone(v4), { now: t0 });
   assert.equal(m.version, SCHEMA_VERSION);
-  assert.deepEqual(m.spielen, { partien: [], versuche: [], aktiv: null, gestartet: 0, analysen: [], analyseLauf: null, eigene: [] });
+  assert.deepEqual(m.spielen, { partien: [], versuche: [], aktiv: null, gestartet: 0, analysen: [], analyseLauf: null, eigene: [], vorsatz: null });
   assert.equal(m.einstellungen.chesscomWertung, null);
   assert.equal(m.taktik.staerke, 777);
   assert.equal(m.taktik.standort[0].pruefset, "einsteiger");
@@ -392,4 +392,34 @@ test("Alte Sicherungsdatei (Version 6) lässt sich importieren", () => {
   s.importJson(JSON.stringify(alt));
   assert.equal(s.get().version, SCHEMA_VERSION);
   assert.equal(s.get().einstellungen.patzerWarnung, null);
+});
+
+test("Umstellung 9 auf 10: Einschätzung und Vorsatz je Partie, offener Vorsatz; Vorhandenes bleibt; Export und Import nehmen sie mit", () => {
+  const alt = defaults(t0);
+  alt.version = 9;
+  delete alt.spielen.vorsatz;
+  alt.spielen.partien.push({ id: "p1", modus: "partie", ausgang: "verloren", stufe: 2 });
+  alt.spielen.versuche.push({ id: "v1", modus: "vorteil", ausgang: "gewonnen", stufe: 3 });
+  const m = migrate(structuredClone(alt), { now: t0 });
+  assert.equal(m.version, 10);
+  assert.equal(m.spielen.vorsatz, null);
+  assert.deepEqual(m.spielen.partien[0], { id: "p1", modus: "partie", ausgang: "verloren", stufe: 2, einschaetzung: null, vorsatz: null, vorsatzAus: null });
+  assert.equal(m.spielen.versuche[0].einschaetzung, null);
+  validate(m);
+  // Werte bleiben beim Umstellen erhalten, Export und Import nehmen sie mit
+  m.spielen.partien[0].einschaetzung = "figur";
+  m.spielen.partien[0].vorsatz = { satz: "figur", zaehler: 2 };
+  m.spielen.partien[0].vorsatzAus = { satz: "drohung", von: "p0", vorher: 3 };
+  m.spielen.vorsatz = { satz: "figur", von: "p1", zaehler: 2 };
+  const text = JSON.stringify(m);
+  const neu = parseImport(text, { now: t0 });
+  assert.deepEqual(neu.spielen.partien[0].vorsatzAus, { satz: "drohung", von: "p0", vorher: 3 });
+  assert.equal(neu.spielen.partien[0].einschaetzung, "figur");
+  assert.deepEqual(neu.spielen.vorsatz, { satz: "figur", von: "p1", zaehler: 2 });
+  const kaputt = structuredClone(m);
+  kaputt.spielen.vorsatz = { satz: 5 };
+  assert.throws(() => validate(kaputt), DataError);
+  const kaputt2 = structuredClone(m);
+  kaputt2.spielen.partien[0].einschaetzung = 7;
+  assert.throws(() => validate(kaputt2), DataError);
 });

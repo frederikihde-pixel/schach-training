@@ -416,6 +416,12 @@
           <div class="page-inner">
             <p id="rb-kopf" class="muted"></p>
 
+            <div id="rb-frage" class="block" hidden>
+              <p id="rb-frage-titel" class="strength">Woran lag es für dich?</p>
+              <p class="muted">Eine kurze Vermutung vor der Analyse. Danach siehst du, was sie zeigt. Es gibt keine falsche Antwort.</p>
+              <div id="rb-antworten" class="stack"></div>
+            </div>
+
             <div id="rb-fortschritt" class="block" hidden>
               <p id="rb-fortschritt-text" role="status" aria-live="polite"></p>
               <progress id="rb-balken" class="rb-balken" max="1" value="0"></progress>
@@ -435,9 +441,27 @@
             </p>
 
             <div id="rb-ergebnis" hidden>
-              <p id="rb-zusammen" class="strength"></p>
+              <div id="rb-fokus" class="block">
+                <p id="rb-ausgang" class="strength"></p>
+                <p id="rb-wende"></p>
+                <div class="stack"><button id="rb-btn-wende" type="button" class="btn-quiet" hidden>Diese Stelle ansehen</button></div>
+                <p id="rb-muster"></p>
+                <p id="rb-vergleich" class="muted" hidden></p>
+                <p id="rb-vorsatz-zeile" class="muted" hidden></p>
+              </div>
+              <p id="rb-zusammen" class="muted"></p>
               <p id="rb-leer" class="muted" hidden></p>
               <ul id="rb-liste" class="game-list"></ul>
+              <div class="stack"><button id="rb-btn-mehr" type="button" class="btn-quiet" aria-expanded="false" hidden></button></div>
+              <div id="rb-vorsatz" class="block">
+                <p class="strength">Dein Vorsatz für die nächste Partie</p>
+                <div id="rb-vorsatz-liste" class="stack" role="group" aria-label="Vorsatz wählen"></div>
+                <div class="stack">
+                  <button id="rb-vorsatz-ok" type="button">Diesen Vorsatz übernehmen</button>
+                  <button id="rb-vorsatz-nein" type="button" class="btn-quiet">Überspringen</button>
+                </div>
+                <p id="rb-vorsatz-status" class="muted" role="status" aria-live="polite"></p>
+              </div>
               <p class="muted">
                 Die Analyse läuft mit einer kleinen Engine auf dem Handy. Grobe Fehler zeigt sie zuverlässig, kleine
                 Unterschiede nur ungefähr. Kleinere Ungenauigkeiten (unter 1,5 Bauerneinheiten) werden nicht angezeigt.
@@ -539,6 +563,10 @@
             <span id="sp-lauf-titel"></span>
             <span id="sp-lauf-stufe" class="muted"></span>
           </div>
+          <details id="sp-vorsatz" class="info vorsatz-zeile" hidden>
+            <summary>Dein Vorsatz</summary>
+            <p id="sp-vorsatz-text"></p>
+          </details>
           <p id="sp-lauf-status" class="side-line" role="status" aria-live="polite"></p>
           <div class="board-row">
             <div class="board-wrap">
@@ -671,6 +699,7 @@
                   <p id="fs-diagramm-hinweis" class="muted"></p>
                 </div>
               </div>
+              <dl id="fs-einschaetzung" class="facts"></dl>
               <details class="optionen">
                 <summary>Weitere Zahlen anzeigen</summary>
                 <div class="optionen-inhalt">

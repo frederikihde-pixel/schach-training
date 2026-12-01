@@ -14,6 +14,7 @@ async function seedPartie(page, id, zuege = ZUEGE) {
     a.aufgegeben = true;
     const e = eintrag(a, ende(stellung(a), a), { now: new Date("2026-11-18T18:30:00Z") });
     e.id = id;
+    e.einschaetzung = "uebersprungen";
     store.update((d) => {
       d.spielen.partien.push(e);
     });

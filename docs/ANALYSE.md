@@ -15,6 +15,11 @@ Farbe des Spielers. So lässt sie sich später für Partien von Chess.com wieder
    (`spielen.analysen`, höchstens 50): Verlust in Centipawn, Art, Zugnummer, Spielphase, bei angezeigten Zügen auch der
    bessere Zug und die Erklärung.
 
+Zu jedem Zug des Spielers speichert die Analyse auch `vor` und `nach`: die Bewertung vor und nach dem Zug aus Sicht des Spielers
+(Centipawn, wie oben gedeckelt). Daraus findet `js/fokus.js` den Wendepunkt (erster Zug, nach dem die Bewertung von besser als -50
+auf schlechter als -150 fiel). Rückblicke ohne diese Werte (früher gespeichert) fallen auf den größten Patzer zurück. Die Schwellen
+und Arten sind dadurch nicht verändert, die Analyseversion bleibt 1.
+
 ## Bewertung und Schwellen
 
 - Bewertungen werden auf **plus/minus 1000 Centipawn begrenzt** (100 Centipawn = eine Bauerneinheit). Ein Matt zählt

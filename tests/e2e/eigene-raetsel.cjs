@@ -36,6 +36,7 @@ const state = (page) => page.evaluate(async () => JSON.parse(JSON.stringify((awa
     a.aufgegeben = true;
     const e = eintrag(a, ende(stellung(a), a), { now: new Date() });
     e.id = "p-dame";
+    e.einschaetzung = "uebersprungen";
     store.update((d) => {
       d.spielen.partien.push(e);
       d.taktik.eingestuft = true;
@@ -159,6 +160,7 @@ const state = (page) => page.evaluate(async () => JSON.parse(JSON.stringify((awa
     a.aufgegeben = true;
     const e = eintrag(a, ende(stellung(a), a), { now: new Date() });
     e.id = "p-unklar";
+    e.einschaetzung = "uebersprungen";
     store.update((d) => {
       d.spielen.partien.push(e);
     });

@@ -6,7 +6,7 @@ import { PRUEFSET_IDS, DEFAULT_PRUEFSET } from "./pruefsets.js";
 
 export const APP_ID = "schach-training";
 export const STORAGE_KEY = "schach-training";
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 export const EXPORT_REMINDER_DAYS = 14;
 
 // Begrenzungen, damit die Daten klein bleiben (localStorage hat etwa 5 MB).
@@ -51,6 +51,7 @@ export function defaults(now = new Date()) {
       analysen: [], // fertige Rückblicke (js/analyse.js), je Partie einer
       analyseLauf: null, // laufende Analyse mit den bisherigen Ergebnissen (wird nach jeder Stellung gespeichert)
       eigene: [], // Kurzangaben zu eigenen Rätseln aus Fehlern (Herkunft, Datum); die Rätsel liegen in taktik.karten
+      vorsatz: null, // offener Vorsatz für die nächste Partie: { satz, von (Id der Partie), zaehler } (wird beim Start der nächsten Partie übernommen und geleert)
     },
     lernen: {
       lektionen: {}, // je Lektions-Id: { gesehen: ISO-Datum der ersten Ansicht, zuletzt: ISO-Datum, anzahl }
@@ -194,6 +195,17 @@ export const MIGRATIONS = {
       },
     };
   },
+  // Version 10: Fokus-Rückblick. Einschätzung ("Woran lag es für dich?") und Vorsatz je Partie und Übung, offener Vorsatz im Bereich "spielen".
+  9(data) {
+    const sp = data.spielen || {};
+    const ergaenze = (liste) =>
+      (Array.isArray(liste) ? liste : []).map((e) => (e && typeof e === "object" ? { ...e, einschaetzung: e.einschaetzung ?? null, vorsatz: e.vorsatz ?? null, vorsatzAus: e.vorsatzAus ?? null } : e));
+    return {
+      ...data,
+      version: 10,
+      spielen: { ...sp, partien: ergaenze(sp.partien), versuche: ergaenze(sp.versuche), vorsatz: sp.vorsatz ?? null },
+    };
+  },
 };
 
 export class DataError extends Error {}
@@ -259,6 +271,14 @@ export function validate(data) {
     if (!Array.isArray(sp[key])) fail(`Partien-Daten: "${key}" ist ungültig.`);
   }
   if (sp.analyseLauf !== null && (typeof sp.analyseLauf !== "object" || Array.isArray(sp.analyseLauf) || !Array.isArray(sp.analyseLauf.ergebnisse))) fail("Die laufende Analyse ist ungültig.");
+  if (sp.vorsatz !== null && (typeof sp.vorsatz !== "object" || Array.isArray(sp.vorsatz) || typeof sp.vorsatz.satz !== "string")) fail("Der offene Vorsatz ist ungültig.");
+  for (const e of [...sp.partien, ...sp.versuche]) {
+    if (e === null || typeof e !== "object") fail("Eine Partie in den Daten ist ungültig.");
+    if (e.einschaetzung != null && typeof e.einschaetzung !== "string") fail("Die Einschätzung einer Partie ist ungültig.");
+    for (const k of ["vorsatz", "vorsatzAus"]) {
+      if (e[k] != null && (typeof e[k] !== "object" || Array.isArray(e[k]) || typeof e[k].satz !== "string")) fail("Der Vorsatz einer Partie ist ungültig.");
+    }
+  }
   if (typeof sp.gestartet !== "number") fail('Partien-Daten: "gestartet" ist ungültig.');
   if (sp.aktiv !== null && (typeof sp.aktiv !== "object" || Array.isArray(sp.aktiv) || !Array.isArray(sp.aktiv.zuege))) fail("Die laufende Partie ist ungültig.");
   const le = data.lernen;

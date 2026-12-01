@@ -6,6 +6,7 @@
 
 import { STUFENVERSION } from "./stufen.js";
 import { ANALYSE_VERSION } from "./analyse.js";
+import { passt, zaehleUrsachen } from "./fokus.js";
 
 export const MIN_PARTIEN = 5; // darunter: "zu wenig Daten"
 export const FENSTER = 5; // Mittel der letzten 5 Partien
@@ -65,6 +66,23 @@ export function auswertung(spielen, { stufenversion = STUFENVERSION, warnung = f
   out.patzerGesamt = phasen.eroeffnung + phasen.mittelspiel + phasen.endspiel;
   out.fehlerGesamt = arten.figur + arten.drohung + arten.chance + arten.sonstig;
   return out;
+}
+
+// Selbsteinschätzung: in wie vielen Partien mit Antwort und Rückblick passte die Vermutung zur häufigsten Ursache?
+// Gezählt werden nur Partien mit einer echten Vermutung (nicht "Weiß nicht" oder "Überspringen"), mit Rückblick der
+// aktuellen Analyseversion und mit etwas zum Vergleichen. Ab MIN_PARTIEN steht die Quote, sonst "zu wenig Daten".
+export function einschaetzungQuote(spielen, { stufenversion = STUFENVERSION, warnung = false } = {}) {
+  let n = 0;
+  let passend = 0;
+  for (const p of partienGruppe(spielen, { stufenversion, warnung })) {
+    const a = spielen.analysen.find((x) => x.id === p.id && (x.version ?? 1) === ANALYSE_VERSION);
+    if (!a) continue;
+    const ok = passt(p.einschaetzung ?? null, zaehleUrsachen(a.eintraege));
+    if (ok === null) continue;
+    n += 1;
+    if (ok) passend += 1;
+  }
+  return { n, passend, genug: n >= MIN_PARTIEN };
 }
 
 // Grundmatts: Quote und die letzten 5 Versuche je Figur.

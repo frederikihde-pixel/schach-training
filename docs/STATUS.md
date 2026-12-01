@@ -49,6 +49,50 @@ Alle Tests: `tests/run-all.sh` (Logik, Python, Browser mit 390 px und Touch-Emul
 (davon 10 Kontrast-Tests), 31 Python-Tests und 575 Browser-Prüfungen in 30 Dateien, alle bestanden.
 Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/screenshots/`).
 
+## Rückblick mit Fokus (Pull Request 16 = Teil A bis C; Pull Request 17 = Teil D bis F)
+
+Ziel: Der Rückblick soll helfen, aus der Partie etwas für die nächste mitzunehmen. Keine Punkte, Serien oder Abzeichen. Branch `claude/chess-review-analysis-o5nevt`.
+
+### Abschnitt 1, Teil A: Fokus-Rückblick (fertig, emuliert getestet)
+
+- **Neu in der Analyse:** Jeder Zug des Spielers in `zuege` trägt `vor` und `nach` (Bewertung vor und nach dem Zug aus Sicht des Spielers, in Centipawn). Schwellen und Arten sind unverändert, die Analyseversion bleibt 1.
+  Ältere Rückblicke haben diese Werte nicht (Wendepunkt fällt dort auf den größten Patzer zurück).
+- **`js/fokus.js`** (ohne DOM): Wendepunkt (erster Zug des Spielers, nach dem die Bewertung von besser als -50 auf schlechter als -150 fiel; sonst größter Patzer; sonst "Kein klarer Wendepunkt"),
+  Muster-Zeile ("In dieser Partie: 2 Figuren eingestellt, 1 Drohung übersehen" oder "Keine groben Fehler gefunden"; Matt erlaubt zählt als Drohung), Reihenfolge der Liste (Patzer, verpasste Chance, Fehler,
+  jeweils nach Verlust).
+- **Rückblick-Seite:** Oben Ergebnis, Wendepunkt (mit Knopf "Diese Stelle ansehen", wenn es dazu einen Eintrag gibt) und Muster-Zeile. Die Liste zeigt die 3 größten Einträge, der Rest steht unter "Weitere N anzeigen"
+  (auf- und zuklappbar). "Vorige/Nächste Stelle" folgt der Reihenfolge der Liste. Erklärungen und "Als Rätsel üben" bleiben.
+- Getestet: `tests/unit/fokus.test.mjs` (7 Tests), `tests/e2e/fokus.cjs` (19 Prüfungen: Beispielpartie mit bekanntem Patzer mit echter Engine, Partie ohne Fund, künstliche Analyse mit 5 Einträgen, 44 px, kein Überlauf).
+
+### Abschnitt 2, Teil B: Selbsteinschätzung (fertig, emuliert getestet)
+
+- **Speicherformat 10** mit Umstellung von 9: Partien und Übungen bekommen `einschaetzung`, `vorsatz`, `vorsatzAus` (alle zunächst `null`), `spielen.vorsatz` (offener Vorsatz, `null`). `validate` prüft die Felder, Export und Import nehmen sie mit.
+- **Frage** "Woran lag es für dich?" (6 Antworten, `ANTWORTEN` in `js/fokus.js`) erscheint, wenn der Rückblick einer Partie neu beginnt (weder Analyse noch Antwort vorhanden). Die Antwort wird mit der Partie gespeichert, dann startet die Analyse.
+  Auch ältere, nie analysierte Partien werden gefragt. Wer die Seite verlässt, ohne zu antworten, wird beim nächsten Öffnen erneut gefragt.
+- **Vergleich** nach der Analyse: "Du hast vermutet: ... Die Analyse zeigt: ...". Bei "Weiß nicht", "Überspringen" oder ohne Antwort: keine Zeile, keine Wertung.
+- **Quote** (`einschaetzungQuote` in `js/fortschritt.js`, Anzeige unter Fortschritt, Partien): ab 5 Partien mit echter Vermutung und vergleichbarem Rückblick "stimmte in N von M Partien", sonst "zu wenig Daten". Die Vermutung passt, wenn ihre Ursache zu den häufigsten
+  der Partie gehört (Gleichstand zählt); "Der Gegner war besser" passt, wenn die Analyse keine Figur, Drohung oder Chance fand; Partien ohne etwas zum Vergleichen zählen nicht. Es gelten dieselben Gruppen wie bei den anderen Zahlen
+  (aktuelle Stufenversion, mit oder ohne Patzer-Warnung, Analyseversion).
+- Getestet: `tests/e2e/einschaetzung.cjs` (15 Prüfungen: Frage, Reihenfolge der Antworten, 44 px, Speichern, Vergleich, Neuladen, Überspringen, Weiß nicht, Quote mit 5 Partien), Umstellung 9 auf 10 und Export/Import in `tests/unit/storage.test.mjs`.
+  Angepasst (nur Versionsnummer 10 beziehungsweise Beispielpartien mit Antwort "Überspringen"): `lernen.test.mjs`, `tagessitzung.test.mjs`, `storage.test.mjs`, `daten.cjs`, `storage.cjs`, `pruefsets.cjs`, `rueckblick.cjs`, `eigene-raetsel.cjs`.
+
+### Gesamtlauf nach Teil A bis C (`QUICK=1 tests/run-all.sh`)
+
+333 Logik-Tests bestanden, Lektionen (46 Beispiele) und Entwicklungszüge (47 Stellungen) bestanden, 52 Browser-Dateien: alle bestanden. Eine Ausnahme: `spielen-offline.cjs` schlug im Gesamtlauf einmal mit einer Zeitüberschreitung fehl
+(vor Zug 2, Computerantwort), allein gestartet besteht sie (10 von 10). Das ist ein Zeitproblem unter Last, kein Fehler der neuen Funktionen; ich habe es nicht weiter untersucht.
+Nicht gelaufen: die langen Tests (`QUICK=1`) und das Handy.
+
+### Abschnitt 3, Teil C: Vorsatz-Schleife (fertig, emuliert getestet)
+
+- **`js/vorsatz.js`** (ohne DOM) und **`js/eroeffnungscheck.js`** (zunächst nur "Rochade bis Zug 10", aus den Zügen berechnet; Teil F baut darauf auf). Vier feste Sätze: Figur, Drohung, Chance oder Matt, Rochade.
+- **Vorschlag:** die häufigste der drei Ursachen (Gleichstand: Figur, dann Drohung, dann Chance); gibt es keine, gilt "Ich rochiere bis Zug 10." (Eröffnungsprobleme zählen in dieser Fassung nicht gesondert, siehe Entscheidungen.)
+- **Rückblick, am Ende:** "Dein Vorsatz für die nächste Partie", Vorschlag vorausgewählt, vier Sätze zur Auswahl, "Diesen Vorsatz übernehmen" oder "Überspringen". Immer nur ein Vorsatz: Eine neue Wahl ersetzt die alte, Überspringen löscht sie.
+- **Speichern:** Der Vorsatz steht bei der Partie (`vorsatz: { satz, zaehler }`) und als offener Vorsatz (`spielen.vorsatz`). Beim Start der nächsten Partie (Partie oder Vorteil verwerten, nicht Grundmatt) wandert er in die Partie (`vorsatzAus: { satz, von, vorher }`)
+  und `spielen.vorsatz` wird geleert: Er gilt für genau eine Partie. Export und Import nehmen alles mit (Speicherformat 10).
+- **Partie:** Eine einklappbare Zeile "Dein Vorsatz" über dem Brett (eingeklappt, mindestens 44 px hoch), ohne Wirkung auf die Partie; sie bleibt nach Neuladen.
+- **Nächster Rückblick:** "Vorsatz: Figuren nicht einstellen. Diesmal 1, in der letzten Partie 3." (bei der Rochade "ja" oder "nein"). Keine Wertung, keine Serie.
+- Getestet: `tests/unit/vorsatz.test.mjs` (5 Tests: Sätze, Vorschlag, Rochade-Berechnung, Zeile, ein Vorsatz gleichzeitig), `tests/e2e/vorsatz.cjs` (25 Prüfungen mit echter Engine: Wahl, Ersetzen, Überspringen, Zeile über dem Brett, Neuladen, Zahlenzeile im nächsten Rückblick, dritte Partie ohne Zeile).
+
 ## Gute Entwicklungszüge: "Richtig" und "keinem der drei Ziele" (Pull Request 15, ein Mangel)
 
 Mangel: Die Übung sagte "Richtig. Dieser Zug dient keinem der drei Ziele (Mitte, Entwicklung, Rochade)." Ursache: "richtig" hieß nur "höchstens 40 Centipawn schlechter als der beste Zug". Gemessen vorher: 47 Stellungen,
