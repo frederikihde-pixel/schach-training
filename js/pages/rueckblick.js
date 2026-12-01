@@ -13,6 +13,7 @@ import { farbName } from "../partie.js";
 import { datumText } from "./partien-liste.js";
 import { startEigenesRaetsel } from "./taktik.js";
 import { mitSitzungsFrage } from "../ui/sitzung-frage.js";
+import { SICHTBAR, musterText, reihenfolge, wendepunkt, zaehleUrsachen } from "../fokus.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -20,6 +21,8 @@ let aktuelleId = null;
 let cg = null;
 let index = 0; // Eintrag in der Detailansicht
 let nachZug = false;
+let ordnung = []; // Indizes der Einträge in der angezeigten Reihenfolge (Patzer, verpasste Chance, Fehler)
+let wende = null;
 
 function spiel(id) {
   const sp = store.get().spielen;
@@ -76,14 +79,23 @@ function zeigeFortschritt() {
 function zeigeErgebnis(a) {
   teile(["rb-ergebnis"]);
   const s = a.summe;
+  const p = spiel(aktuelleId);
+  $("rb-ausgang").textContent = p ? `Ergebnis: ${AUSGANG[p.ausgang]}${p.grund ? ` (${p.grund})` : ""}` : "";
+  wende = wendepunkt(a);
+  $("rb-wende").textContent = wende.text;
+  $("rb-btn-wende").hidden = wende.index < 0;
+  $("rb-muster").textContent = musterText(zaehleUrsachen(a.eintraege));
   $("rb-zusammen").textContent = `${s.patzer} ${s.patzer === 1 ? "Patzer" : "Patzer"}, ${s.fehler} ${s.fehler === 1 ? "Fehler" : "Fehler"}, ${s.chancen} verpasste ${s.chancen === 1 ? "Chance" : "Chancen"}`;
   const leer = $("rb-leer");
   leer.hidden = a.eintraege.length > 0;
   leer.textContent = "Die Analyse hat keine groben Fehler gefunden. Kleine Ungenauigkeiten zeigt sie nicht an.";
   const ul = $("rb-liste");
   ul.innerHTML = "";
-  a.eintraege.forEach((e, i) => {
+  ordnung = reihenfolge(a.eintraege);
+  ordnung.forEach((i, pos) => {
+    const e = a.eintraege[i];
     const li = document.createElement("li");
+    li.hidden = pos >= SICHTBAR;
     const b = document.createElement("button");
     b.type = "button";
     b.className = "rb-eintrag";
@@ -96,11 +108,19 @@ function zeigeErgebnis(a) {
     li.appendChild(b);
     ul.appendChild(li);
   });
+  const mehr = $("rb-btn-mehr");
+  mehr.hidden = ordnung.length <= SICHTBAR;
+  mehr.setAttribute("aria-expanded", "false");
+  mehr.textContent = `Weitere ${ordnung.length - SICHTBAR} anzeigen`;
 }
 
-function eintraege() {
-  const a = rueckblick.eintrag(aktuelleId);
-  return a ? a.eintraege : [];
+function mehrUmschalten() {
+  const offen = $("rb-btn-mehr").getAttribute("aria-expanded") !== "true";
+  [...$("rb-liste").children].forEach((li, pos) => {
+    li.hidden = !offen && pos >= SICHTBAR;
+  });
+  $("rb-btn-mehr").setAttribute("aria-expanded", String(offen));
+  $("rb-btn-mehr").textContent = offen ? "Weniger anzeigen" : `Weitere ${ordnung.length - SICHTBAR} anzeigen`;
 }
 
 // Das Brett wird bei jedem Öffnen der Detailansicht neu aufgebaut, wenn die Seite sichtbar ist. Eine Brettgröße, die
@@ -170,8 +190,9 @@ function zeichneDetail() {
   $("rb-text").textContent = e.text;
   $("rb-btn-vor").disabled = !nachZug;
   $("rb-btn-nach").disabled = nachZug;
-  $("rb-btn-zurueck-stelle").disabled = index === 0;
-  $("rb-btn-weiter-stelle").disabled = index >= a.eintraege.length - 1;
+  const pos = ordnung.indexOf(index);
+  $("rb-btn-zurueck-stelle").disabled = pos <= 0;
+  $("rb-btn-weiter-stelle").disabled = pos < 0 || pos >= ordnung.length - 1;
   $("rb-meldung").textContent = "";
 }
 
@@ -202,8 +223,12 @@ export function initRueckblick() {
     nachZug = true;
     zeichneDetail();
   });
-  $("rb-btn-zurueck-stelle").addEventListener("click", () => zeigeDetail(Math.max(0, index - 1)));
-  $("rb-btn-weiter-stelle").addEventListener("click", () => zeigeDetail(Math.min(eintraege().length - 1, index + 1)));
+  $("rb-btn-zurueck-stelle").addEventListener("click", () => zeigeDetail(ordnung[Math.max(0, ordnung.indexOf(index) - 1)]));
+  $("rb-btn-weiter-stelle").addEventListener("click", () => zeigeDetail(ordnung[Math.min(ordnung.length - 1, ordnung.indexOf(index) + 1)]));
+  $("rb-btn-mehr").addEventListener("click", mehrUmschalten);
+  $("rb-btn-wende").addEventListener("click", () => {
+    if (wende && wende.index >= 0) zeigeDetail(wende.index);
+  });
   $("rb-btn-liste").addEventListener("click", () => {
     const a = rueckblick.eintrag(aktuelleId);
     if (a) zeigeErgebnis(a);

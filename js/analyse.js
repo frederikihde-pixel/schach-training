@@ -161,7 +161,7 @@ export function bewerteZuege(eingabe, ergebnisse) {
     const art = klassifiziere(verlust, eigenNachher);
     const phase = phaseVon(new Chess(pos[ply].fen));
     const nr = new Chess(pos[ply].fen).moveNumber();
-    zuege.push({ ply, nr, verlust, phase, art });
+    zuege.push({ ply, nr, verlust, phase, art, vor: beste.cp, nach: eigenNachher });
     if (!art) return;
 
     // Matt: erlaubt (Gegner hat danach Matt) oder verpasst (der Spieler hatte Matt)

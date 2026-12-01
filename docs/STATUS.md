@@ -49,6 +49,21 @@ Alle Tests: `tests/run-all.sh` (Logik, Python, Browser mit 390 px und Touch-Emul
 (davon 10 Kontrast-Tests), 31 Python-Tests und 575 Browser-Prüfungen in 30 Dateien, alle bestanden.
 Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/screenshots/`).
 
+## Rückblick mit Fokus (Pull Request 16 = Teil A bis C; Pull Request 17 = Teil D bis F)
+
+Ziel: Der Rückblick soll helfen, aus der Partie etwas für die nächste mitzunehmen. Keine Punkte, Serien oder Abzeichen. Branch `claude/chess-review-analysis-o5nevt`.
+
+### Abschnitt 1, Teil A: Fokus-Rückblick (fertig, emuliert getestet)
+
+- **Neu in der Analyse:** Jeder Zug des Spielers in `zuege` trägt `vor` und `nach` (Bewertung vor und nach dem Zug aus Sicht des Spielers, in Centipawn). Schwellen und Arten sind unverändert, die Analyseversion bleibt 1.
+  Ältere Rückblicke haben diese Werte nicht (Wendepunkt fällt dort auf den größten Patzer zurück).
+- **`js/fokus.js`** (ohne DOM): Wendepunkt (erster Zug des Spielers, nach dem die Bewertung von besser als -50 auf schlechter als -150 fiel; sonst größter Patzer; sonst "Kein klarer Wendepunkt"),
+  Muster-Zeile ("In dieser Partie: 2 Figuren eingestellt, 1 Drohung übersehen" oder "Keine groben Fehler gefunden"; Matt erlaubt zählt als Drohung), Reihenfolge der Liste (Patzer, verpasste Chance, Fehler,
+  jeweils nach Verlust).
+- **Rückblick-Seite:** Oben Ergebnis, Wendepunkt (mit Knopf "Diese Stelle ansehen", wenn es dazu einen Eintrag gibt) und Muster-Zeile. Die Liste zeigt die 3 größten Einträge, der Rest steht unter "Weitere N anzeigen"
+  (auf- und zuklappbar). "Vorige/Nächste Stelle" folgt der Reihenfolge der Liste. Erklärungen und "Als Rätsel üben" bleiben.
+- Getestet: `tests/unit/fokus.test.mjs` (7 Tests), `tests/e2e/fokus.cjs` (19 Prüfungen: Beispielpartie mit bekanntem Patzer mit echter Engine, Partie ohne Fund, künstliche Analyse mit 5 Einträgen, 44 px, kein Überlauf).
+
 ## Gute Entwicklungszüge: "Richtig" und "keinem der drei Ziele" (Pull Request 15, ein Mangel)
 
 Mangel: Die Übung sagte "Richtig. Dieser Zug dient keinem der drei Ziele (Mitte, Entwicklung, Rochade)." Ursache: "richtig" hieß nur "höchstens 40 Centipawn schlechter als der beste Zug". Gemessen vorher: 47 Stellungen,

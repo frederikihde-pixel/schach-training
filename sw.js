@@ -79,6 +79,7 @@ const PRECACHE = [
   "./js/empfehlung.js",
   "./js/analyse.js",
   "./js/rueckblick.js",
+  "./js/fokus.js",
   "./js/eigene.js",
   "./js/standards.js",
   "./js/heute.js",
