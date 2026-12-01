@@ -12,7 +12,7 @@ const t0 = new Date("2026-11-29T10:00:00Z");
 const tag = (n) => new Date(t0.getTime() + n * 86400000);
 
 test("Speicherformat ist 8 und neue Nutzer haben einen leeren Lernstand", () => {
-  assert.equal(SCHEMA_VERSION, 10);
+  assert.equal(SCHEMA_VERSION, 11);
   const d = defaults(t0);
   assert.deepEqual(d.lernen, { lektionen: {}, uebungen: {}, sicherheit: [] });
 });
@@ -24,7 +24,7 @@ test("Migration 7 auf 8 ergänzt den Lernstand und lässt alles andere unveränd
   v7.taktik.staerke = 512;
   v7.einstellungen.brettDesign = "gruen";
   const m = validate(migrate(v7, { now: t0 }));
-  assert.equal(m.version, 10);
+  assert.equal(m.version, 11);
   assert.deepEqual(m.lernen, { lektionen: {}, uebungen: {}, sicherheit: [] });
   assert.equal(m.taktik.staerke, 512);
   assert.equal(m.einstellungen.brettDesign, "gruen");
@@ -79,7 +79,7 @@ test("Speichern, Neuladen: Lernstand ist wieder da (Wiederaufnahme)", () => {
   assert.equal(istGesehen(d, "matt-in-1"), true);
   assert.deepEqual(uebungStand(d, "mateIn1"), { von: 1, richtig: 1 });
   assert.deepEqual(sicherheitLetzte(d, 1)[0].richtig, 7);
-  assert.equal(JSON.parse(b.map.get(STORAGE_KEY)).version, 10);
+  assert.equal(JSON.parse(b.map.get(STORAGE_KEY)).version, 11);
 });
 
 test("Export und Import nehmen den Lernstand mit", () => {
@@ -103,7 +103,7 @@ test("Alte Sicherungsdatei (Version 7, ohne Lernstand) lässt sich importieren",
   delete alt.lernen;
   const s = createStore({ backend: backend(), now: () => t0 });
   const d = s.previewImport(JSON.stringify(alt));
-  assert.equal(d.version, 10);
+  assert.equal(d.version, 11);
   assert.deepEqual(d.lernen.lektionen, {});
 });
 

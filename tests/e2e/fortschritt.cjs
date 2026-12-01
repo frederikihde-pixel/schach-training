@@ -24,7 +24,7 @@ const { startServer, launch, newPage, reporter, oeffneAlle } = require("./lib.cj
     const { store } = await import("./js/storage.js");
     let n = 0;
     const p = (o) => ({ id: "p" + ++n, datum: new Date(Date.UTC(2026, 10, 1, 10, n)).toISOString(), modus: "partie", farbe: "w", stufe: 2, stufenversion: 2, ausgang: "verloren", grund: "Matt", zuege: 30, halbzuege: 60, pgn: "1. e4 e5", warnung: false, warnungen: 0, trotzdem: 0, ...o });
-    const a = (id, patzer, phasen, arten) => ({ id, version: 1, farbe: "w", summe: { zuege: 30, patzer, fehler: 0, chancen: 0, verlustSumme: 30 * 80 }, zuegeUci: [], zuege: [], startFen: "", eintraege: [...Array(patzer)].map((_, i) => ({ art: "patzer", ursache: arten[i % arten.length], phase: phasen[i % phasen.length] })) });
+    const a = (id, patzer, phasen, arten) => ({ id, version: 2, farbe: "w", summe: { zuege: 30, patzer, fehler: 0, chancen: 0, verlustSumme: 30 * 80 }, zuegeUci: [], zuege: [], startFen: "", eintraege: [...Array(patzer)].map((_, i) => ({ art: "patzer", ursache: arten[i % arten.length], phase: phasen[i % phasen.length] })) });
     const partien = [
       // aktuelle Version, ohne Warnung: 8 Partien (Stufe 2: 5, Stufe 3: 3)
       p({ stufe: 2, ausgang: "verloren" }), p({ stufe: 2, ausgang: "verloren" }), p({ stufe: 2, ausgang: "gewonnen" }), p({ stufe: 2, ausgang: "remis" }), p({ stufe: 2, ausgang: "gewonnen" }),

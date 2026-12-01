@@ -5,6 +5,7 @@ import { startStufe, stufenName } from "../stufen.js";
 import { warnungStandard, warnungIstAutomatisch, WARNUNG_AUTOMATISCH_PARTIEN } from "../standards.js";
 import { baueAuswahl } from "../ui/auswahl.js";
 import { GROESSEN, GROESSEN_NAMEN } from "../tagessitzung.js";
+import { GENAU_MS } from "../analyse.js";
 import { PRUEFSETS, recommendedPruefset, pruefsetName } from "../pruefsets.js";
 import { onShowDarstellung } from "./darstellung.js";
 
@@ -75,9 +76,26 @@ function tagessitzungGruppe(d) {
   );
 }
 
+const PRUEF_NAMEN = { schnell: "Schnell", normal: "Normal", genau: "Genau" };
+
+function pruefzeitGruppe(d) {
+  baueAuswahl(
+    $("set-pruefzeit"),
+    Object.keys(GENAU_MS).map((k) => ({ wert: k, text: PRUEF_NAMEN[k], zusatz: `${String(GENAU_MS[k] / 1000).replace(".", ",")} s`, label: `${PRUEF_NAMEN[k]}, ${String(GENAU_MS[k] / 1000).replace(".", ",")} Sekunden je Stellung` })),
+    {
+      wert: d.einstellungen.pruefzeit,
+      onChange: (k) =>
+        store.update((x) => {
+          x.einstellungen.pruefzeit = k;
+        }),
+    },
+  );
+}
+
 function render() {
   const d = store.get();
   tagessitzungGruppe(d);
+  pruefzeitGruppe(d);
   schalter("set-denkhilfe", d.einstellungen.denkhilfe);
   schalter("set-zuruecknahme", d.einstellungen.zuruecknahme);
   schalter("set-warnung", warnungStandard(d));

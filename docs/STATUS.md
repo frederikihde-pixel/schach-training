@@ -49,6 +49,21 @@ Alle Tests: `tests/run-all.sh` (Logik, Python, Browser mit 390 px und Touch-Emul
 (davon 10 Kontrast-Tests), 31 Python-Tests und 575 Browser-Prüfungen in 30 Dateien, alle bestanden.
 Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/screenshots/`).
 
+## Rückblick mit Fokus, Pull Request 17 (Teil D bis F, Branch `claude/chess-review-analysis-o5nevt` neu von `main`)
+
+### Abschnitt 4, Teil D: Zweite, genauere Prüfung (fertig, emuliert getestet)
+
+- **Ablauf, Zeiten, Messung:** `docs/ANALYSE.md` (Abschnitt "Zweite, genauere Prüfung"). Kurz: Nach dem ersten Durchlauf (0,3 s) werden nur die markierten Züge noch einmal geprüft (Stellung vor dem Zug, 1,5 s, MultiPV 3; die Folgestellung, wenn der gespielte
+  Zug nicht unter den drei besten ist), dann wird neu bewertet. Fortschritt "Prüfe N markierte Züge genauer (k von N)", gespeichert in `analyseLauf.pruef`, setzt nach App-Wechsel oder Neuladen fort.
+- **Analyseversion 2.** Fortschritt zählt nur Rückblicke der aktuellen Version und sagt, wie viele ältere nicht mitgezählt werden; die älteren bleiben gespeichert und ansehbar.
+- **Messung (ehrlich):** Beispiel mit 80 Halbzügen: 2 markierte Züge, Normal 6,0 s, keine Änderung. Zwei Partien schwächerer Stufen mit je 7 markierten Zügen: Normal 19,5 s und 21,0 s; dabei 1 Eintrag entfernt und 1 umgestuft (bessere Züge in einem Fall anders).
+  Bei Genau (3 s) 42 s. Die Fehler (150 bis 299) bleiben unsicher.
+- **Entscheidung nach Vorgabe:** Normal liegt bei Anfängerpartien bei etwa 20 Sekunden, darum ist die Prüfzeit einstellbar: Schnell 0,8 s, Normal 1,5 s (Standard), Genau 3 s (Einstellungen, `einstellungen.pruefzeit`).
+  **Speicherformat 11** mit Umstellung von 10.
+- Getestet: `tests/unit/genau.test.mjs` (5 Tests mit simulierter Engine), 2 neue Logik-Tests (Fortschritt, Format 11), `tests/e2e/zweite-pruefung.cjs` (19 Prüfungen mit echter Engine: Eintrag wird entfernt, Fortschrittstext, Neuladen mitten in der Prüfung, Analyseversion getrennt gezählt, Einstellung),
+  `tests/e2e/zweite-pruefung-messung.cjs` (Messwerkzeug, kein Test). Angepasst: Versionsnummern 11 und Analyseversion 2 in bestehenden Tests.
+- Nicht belegt: wie lange die zweite Prüfung auf dem echten Handy dauert (Handytest offen).
+
 ## Rückblick mit Fokus (Pull Request 16 = Teil A bis C; Pull Request 17 = Teil D bis F)
 
 Ziel: Der Rückblick soll helfen, aus der Partie etwas für die nächste mitzunehmen. Keine Punkte, Serien oder Abzeichen. Branch `claude/chess-review-analysis-o5nevt`.

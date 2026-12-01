@@ -39,6 +39,8 @@ export function auswertung(spielen, { stufenversion = STUFENVERSION, warnung = f
     .map((p) => ({ p, a: spielen.analysen.find((x) => x.id === p.id && (x.version ?? 1) === ANALYSE_VERSION) }))
     .filter((x) => x.a);
   out.analysiert = mitAnalyse.length;
+  // Rückblicke einer anderen Analyseversion bleiben gespeichert, zählen hier aber nicht mit (andere Prüfung, nicht vergleichbar)
+  out.aelterAnalysen = partien.filter((p) => spielen.analysen.some((x) => x.id === p.id && (x.version ?? 1) !== ANALYSE_VERSION)).length;
   out.genugAnalyse = mitAnalyse.length >= MIN_PARTIEN;
 
   // Patzer je Partie (nur analysierte), Mittel der letzten 5, chronologisch

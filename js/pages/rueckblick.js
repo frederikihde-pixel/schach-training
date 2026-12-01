@@ -96,6 +96,13 @@ function zeigeFortschritt() {
   } else {
     teile(["rb-fortschritt"]);
   }
+  if (st.zweite && st.fertig >= st.gesamt) {
+    const n = st.zweite.gesamt;
+    $("rb-fortschritt-text").textContent = `Prüfe ${n} ${n === 1 ? "markierten Zug" : "markierte Züge"} genauer (${st.zweite.fertig} von ${n})`;
+    $("rb-balken").max = Math.max(1, n);
+    $("rb-balken").value = st.zweite.fertig;
+    return;
+  }
   $("rb-fortschritt-text").textContent = `Stellung ${Math.min(st.fertig + 1, st.gesamt)} von ${st.gesamt}`;
   $("rb-balken").max = st.gesamt;
   $("rb-balken").value = st.fertig;
@@ -315,7 +322,7 @@ export function initRueckblick() {
     if (e.typ === "fertig") {
       const a = rueckblick.eintrag(aktuelleId);
       if (a) zeigeErgebnis(a);
-    } else if (e.typ === "fortschritt" || e.typ === "fehler") zeigeFortschritt();
+    } else if (e.typ === "fortschritt" || e.typ === "pruefung" || e.typ === "fehler") zeigeFortschritt();
   });
   // Nach App-Wechsel oder Neuladen: unterbrochene Analyse fortsetzen
   document.addEventListener("visibilitychange", () => {

@@ -33,7 +33,7 @@ test("Analyse läuft durch, speichert das Ergebnis und räumt den Laufstand auf"
   assert.equal(rb.starte(spiel), "gestartet");
   await rb.warteBisFertig();
   const e = rb.eintrag("g1");
-  assert.ok(e && e.version === 1 && e.farbe === "w" && e.zuege.length === 2);
+  assert.ok(e && e.version === 2 && e.farbe === "w" && e.zuege.length === 2);
   assert.equal(store.get().spielen.analyseLauf, null);
   assert.equal(engine.calls.length, 5);
   assert.ok(ereignisse.includes("fortschritt:3/5") && ereignisse.at(-1) === "fertig");

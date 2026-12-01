@@ -79,13 +79,13 @@ test("Migration 2 auf 3: schon gewählte Werte bleiben erhalten", () => {
   v2.version = 2;
   v2.einstellungen = { brettDesign: "gruen", einfuehrungGesehen: false };
   const m = migrate(structuredClone(v2), { now: t0 });
-  assert.deepEqual(m.einstellungen, { brettDesign: "gruen", einfuehrungGesehen: false, denkhilfe: true, chesscomWertung: null, zuruecknahme: false, patzerWarnung: null, pruefset: null, tagessitzung: "normal" });
+  assert.deepEqual(m.einstellungen, { brettDesign: "gruen", einfuehrungGesehen: false, denkhilfe: true, chesscomWertung: null, zuruecknahme: false, patzerWarnung: null, pruefset: null, pruefzeit: "normal", tagessitzung: "normal" });
 });
 
 test("Neue Nutzer: Design Klassisch, Einführung noch nicht gesehen", () => {
   const d = createStore({ backend: backend(), now: () => t0 }).get();
   assert.equal(d.version, SCHEMA_VERSION);
-  assert.deepEqual(d.einstellungen, { brettDesign: "klassisch", einfuehrungGesehen: false, denkhilfe: true, chesscomWertung: null, zuruecknahme: false, patzerWarnung: null, pruefset: null, tagessitzung: "normal" });
+  assert.deepEqual(d.einstellungen, { brettDesign: "klassisch", einfuehrungGesehen: false, denkhilfe: true, chesscomWertung: null, zuruecknahme: false, patzerWarnung: null, pruefset: null, pruefzeit: "normal", tagessitzung: "normal" });
 });
 
 test("Alte Sicherungsdatei (Version 2) lässt sich importieren und bekommt Dunkel", () => {
@@ -401,7 +401,7 @@ test("Umstellung 9 auf 10: Einschätzung und Vorsatz je Partie, offener Vorsatz;
   alt.spielen.partien.push({ id: "p1", modus: "partie", ausgang: "verloren", stufe: 2 });
   alt.spielen.versuche.push({ id: "v1", modus: "vorteil", ausgang: "gewonnen", stufe: 3 });
   const m = migrate(structuredClone(alt), { now: t0 });
-  assert.equal(m.version, 10);
+  assert.equal(m.version, SCHEMA_VERSION);
   assert.equal(m.spielen.vorsatz, null);
   assert.deepEqual(m.spielen.partien[0], { id: "p1", modus: "partie", ausgang: "verloren", stufe: 2, einschaetzung: null, vorsatz: null, vorsatzAus: null });
   assert.equal(m.spielen.versuche[0].einschaetzung, null);
@@ -422,4 +422,21 @@ test("Umstellung 9 auf 10: Einschätzung und Vorsatz je Partie, offener Vorsatz;
   const kaputt2 = structuredClone(m);
   kaputt2.spielen.partien[0].einschaetzung = 7;
   assert.throws(() => validate(kaputt2), DataError);
+});
+
+test("Umstellung 10 auf 11: Prüfzeit der zweiten Prüfung (Standard normal), ungültige Werte werden normal; ungültig beim Import", () => {
+  const alt = defaults(t0);
+  alt.version = 10;
+  delete alt.einstellungen.pruefzeit;
+  const m = migrate(structuredClone(alt), { now: t0 });
+  assert.equal(m.version, 11);
+  assert.equal(m.einstellungen.pruefzeit, "normal");
+  alt.einstellungen.pruefzeit = "genau";
+  assert.equal(migrate(structuredClone(alt), { now: t0 }).einstellungen.pruefzeit, "genau");
+  alt.einstellungen.pruefzeit = "quatsch";
+  assert.equal(migrate(structuredClone(alt), { now: t0 }).einstellungen.pruefzeit, "normal");
+  validate(m);
+  const kaputt = structuredClone(m);
+  kaputt.einstellungen.pruefzeit = "sehr-genau";
+  assert.throws(() => validate(kaputt), DataError);
 });

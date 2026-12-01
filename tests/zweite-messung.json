@@ -1,0 +1,182 @@
+[
+ {
+  "name": "Beispiel (Stufe 5 gegen 5, Startwert 4242)",
+  "halbzuege": 80,
+  "ersteSek": 24.4,
+  "markiert": 2,
+  "vorher": {
+   "zuege": 40,
+   "patzer": 1,
+   "fehler": 1,
+   "chancen": 0,
+   "verlustSumme": 2056
+  },
+  "zeiten": {
+   "schnell": {
+    "sek": 3.2,
+    "nachher": {
+     "zuege": 40,
+     "patzer": 1,
+     "fehler": 1,
+     "chancen": 0,
+     "verlustSumme": 1943
+    },
+    "geprueft": 2,
+    "entfernt": 0,
+    "umgestuft": 0,
+    "andererZug": 2,
+    "stellungenGesucht": 4
+   },
+   "normal": {
+    "sek": 6,
+    "nachher": {
+     "zuege": 40,
+     "patzer": 1,
+     "fehler": 1,
+     "chancen": 0,
+     "verlustSumme": 2017
+    },
+    "geprueft": 2,
+    "entfernt": 0,
+    "umgestuft": 0,
+    "andererZug": 1,
+    "stellungenGesucht": 4
+   },
+   "genau": {
+    "sek": 9,
+    "nachher": {
+     "zuege": 40,
+     "patzer": 1,
+     "fehler": 1,
+     "chancen": 0,
+     "verlustSumme": 2008
+    },
+    "geprueft": 2,
+    "entfernt": 0,
+    "umgestuft": 0,
+    "andererZug": 1,
+    "stellungenGesucht": 3
+   }
+  }
+ },
+ {
+  "name": "Stufe 2 gegen 4, Startwert 7",
+  "halbzuege": 80,
+  "ersteSek": 24.4,
+  "markiert": 7,
+  "vorher": {
+   "zuege": 40,
+   "patzer": 1,
+   "fehler": 6,
+   "chancen": 0,
+   "verlustSumme": 2918
+  },
+  "zeiten": {
+   "schnell": {
+    "sek": 10.4,
+    "nachher": {
+     "zuege": 40,
+     "patzer": 1,
+     "fehler": 5,
+     "chancen": 0,
+     "verlustSumme": 3031
+    },
+    "geprueft": 7,
+    "entfernt": 1,
+    "umgestuft": 0,
+    "andererZug": 1,
+    "stellungenGesucht": 13
+   },
+   "normal": {
+    "sek": 19.5,
+    "nachher": {
+     "zuege": 40,
+     "patzer": 0,
+     "fehler": 6,
+     "chancen": 0,
+     "verlustSumme": 3036
+    },
+    "geprueft": 7,
+    "entfernt": 1,
+    "umgestuft": 1,
+    "andererZug": 1,
+    "stellungenGesucht": 13
+   },
+   "genau": {
+    "sek": 42,
+    "nachher": {
+     "zuege": 40,
+     "patzer": 0,
+     "fehler": 5,
+     "chancen": 0,
+     "verlustSumme": 3018
+    },
+    "geprueft": 7,
+    "entfernt": 2,
+    "umgestuft": 1,
+    "andererZug": 1,
+    "stellungenGesucht": 14
+   }
+  }
+ },
+ {
+  "name": "Stufe 1 gegen 3, Startwert 99",
+  "halbzuege": 60,
+  "ersteSek": 16.6,
+  "markiert": 7,
+  "vorher": {
+   "zuege": 30,
+   "patzer": 0,
+   "fehler": 7,
+   "chancen": 0,
+   "verlustSumme": 2234
+  },
+  "zeiten": {
+   "schnell": {
+    "sek": 11.2,
+    "nachher": {
+     "zuege": 30,
+     "patzer": 1,
+     "fehler": 5,
+     "chancen": 0,
+     "verlustSumme": 2186
+    },
+    "geprueft": 7,
+    "entfernt": 1,
+    "umgestuft": 1,
+    "andererZug": 2,
+    "stellungenGesucht": 14
+   },
+   "normal": {
+    "sek": 21,
+    "nachher": {
+     "zuege": 30,
+     "patzer": 1,
+     "fehler": 5,
+     "chancen": 0,
+     "verlustSumme": 2271
+    },
+    "geprueft": 7,
+    "entfernt": 1,
+    "umgestuft": 1,
+    "andererZug": 1,
+    "stellungenGesucht": 14
+   },
+   "genau": {
+    "sek": 42,
+    "nachher": {
+     "zuege": 30,
+     "patzer": 1,
+     "fehler": 3,
+     "chancen": 0,
+     "verlustSumme": 2117
+    },
+    "geprueft": 7,
+    "entfernt": 3,
+    "umgestuft": 1,
+    "andererZug": 1,
+    "stellungenGesucht": 14
+   }
+  }
+ }
+]

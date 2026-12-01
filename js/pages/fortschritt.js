@@ -110,6 +110,11 @@ function render() {
     zeile($("fs-arten"), "Sonstige Fehler", `${fa.sonstig}${anteil(fa.sonstig, a.fehlerGesamt)}`);
   }
 
+  if (a.aelterAnalysen) {
+    const n = a.aelterAnalysen;
+    $("fs-analyse-text").textContent += ` ${n} ${n === 1 ? "Rückblick" : "Rückblicke"} mit älterer Analyseversion ${n === 1 ? "bleibt" : "bleiben"} gespeichert, ${n === 1 ? "zählt" : "zählen"} hier aber nicht mit.`;
+  }
+
   // Selbsteinschätzung
   leeren("fs-einschaetzung");
   const q = einschaetzungQuote(sp, { warnung });

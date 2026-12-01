@@ -180,4 +180,4 @@ test("analysiere: Endstellung (Matt, Remis) wird ohne Suche bewertet", async () 
   assert.deepEqual([r.ergebnisse[4].ende, r.ergebnisse[4].cp, r.ergebnisse[4].mate], [true, -1000, 0]);
 });
 
-test("Analyse-Version", () => assert.equal(ANALYSE_VERSION, 1));
+test("Analyse-Version", () => assert.equal(ANALYSE_VERSION, 2));

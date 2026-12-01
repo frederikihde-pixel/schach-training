@@ -10,10 +10,12 @@ import { Chess } from "../vendor/chess.js/chess.js";
 import { uciMove, parseUciMove, scoreToCp } from "./engine.js";
 import { gefaehrdeteFiguren, figurName, WERT } from "./material.js";
 
-export const ANALYSE_VERSION = 1;
+export const ANALYSE_VERSION = 2; // 2: zweite, genauere Prüfung der markierten Züge (docs/ANALYSE.md)
 export const CAP = 1000; // Bewertungen werden auf +/- 1000 Centipawn begrenzt (Matt zählt als 1000)
 export const SUCHZEIT_MS = 300; // je Stellung
 export const MULTIPV_SPIELER = 3;
+export const GENAU_MS = Object.freeze({ schnell: 800, normal: 1500, genau: 3000 }); // zweite Prüfung: Suchzeit je markierter Stellung
+export const GENAU_STANDARD = "normal";
 export const SCHWELLEN = Object.freeze({
   patzer: 300, // Verlust ab 300: Patzer, oder verpasste Chance (siehe klassifiziere)
   fehler: 150, // Verlust 150 bis 299: Fehler; darunter wird nichts angezeigt
@@ -103,6 +105,67 @@ export async function analysiere(eingabe, { engine, movetime = SUCHZEIT_MS, star
     if (onPosition) await onPosition(r, i + 1, gesamt);
   }
   return { fertig: true, ergebnisse: out };
+}
+
+// ---------- Zweite, genauere Prüfung ----------
+
+// Die Züge des Spielers, die der erste Durchlauf markiert hat (Patzer, Fehler, verpasste Chance): ihre Zugnummern in der Partie (ply).
+export function zuPruefen(eingabe, ergebnisse) {
+  return bewerteZuege(eingabe, ergebnisse).eintraege.map((e) => e.ply);
+}
+
+// Prüft die markierten Züge noch einmal: die Stellung vor dem Zug mit längerer Suche und MultiPV 3, und die Folgestellung,
+// wenn der gespielte Zug nicht unter den drei besten ist (dann braucht die Bewertung nach dem Zug eine eigene, genauere Suche).
+// genau: bisherige Ergebnisse { [Stellung]: ergebnis }; fertig geprüfte Züge werden übersprungen (Fortsetzen).
+// onSchritt(neu, fertig, gesamt) wird nach jedem Zug aufgerufen (dort wird gespeichert). Gibt { fertig, genau } zurück.
+export async function analysiereGenauer(eingabe, ergebnisse, { engine, plies, movetime = GENAU_MS.normal, genau = {}, onSchritt = null, abbruch = { stop: false } } = {}) {
+  const pos = stellungen(eingabe);
+  const aus = { ...genau };
+  let fertig = 0;
+  for (const ply of plies) {
+    const gespielt = eingabe.zuege[ply];
+    const bereit = aus[ply] && (aus[ply].lines.some((l) => l.u === gespielt) || aus[ply + 1] || ergebnisse[ply + 1]?.ende);
+    if (!bereit) {
+      const neu = {};
+      const such = async (i, multipv) => {
+        const antwort = await engine.search({ fen: pos[i].fen, movetime, multipv: Math.min(multipv, legaleZuege(pos[i].fen)), options: ENGINE_OPTIONEN });
+        return abbruch.stop ? null : ergebnisVonSuche(i, antwort);
+      };
+      const vor = aus[ply] || (await such(ply, MULTIPV_SPIELER));
+      if (!vor) return { fertig: false, genau: aus };
+      neu[ply] = vor;
+      if (!vor.lines.some((l) => l.u === gespielt) && !ergebnisse[ply + 1]?.ende && !aus[ply + 1]) {
+        const nach = await such(ply + 1, 1);
+        if (!nach) return { fertig: false, genau: aus };
+        neu[ply + 1] = nach;
+      }
+      Object.assign(aus, neu);
+      fertig += 1;
+      if (onSchritt) await onSchritt(neu, fertig, plies.length);
+    } else fertig += 1;
+    if (abbruch.stop) return { fertig: false, genau: aus };
+  }
+  return { fertig: true, genau: aus };
+}
+
+// Ergebnisse des ersten Durchlaufs, wo vorhanden durch die genaueren ersetzt.
+export function mischeErgebnisse(ergebnisse, genau = {}) {
+  return ergebnisse.map((r, i) => genau[i] || r);
+}
+
+// Vergleich vorher/nachher: wie viele markierte Einträge fielen weg, wurden umgestuft oder haben einen anderen besseren Zug.
+export function vergleicheZweite(vorher, nachher) {
+  const nach = new Map(nachher.map((e) => [e.ply, e]));
+  const aus = { geprueft: vorher.length, entfernt: 0, umgestuft: 0, andererZug: 0 };
+  for (const e of vorher) {
+    const n = nach.get(e.ply);
+    if (!n) aus.entfernt += 1;
+    else {
+      if (n.art !== e.art) aus.umgestuft += 1;
+      if (n.best !== e.best) aus.andererZug += 1;
+    }
+  }
+  return aus;
 }
 
 // ---------- Bewertung ----------
@@ -230,8 +293,10 @@ export const ART_TEXT = { patzer: "Patzer", fehler: "Fehler", chance: "Verpasste
 export const PHASE_TEXT = { eroeffnung: "Eröffnung", mittelspiel: "Mittelspiel", endspiel: "Endspiel" };
 
 // Für die Anzeige: Ergebnis der Analyse als gespeicherter Eintrag.
-export function analyseEintrag({ id, quelle = "partie", eingabe, ergebnisse, datum }) {
-  const b = bewerteZuege(eingabe, ergebnisse);
+// genau: Ergebnisse der zweiten Prüfung (oder null); pruefMs: wie lange sie dauerte.
+export function analyseEintrag({ id, quelle = "partie", eingabe, ergebnisse, datum, genau = null, pruefMs = null }) {
+  const erste = genau ? bewerteZuege(eingabe, ergebnisse) : null;
+  const b = genau ? bewerteZuege(eingabe, mischeErgebnisse(ergebnisse, genau)) : bewerteZuege(eingabe, ergebnisse);
   return {
     id,
     quelle,
@@ -243,5 +308,6 @@ export function analyseEintrag({ id, quelle = "partie", eingabe, ergebnisse, dat
     zuege: b.zuege,
     eintraege: b.eintraege,
     summe: b.summe,
+    zweite: genau ? { ...vergleicheZweite(erste.eintraege, b.eintraege), ms: pruefMs } : null,
   };
 }
