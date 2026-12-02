@@ -20,7 +20,7 @@ export function titelText(e) {
     const art = GRUNDMATT[e.art] ? GRUNDMATT[e.art].kurz : "Grundmatt";
     return `Grundmatt (${art}, Stellung ${(e.stellungNr ?? 0) + 1}): ${e.matt ? `Matt in ${e.mattIn} Zügen` : `kein Matt (${e.grund})`}`;
   }
-  const art = e.modus === "vorteil" ? `Vorteil (${VORTEIL_ARTEN[e.art] ? VORTEIL_ARTEN[e.art].kurz : ""}), ` : "";
+  const art = e.modus === "fortsetzung" ? "Fortsetzung ab Fehler, " : e.modus === "vorteil" ? `Vorteil (${VORTEIL_ARTEN[e.art] ? VORTEIL_ARTEN[e.art].kurz : ""}), ` : "";
   return `${art}${stufenName(e.stufe)}, ${farbName(e.farbe)}: ${AUSGANG[e.ausgang]} (${e.grund})`;
 }
 

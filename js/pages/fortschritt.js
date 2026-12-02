@@ -6,7 +6,7 @@ import { empfehlung } from "../empfehlung.js";
 import { dayKey } from "../leitner.js";
 import { eigeneZahlen } from "../eigene.js";
 import { VORTEIL_ARTEN, GRUNDMATT } from "../uebungen.js";
-import { auswertung, einschaetzungQuote, grundmattZahlen, vorteilZahlen, aeltereVersionen, aussagekraft, formatBauerneinheiten, MIN_PARTIEN, FENSTER } from "../fortschritt.js";
+import { auswertung, einschaetzungQuote, rochadeQuote, grundmattZahlen, vorteilZahlen, aeltereVersionen, aussagekraft, formatBauerneinheiten, MIN_PARTIEN, FENSTER } from "../fortschritt.js";
 
 const $ = (id) => document.getElementById(id);
 const SVG = "http://www.w3.org/2000/svg";
@@ -110,10 +110,17 @@ function render() {
     zeile($("fs-arten"), "Sonstige Fehler", `${fa.sonstig}${anteil(fa.sonstig, a.fehlerGesamt)}`);
   }
 
+  if (a.aelterAnalysen) {
+    const n = a.aelterAnalysen;
+    $("fs-analyse-text").textContent += ` ${n} ${n === 1 ? "Rückblick" : "Rückblicke"} mit älterer Analyseversion ${n === 1 ? "bleibt" : "bleiben"} gespeichert, ${n === 1 ? "zählt" : "zählen"} hier aber nicht mit.`;
+  }
+
   // Selbsteinschätzung
   leeren("fs-einschaetzung");
   const q = einschaetzungQuote(sp, { warnung });
   zeile($("fs-einschaetzung"), "Deine Einschätzung", q.genug ? `stimmte in ${q.passend} von ${q.n} Partien` : "zu wenig Daten");
+  const ro = rochadeQuote(sp, { warnung });
+  zeile($("fs-einschaetzung"), "Rochade bis Zug 10", ro.genug ? `in ${ro.rochiert} von ${ro.n} Partien (${prozent(ro.rochiert / ro.n)})` : "zu wenig Daten");
 
   // Eigene Rätsel
   const e = eigeneZahlen(d, dayKey(store.now()));

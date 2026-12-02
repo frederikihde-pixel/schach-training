@@ -1,4 +1,4 @@
-# Analyse und Rückblick (Analyseversion 1)
+# Analyse und Rückblick (Analyseversion 2)
 
 Die Analyse steht in `js/analyse.js` (Rechenlogik und Ablauf, ohne Oberfläche) und `js/rueckblick.js`
 (Steuerung: starten, speichern, fortsetzen). Sie ist von der Quelle unabhängig: Eingabe sind ein PGN oder Züge und die
@@ -19,6 +19,40 @@ Zu jedem Zug des Spielers speichert die Analyse auch `vor` und `nach`: die Bewer
 (Centipawn, wie oben gedeckelt). Daraus findet `js/fokus.js` den Wendepunkt (erster Zug, nach dem die Bewertung von besser als -50
 auf schlechter als -150 fiel). Rückblicke ohne diese Werte (früher gespeichert) fallen auf den größten Patzer zurück. Die Schwellen
 und Arten sind dadurch nicht verändert, die Analyseversion bleibt 1.
+
+## Zweite, genauere Prüfung (ab Analyseversion 2)
+
+Nach dem ersten Durchlauf werden nur die markierten Züge (Patzer, Fehler, verpasste Chance) noch einmal geprüft:
+
+- Die Stellung **vor dem Zug** mit längerer Suche (normal **1,5 Sekunden**) und **MultiPV 3**. Steht der gespielte Zug nicht unter den drei besten,
+  wird auch die **Folgestellung** genauer gesucht (1,5 Sekunden, MultiPV 1), weil die Bewertung nach dem Zug sonst aus der kurzen Suche stammt.
+- Danach rechnet dieselbe Bewertungslogik (Verlust, Art, Ursache, besserer Zug) mit den genaueren Ergebnissen neu. Was die Schwelle nicht mehr erreicht,
+  fällt weg; was anders liegt, wird umgestuft (auch nach oben). Es werden nur die schon markierten Züge genauer geprüft, nicht alle.
+- Der Fortschritt ("Prüfe 4 markierte Züge genauer (2 von 4)") steht in `spielen.analyseLauf.pruef` und wird nach jedem Zug gespeichert. Nach App-Wechsel oder
+  Neuladen geht es beim nächsten ungeprüften Zug weiter.
+- Die Dauer ist in den Einstellungen wählbar: **Schnell 0,8 s, Normal 1,5 s (Standard), Genau 3 s** je Stellung (`einstellungen.pruefzeit`).
+- Der Eintrag merkt sich in `zweite`: wie viele Züge geprüft, entfernt, umgestuft wurden, bei wie vielen der bessere Zug ein anderer ist, und die Dauer in Millisekunden.
+- **Analyseversion 2:** Die Fortschrittsstatistik zählt nur Rückblicke derselben Version. Ältere Rückblicke (Version 1) bleiben mit ihrer Version gespeichert und
+  offen ansehbar; Fortschritt sagt, wie viele nicht mitgezählt werden.
+
+### Messung (Chromium, 01.12.2026)
+
+`tests/e2e/zweite-pruefung-messung.cjs`, Rohdaten `tests/zweite-messung.json`. Erster Durchlauf wie oben (0,3 s je Stellung). "Beispiel" ist die Partie
+mit 80 Halbzügen aus der Messung oben; dazu zwei Partien schwächerer Stufen (mehr Fehler), 80 und 60 Halbzüge.
+
+| Partie | markierte Züge | Schnell 0,8 s | Normal 1,5 s | Genau 3 s |
+| --- | --- | --- | --- | --- |
+| Beispiel (Stufe 5 gegen 5, 80 Halbzüge) | 2 (1 Patzer, 1 Fehler) | 3,2 s | 6,0 s | 9,0 s |
+| Stufe 2 gegen 4 (80 Halbzüge) | 7 (1 Patzer, 6 Fehler) | 10,4 s | 19,5 s | 42 s |
+| Stufe 1 gegen 3 (60 Halbzüge) | 7 (7 Fehler) | 11,2 s | 21,0 s | 42 s |
+
+Änderungen bei Normal (1,5 s): Beispiel keine; Stufe 2 gegen 4: 1 Eintrag entfernt, 1 Patzer zum Fehler umgestuft (Patzer 1 auf 0, Fehler 6 auf 6); Stufe 1 gegen 3: 1 Eintrag
+entfernt, 1 Fehler zum Patzer hochgestuft (Patzer 0 auf 1, Fehler 7 auf 5). In jedem Beispiel hat bei einem Eintrag der bessere Zug gewechselt. Bei Genau (3 s) fielen in den beiden
+schwächeren Partien 2 und 3 Einträge weg. Das heißt: **Die Fehler (150 bis 299) sind weiter unsicher** (die Zahl hängt von der Suchzeit ab, wie schon im ersten Durchlauf), die
+Patzer ändern sich seltener.
+
+Dauer: Bei typischen Partien eines Anfängers (viele Fehler, rund 7 markierte Züge) liegt Normal bei etwa 20 Sekunden auf dem PC, also an der Grenze. Auf dem Handy ist die Suchzeit gleich
+lang (die Engine sucht dann nur weniger tief), dazu kommt etwas Verwaltung. Darum ist die Zeit einstellbar (Standard Normal).
 
 ## Bewertung und Schwellen
 

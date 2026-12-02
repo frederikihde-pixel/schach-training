@@ -8,7 +8,7 @@ const t0 = new Date("2026-11-19T10:00:00Z");
 let n = 0;
 const partie = (o = {}) => ({ id: "p" + ++n, datum: new Date(t0.getTime() + n * 60000).toISOString(), modus: "partie", farbe: "w", stufe: 2, stufenversion: 2, ausgang: "verloren", warnung: false, ...o });
 const analyse = (id, patzer, o = {}) => ({
-  id, version: 1, summe: { zuege: 30, patzer, fehler: 0, chancen: 0, verlustSumme: patzer * 600 + 300, ...(o.summe || {}) },
+  id, version: 2, summe: { zuege: 30, patzer, fehler: 0, chancen: 0, verlustSumme: patzer * 600 + 300, ...(o.summe || {}) },
   eintraege: o.eintraege || Array.from({ length: patzer }, () => ({ art: "patzer", ursache: "figur", phase: "mittelspiel" })),
 });
 const spielen = (partien, analysen = [], versuche = []) => ({ ...defaults(t0).spielen, partien, analysen, versuche });
@@ -110,4 +110,17 @@ test("Vorteil verwerten: Quote gewonnen, getrennt von normalen Partien", () => {
 test("Kleinigkeiten: Bilanz und Bauerneinheiten", () => {
   assert.deepEqual(bilanz([{ ausgang: "gewonnen" }, { ausgang: "remis" }]), { n: 2, gewonnen: 1, remis: 1, verloren: 0 });
   assert.equal(formatBauerneinheiten(85), "0,9");
+});
+
+test("Rückblicke einer älteren Analyseversion zählen nicht, bleiben aber gespeichert und werden gemeldet", () => {
+  const ps = [...Array(6)].map(() => partie());
+  const s = spielen(ps, ps.map((p, i) => analyse(p.id, 1, {})));
+  assert.equal(auswertung(s, { stufenversion: 2 }).analysiert, 6);
+  assert.equal(auswertung(s, { stufenversion: 2 }).aelterAnalysen, 0);
+  s.analysen[0].version = 1;
+  s.analysen[1].version = 1;
+  const a = auswertung(s, { stufenversion: 2 });
+  assert.equal(a.analysiert, 4);
+  assert.equal(a.aelterAnalysen, 2);
+  assert.equal(s.analysen.length, 6);
 });

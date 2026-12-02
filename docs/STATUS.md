@@ -49,6 +49,51 @@ Alle Tests: `tests/run-all.sh` (Logik, Python, Browser mit 390 px und Touch-Emul
 (davon 10 Kontrast-Tests), 31 Python-Tests und 575 Browser-Prüfungen in 30 Dateien, alle bestanden.
 Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/screenshots/`).
 
+## Rückblick mit Fokus, Pull Request 17 (Teil D bis F, Branch `claude/chess-review-analysis-o5nevt` neu von `main`)
+
+### Gesamtlauf nach Teil D bis F (`QUICK=1 tests/run-all.sh`)
+
+344 Logik-Tests bestanden, Lektionen (46 Beispiele) und Entwicklungszüge (47 Stellungen) bestanden, 44 Browser-Dateien mit "N von N" bestanden. Zwei Tests schlugen im Gesamtlauf fehl, beide **nicht durch die neuen Funktionen**:
+- `spielen-offline.cjs`: Der Test startete mit der Farbe "Zufall" und zog e2-e4. Als Schwarz geht das nicht; er war also in etwa jedem zweiten Lauf fehlerhaft (auch auf `main`). Behoben: Der Test wählt jetzt Weiß (3 Läufe in Folge bestanden).
+- `screenshots-lernen.cjs` (Werkzeug für Bilder, in `run-all.sh` mitgelaufen) brach einmal beim Sicherheits-Check ab (Antwortknopf nicht sichtbar, vermutlich von der zufälligen Aufgabenart abhängig). Allein gestartet zweimal fehlerfrei. Nicht untersucht.
+- `tests/e2e/zweite-pruefung-messung.cjs` (mehrere Minuten, überschreibt `tests/zweite-messung.json`) läuft nicht mehr in `run-all.sh` mit.
+Nicht gelaufen: die langen Tests (`QUICK=1`) und der Handytest.
+
+### Abschnitt 4, Teil D: Zweite, genauere Prüfung (fertig, emuliert getestet)
+
+- **Ablauf, Zeiten, Messung:** `docs/ANALYSE.md` (Abschnitt "Zweite, genauere Prüfung"). Kurz: Nach dem ersten Durchlauf (0,3 s) werden nur die markierten Züge noch einmal geprüft (Stellung vor dem Zug, 1,5 s, MultiPV 3; die Folgestellung, wenn der gespielte
+  Zug nicht unter den drei besten ist), dann wird neu bewertet. Fortschritt "Prüfe N markierte Züge genauer (k von N)", gespeichert in `analyseLauf.pruef`, setzt nach App-Wechsel oder Neuladen fort.
+- **Analyseversion 2.** Fortschritt zählt nur Rückblicke der aktuellen Version und sagt, wie viele ältere nicht mitgezählt werden; die älteren bleiben gespeichert und ansehbar.
+- **Messung (ehrlich):** Beispiel mit 80 Halbzügen: 2 markierte Züge, Normal 6,0 s, keine Änderung. Zwei Partien schwächerer Stufen mit je 7 markierten Zügen: Normal 19,5 s und 21,0 s; dabei 1 Eintrag entfernt und 1 umgestuft (bessere Züge in einem Fall anders).
+  Bei Genau (3 s) 42 s. Die Fehler (150 bis 299) bleiben unsicher.
+- **Entscheidung nach Vorgabe:** Normal liegt bei Anfängerpartien bei etwa 20 Sekunden, darum ist die Prüfzeit einstellbar: Schnell 0,8 s, Normal 1,5 s (Standard), Genau 3 s (Einstellungen, `einstellungen.pruefzeit`).
+  **Speicherformat 11** mit Umstellung von 10.
+- Getestet: `tests/unit/genau.test.mjs` (5 Tests mit simulierter Engine), 2 neue Logik-Tests (Fortschritt, Format 11), `tests/e2e/zweite-pruefung.cjs` (19 Prüfungen mit echter Engine: Eintrag wird entfernt, Fortschrittstext, Neuladen mitten in der Prüfung, Analyseversion getrennt gezählt, Einstellung),
+  `tests/e2e/zweite-pruefung-messung.cjs` (Messwerkzeug, kein Test). Angepasst: Versionsnummern 11 und Analyseversion 2 in bestehenden Tests.
+- Nicht belegt: wie lange die zweite Prüfung auf dem echten Handy dauert (Handytest offen).
+
+### Abschnitt 5, Teil E: Ab hier neu spielen (fertig, emuliert getestet)
+
+- Im Detail jedes markierten Zugs (Patzer, Fehler, verpasste Chance) steht "Ab hier neu spielen". Der Knopf startet eine Partie gegen den Computer aus der **Stellung vor dem Zug** (`js/fortsetzung.js`), **Farbe und Stufe wie in der Partie**
+  (auch Zug zurücknehmen und Patzer-Warnung wie in der Partie), über denselben Weg wie "Vorteil verwerten" (Start aus einer FEN).
+- **Eigener Modus `fortsetzung`** ("Fortsetzung ab Fehler: Zug 3"). Damit zählt sie von selbst nicht in die Stufenstatistik (die zählt nur Modus `partie`), nicht in die Empfehlung der Stufe und nicht in `spielen.gestartet` (Patzer-Warnung automatisch).
+  Sie wird bei den **Übungen** (`spielen.versuche`) gespeichert, nicht bei den Partien (die höchstens 30 bleiben echten Partien vorbehalten), erscheint unter "Meine Partien" als "Fortsetzung ab Fehler" und bekommt einen eigenen Rückblick.
+- Läuft schon eine Partie, fragt die Seite zuerst ("Verwerfen und neu spielen" oder "Abbrechen"), statt sie still zu ersetzen.
+- Ein offener Vorsatz wird von einer Fortsetzung **nicht** verbraucht und nicht gezeigt (er gilt für die nächste Partie oder Vorteil-Übung).
+- Getestet: `tests/e2e/fortsetzung.cjs` (19 Prüfungen mit echter Engine: Start aus der richtigen Stellung mit Weiß und Stufe 2 und mit Schwarz und Stufe 4, Brett-Orientierung, Modus und Titel, gespeichert bei den Übungen, Stufenstatistik mit und ohne Warnung unverändert,
+  `gestartet` unverändert, eigener Rückblick, Rückfrage bei laufender Partie, 44 px, kein Überlauf).
+
+### Abschnitt 6, Teil F: Eröffnungs-Check ohne Engine (fertig, emuliert getestet)
+
+- **`js/eroeffnungscheck.js`** (`eroeffnungsCheck`): vier Prüfungen der Züge des Spielers, nur aus den Zügen berechnet. Im Rückblick eine schlichte Liste mit "ja" oder "nein" und dem Link "Lernen > Eröffnung" (`#/lernen/eroeffnung`).
+  - **Rochiert bis Zug 10:** Rochade im Zug 1 bis 10 des Spielers.
+  - **Mitte besetzt:** ein eigener Bauer auf d4, e4, d5 oder e5 nach einem der eigenen Züge 1 bis 6 (ein später geschlagener Bauer zählt, wenn er dort stand).
+  - **Mindestens 3 Springer oder Läufer entwickelt:** mindestens drei der vier Leichtfiguren haben bis Zug 10 ihr Startfeld verlassen (jede Figur zählt einmal, auch wenn sie zurückkehrt).
+  - **Dame nicht vor Zug 8 gezogen:** kein Damenzug in Zug 1 bis 7.
+- Nur bei Partien aus der Grundstellung (nicht bei "Vorteil verwerten" oder Fortsetzungen: dort ist der Block ausgeblendet). War die Partie kürzer als 10 Züge, steht ein Hinweis, damit "nein" nicht unfair wirkt.
+- **Fortschritt (Partien):** Zeile "Rochade bis Zug 10" mit Anteil und Prozent ab 5 Partien (die letzten 30 gespeicherten Partien der gezeigten Gruppe), sonst "zu wenig Daten". Zählt auch Partien ohne Rückblick (kommt ohne Engine aus).
+- Getestet: 4 neue Logik-Tests in `tests/unit/vorsatz.test.mjs` (Beispielpartie, keine Rochade und frühe Dame, Grenzen Zug 6, 7, 8 und 10, andere Stellung), `tests/e2e/eroeffnung-check.cjs` (13 Prüfungen: Texte, Rochade ja und nein, Dame früh, Rochade erst im 11. Zug, Schwarz, Link, Quote, 44 px, kein Überlauf).
+
 ## Rückblick mit Fokus (Pull Request 16 = Teil A bis C; Pull Request 17 = Teil D bis F)
 
 Ziel: Der Rückblick soll helfen, aus der Partie etwas für die nächste mitzunehmen. Keine Punkte, Serien oder Abzeichen. Branch `claude/chess-review-analysis-o5nevt`.

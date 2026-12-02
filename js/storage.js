@@ -6,7 +6,7 @@ import { PRUEFSET_IDS, DEFAULT_PRUEFSET } from "./pruefsets.js";
 
 export const APP_ID = "schach-training";
 export const STORAGE_KEY = "schach-training";
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 export const EXPORT_REMINDER_DAYS = 14;
 
 // Begrenzungen, damit die Daten klein bleiben (localStorage hat etwa 5 MB).
@@ -24,6 +24,7 @@ export const LERNEN_CAPS = { uebung: 10, sicherheit: 20 };
 // Tagessitzung: die letzten 10 Schwäche-Themen (für das Wechseln) und die letzten 60 erledigten Tage.
 export const TAGES_CAPS = { schwaeche: 10, erledigt: 60 };
 export const TAGES_GROESSEN = ["kurz", "normal", "lang"];
+export const PRUEFZEITEN = ["schnell", "normal", "genau"]; // Suchzeit der zweiten Prüfung im Rückblick (0,8 s, 1,5 s, 3 s je markierter Stellung)
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -41,6 +42,7 @@ export function defaults(now = new Date()) {
       zuruecknahme: false, // Standard für "Zug zurücknehmen erlauben" bei neuen Partien
       patzerWarnung: null, // Standard der Patzer-Warnung: null = automatisch (an für die ersten 3 Partien), sonst true/false
       pruefset: null, // Prüfset der Standortbestimmung: null = automatisch (nach Taktikstärke), sonst "einsteiger" oder "fortgeschritten"
+      pruefzeit: "normal", // zweite Prüfung im Rückblick: "schnell" (0,8 s), "normal" (1,5 s) oder "genau" (3 s) je markierter Stellung
       tagessitzung: "normal", // Länge der Tagessitzung: "kurz" (6 Rätsel), "normal" (10) oder "lang" (15)
     },
     spielen: {
@@ -206,6 +208,11 @@ export const MIGRATIONS = {
       spielen: { ...sp, partien: ergaenze(sp.partien), versuche: ergaenze(sp.versuche), vorsatz: sp.vorsatz ?? null },
     };
   },
+  // Version 11: Einstellung "Prüfzeit" der zweiten, genaueren Prüfung im Rückblick (Analyseversion 2).
+  10(data) {
+    const e = data.einstellungen || {};
+    return { ...data, version: 11, einstellungen: { ...e, pruefzeit: PRUEFZEITEN.includes(e.pruefzeit) ? e.pruefzeit : "normal" } };
+  },
 };
 
 export class DataError extends Error {}
@@ -254,6 +261,7 @@ export function validate(data) {
   if (typeof ein.zuruecknahme !== "boolean") fail('Die Einstellung "Zug zurücknehmen" ist ungültig.');
   if (ein.patzerWarnung !== null && typeof ein.patzerWarnung !== "boolean") fail('Die Einstellung "Patzer-Warnung" ist ungültig.');
   if (ein.pruefset !== null && !PRUEFSET_IDS.includes(ein.pruefset)) fail('Die Einstellung "Prüfset" ist ungültig.');
+  if (!PRUEFZEITEN.includes(ein.pruefzeit)) fail('Die Einstellung "Prüfzeit" ist ungültig.');
   if (!TAGES_GROESSEN.includes(ein.tagessitzung)) fail('Die Einstellung "Tagessitzung" ist ungültig.');
   const ts = data.tagessitzung;
   if (!ts || typeof ts !== "object") fail('In der Datei fehlen die Daten der Tagessitzung ("tagessitzung").');

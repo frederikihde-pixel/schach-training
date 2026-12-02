@@ -74,7 +74,7 @@ function stufenOptionen(empfohlen) {
 }
 
 function aktivText(a) {
-  const modus = { partie: "Partie", vorteil: "Vorteil verwerten", grundmatt: "Grundmatt" }[a.modus] || "Partie";
+  const modus = { partie: "Partie", vorteil: "Vorteil verwerten", grundmatt: "Grundmatt", fortsetzung: "Fortsetzung ab Fehler" }[a.modus] || "Partie";
   return `Es läuft eine Übung: ${modus}, du spielst ${farbName(a.farbe)}, ${a.zuege.length} Halbzüge gespielt.`;
 }
 
@@ -300,8 +300,8 @@ function ladeLauf() {
     }
     sitz = { aktiv, chess, token: Math.random(), denkt: false, pruefen: false, fehler: false, wartetWarnung: false };
   }
-  const modus = { partie: "Partie", vorteil: "Vorteil verwerten", grundmatt: "Grundmatt" }[aktiv.modus];
-  $("sp-lauf-titel").textContent = aktiv.modus === "vorteil" ? `${modus}: ${VORTEIL_ARTEN[aktiv.art].kurz}` : modus;
+  const modus = { partie: "Partie", vorteil: "Vorteil verwerten", grundmatt: "Grundmatt", fortsetzung: "Fortsetzung ab Fehler" }[aktiv.modus];
+  $("sp-lauf-titel").textContent = aktiv.modus === "vorteil" ? `${modus}: ${VORTEIL_ARTEN[aktiv.art].kurz}` : aktiv.modus === "fortsetzung" && aktiv.fortsetzung ? `${modus}: Zug ${aktiv.fortsetzung.nr}` : modus;
   $("sp-lauf-stufe").textContent = aktiv.modus === "grundmatt" ? `Referenz: ${GRUNDMATT[aktiv.art].referenz} Züge` : stufenName(aktiv.stufe);
   $("sp-aufgeben-text").textContent = aktiv.modus === "grundmatt" ? "Wirklich aufgeben? Der Versuch zählt dann als Misserfolg." : "Wirklich aufgeben? Die Partie zählt dann als verloren.";
   const vs = aktiv.vorsatzAus && SAETZE[aktiv.vorsatzAus.satz];
@@ -567,7 +567,7 @@ function zeigeEnde() {
   fact(dl, "Stufe", grundmatt ? "8 (Verteidigung)" : stufenName(e.stufe));
   fact(dl, "Meine Züge", String(e.zuege));
   if (grundmatt) fact(dl, "Referenz", `höchstens ${GRUNDMATT[e.art].referenz} Züge bis zum Matt`);
-  if (e.modus === "partie" || e.modus === "vorteil") fact(dl, "Patzer-Warnung", e.warnung ? `an (${e.warnungen}x angezeigt, ${e.trotzdem}x Trotzdem)` : "aus");
+  if (e.modus === "partie" || e.modus === "vorteil" || e.modus === "fortsetzung") fact(dl, "Patzer-Warnung", e.warnung ? `an (${e.warnungen}x angezeigt, ${e.trotzdem}x Trotzdem)` : "aus");
   $("sp-ende-ansehen").onclick = (ev) => {
     ev.preventDefault();
     try {
@@ -589,8 +589,8 @@ function zeigeEnde() {
   rb.hidden = grundmatt;
   $("sp-ende-rueckblick-link").setAttribute("href", `#/spielen/rueckblick/${e.id}`);
   const neu = $("sp-ende-neu");
-  neu.textContent = { partie: "Neue Partie", vorteil: "Neue Übung", grundmatt: "Nächste Übung" }[e.modus];
-  neu.setAttribute("href", { partie: "#/spielen/partie", vorteil: "#/spielen/vorteil", grundmatt: "#/lernen/endspiel/grundmatt" }[e.modus]);
+  neu.textContent = { partie: "Neue Partie", vorteil: "Neue Übung", grundmatt: "Nächste Übung", fortsetzung: "Neue Partie" }[e.modus];
+  neu.setAttribute("href", { partie: "#/spielen/partie", vorteil: "#/spielen/vorteil", grundmatt: "#/lernen/endspiel/grundmatt", fortsetzung: "#/spielen/partie" }[e.modus]);
   meldung("sp-ende-meldung", "");
 }
 

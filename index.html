@@ -453,6 +453,12 @@
               <p id="rb-leer" class="muted" hidden></p>
               <ul id="rb-liste" class="game-list"></ul>
               <div class="stack"><button id="rb-btn-mehr" type="button" class="btn-quiet" aria-expanded="false" hidden></button></div>
+              <div id="rb-check" class="block" hidden>
+                <p class="strength">Eröffnungs-Check</p>
+                <dl id="rb-check-liste" class="facts"></dl>
+                <p id="rb-check-kurz" class="muted" hidden>Die Partie war kürzer als 10 Züge.</p>
+                <div class="stack"><a id="rb-check-link" class="btn-link-quiet" href="#/lernen/eroeffnung">Lernen &gt; Eröffnung</a></div>
+              </div>
               <div id="rb-vorsatz" class="block">
                 <p class="strength">Dein Vorsatz für die nächste Partie</p>
                 <div id="rb-vorsatz-liste" class="stack" role="group" aria-label="Vorsatz wählen"></div>
@@ -488,6 +494,18 @@
               </div>
               <div class="stack">
                 <button id="rb-btn-raetsel" type="button">Als Rätsel üben</button>
+                <button id="rb-btn-neu" type="button">Ab hier neu spielen</button>
+              </div>
+              <p class="muted">
+                "Ab hier neu spielen" startet eine neue Partie aus der Stellung vor diesem Zug, mit deiner Farbe und derselben Stufe.
+                Sie zählt nicht in die normale Statistik.
+              </p>
+              <div id="rb-neu-frage" class="confirm" hidden>
+                <p>Es läuft noch eine Partie oder Übung. Sie wird verworfen, wenn du hier neu startest.</p>
+                <div class="stack">
+                  <button id="rb-neu-ja" type="button">Verwerfen und neu spielen</button>
+                  <button id="rb-neu-nein" type="button" class="btn-quiet">Abbrechen</button>
+                </div>
               </div>
               <div class="controls sp-controls">
                 <button id="rb-btn-zurueck-stelle" type="button">Vorige Stelle</button>
@@ -819,6 +837,11 @@
             <div class="field">
               <span class="field-label" id="set-tagessitzung-label">Länge der Tagessitzung</span>
               <div id="set-tagessitzung" class="choice-group row" role="group" aria-labelledby="set-tagessitzung-label"></div>
+            </div>
+            <div class="field">
+              <span class="field-label" id="set-pruefzeit-label">Prüfzeit der genaueren Analyse (Rückblick)</span>
+              <div id="set-pruefzeit" class="choice-group row" role="group" aria-labelledby="set-pruefzeit-label"></div>
+              <p class="muted">Die markierten Züge werden zusätzlich genauer geprüft. Genauer dauert länger.</p>
             </div>
             <div class="field">
               <label for="set-wertung">Meine Chess.com-Wertung (freiwillig, bleibt nur auf diesem Gerät)</label>

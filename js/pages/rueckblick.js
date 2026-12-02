@@ -13,6 +13,8 @@ import { stufenName } from "../stufen.js";
 import { farbName } from "../partie.js";
 import { datumText } from "./partien-liste.js";
 import { startEigenesRaetsel } from "./taktik.js";
+import { fortsetzungAktiv, starteFortsetzung } from "../fortsetzung.js";
+import { eroeffnungsCheck } from "../eroeffnungscheck.js";
 import { mitSitzungsFrage } from "../ui/sitzung-frage.js";
 import { ANTWORTEN, SICHTBAR, musterText, reihenfolge, setzeEinschaetzung, vergleichText, wendepunkt, zaehleUrsachen } from "../fokus.js";
 
@@ -24,6 +26,7 @@ let index = 0; // Eintrag in der Detailansicht
 let nachZug = false;
 let ordnung = []; // Indizes der Einträge in der angezeigten Reihenfolge (Patzer, verpasste Chance, Fehler)
 let wende = null;
+let vorFenAktuell = null; // Stellung vor dem Zug des gerade gezeigten Eintrags
 let gewaehlt = null; // im Rückblick ausgewählter Vorsatz (noch nicht übernommen)
 
 function spiel(id) {
@@ -96,6 +99,13 @@ function zeigeFortschritt() {
   } else {
     teile(["rb-fortschritt"]);
   }
+  if (st.zweite && st.fertig >= st.gesamt) {
+    const n = st.zweite.gesamt;
+    $("rb-fortschritt-text").textContent = `Prüfe ${n} ${n === 1 ? "markierten Zug" : "markierte Züge"} genauer (${st.zweite.fertig} von ${n})`;
+    $("rb-balken").max = Math.max(1, n);
+    $("rb-balken").value = st.zweite.fertig;
+    return;
+  }
   $("rb-fortschritt-text").textContent = `Stellung ${Math.min(st.fertig + 1, st.gesamt)} von ${st.gesamt}`;
   $("rb-balken").max = st.gesamt;
   $("rb-balken").value = st.fertig;
@@ -142,11 +152,30 @@ function zeigeErgebnis(a) {
   const vz = p ? vorsatzZeile(p.vorsatzAus || null, a) : null;
   $("rb-vorsatz-zeile").hidden = !vz;
   $("rb-vorsatz-zeile").textContent = vz || "";
+  zeigeCheck(a);
   zeigeVorsatz(a, p);
   const mehr = $("rb-btn-mehr");
   mehr.hidden = ordnung.length <= SICHTBAR;
   mehr.setAttribute("aria-expanded", "false");
   mehr.textContent = `Weitere ${ordnung.length - SICHTBAR} anzeigen`;
+}
+
+// Eröffnungs-Check: vier Prüfungen der ersten Züge, aus den Zügen berechnet (ohne Engine). Nur bei Partien aus der Grundstellung.
+function zeigeCheck(a) {
+  const c = eroeffnungsCheck(a.startFen, a.zuegeUci, a.farbe);
+  $("rb-check").hidden = !c.anwendbar;
+  const dl = $("rb-check-liste");
+  dl.innerHTML = "";
+  for (const p of c.punkte) {
+    const row = document.createElement("div");
+    const dt = document.createElement("dt");
+    dt.textContent = p.text;
+    const dd = document.createElement("dd");
+    dd.textContent = p.ja ? "ja" : "nein";
+    row.append(dt, dd);
+    dl.appendChild(row);
+  }
+  $("rb-check-kurz").hidden = !c.kurz;
 }
 
 // Auswahl des Vorsatzes: vorausgewählt ist der Vorschlag zur häufigsten Ursache (oder der schon übernommene Vorsatz).
@@ -229,6 +258,7 @@ function zeichneDetail() {
   const c = new Chess(a.startFen);
   for (const u of a.zuegeUci.slice(0, e.ply)) c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
   const vorFen = c.fen();
+  vorFenAktuell = vorFen;
   c.move({ from: e.uci.slice(0, 2), to: e.uci.slice(2, 4), promotion: e.uci[4] });
   const nachFen = c.fen();
   const fen = nachZug ? nachFen : vorFen;
@@ -260,6 +290,7 @@ function zeichneDetail() {
   $("rb-btn-zurueck-stelle").disabled = pos <= 0;
   $("rb-btn-weiter-stelle").disabled = pos < 0 || pos >= ordnung.length - 1;
   $("rb-meldung").textContent = "";
+  $("rb-neu-frage").hidden = true;
 }
 
 function alsRaetsel() {
@@ -276,6 +307,24 @@ function alsRaetsel() {
     if (!p) return meldung("Für diese Stelle gibt es kein eindeutiges Rätsel: Mehrere Züge sind etwa gleich gut, oder es gab keinen Zug des Gegners davor.");
     startEigenesRaetsel(p);
   });
+}
+
+// "Ab hier neu spielen": neue Partie gegen den Computer aus der Stellung vor diesem Zug (Farbe und Stufe wie in der Partie).
+function neuSpielen(ersetzen = false) {
+  const a = rueckblick.eintrag(aktuelleId);
+  const p = spiel(aktuelleId);
+  const e = a && a.eintraege[index];
+  if (!a || !p || !e || !vorFenAktuell) return;
+  const aktiv = fortsetzungAktiv({ partie: p, analyse: a, eintrag: e, vorFen: vorFenAktuell, now: store.now() });
+  let ok = false;
+  store.update((d) => {
+    ok = starteFortsetzung(d, aktiv, { ersetzen });
+  });
+  if (!ok) {
+    $("rb-neu-frage").hidden = false;
+    return;
+  }
+  location.hash = "#/spielen/lauf";
 }
 
 // ---------- Ereignisse ----------
@@ -302,6 +351,11 @@ export function initRueckblick() {
     if (a) zeigeErgebnis(a);
   });
   $("rb-btn-raetsel").addEventListener("click", alsRaetsel);
+  $("rb-btn-neu").addEventListener("click", () => neuSpielen(false));
+  $("rb-neu-ja").addEventListener("click", () => neuSpielen(true));
+  $("rb-neu-nein").addEventListener("click", () => {
+    $("rb-neu-frage").hidden = true;
+  });
   $("rb-btn-abbrechen").addEventListener("click", () => {
     rueckblick.abbrechen();
     location.hash = "#/fortschritt";
@@ -315,7 +369,7 @@ export function initRueckblick() {
     if (e.typ === "fertig") {
       const a = rueckblick.eintrag(aktuelleId);
       if (a) zeigeErgebnis(a);
-    } else if (e.typ === "fortschritt" || e.typ === "fehler") zeigeFortschritt();
+    } else if (e.typ === "fortschritt" || e.typ === "pruefung" || e.typ === "fehler") zeigeFortschritt();
   });
   // Nach App-Wechsel oder Neuladen: unterbrochene Analyse fortsetzen
   document.addEventListener("visibilitychange", () => {

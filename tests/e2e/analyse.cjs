@@ -26,7 +26,7 @@ const ZUEGE = ["e2e4", "e7e5", "d1h5", "b8c6", "h5e5", "c6e5", "g1f3", "e5f3", "
   const e = res.e;
   const patzer = e.eintraege.find((x) => x.ply === 4);
   console.log(JSON.stringify({ sek: res.sek, summe: e.summe, patzer: patzer && { art: patzer.art, verlust: patzer.verlust, text: patzer.text, best: patzer.bestSan, nr: patzer.nr, phase: patzer.phase } }));
-  r.check("Analyse läuft durch und speichert ein Ergebnis", !!e && e.zuege.length === 5 && e.version === 1);
+  r.check("Analyse läuft durch und speichert ein Ergebnis", !!e && e.zuege.length === 5 && e.version === 2);
   r.check("Die eingestellte Dame (3. Zug, Dxe5+) wird gefunden", !!patzer && patzer.san === "Dxe5+", patzer && patzer.san);
   r.check("Sie wird als Patzer eingestuft (Verlust mindestens 300)", patzer && patzer.art === "patzer" && patzer.verlust >= 300, patzer && `${patzer.art} ${patzer.verlust}`);
   r.check("Erklärung: Dame auf e5 war danach ungedeckt", patzer && /^Die Dame auf e5 war danach ungedeckt und konnte geschlagen werden\.$/.test(patzer.text), patzer && patzer.text);
