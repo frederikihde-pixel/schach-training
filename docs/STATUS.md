@@ -81,6 +81,11 @@ Anlass: Ein Nutzer hielt en passant für einen Fehler im Spiel. Die Regel war im
 - Tagessitzung: Die Lektion ist ein Schritt im Lernpfad und wird wie jede andere Lektion vorgeschlagen und als gesehen gezählt (`tests/e2e/spezialzuege.cjs`, 45 Prüfungen: alle Aufgaben, falscher und richtiger Zug, Zielfelder, Lernstand, kein Überlauf, Tippflächen 44 px).
   Neue Logik-Tests in `tests/unit/lektionen-pruefung.test.mjs` (Behauptungen richtig und falsch, Ausnahme der Bildschirmzahl).
 
+### Gesamtlauf Teil 1 (`QUICK=1 tests/run-all.sh`)
+
+361 Logik-Tests bestanden, Lektionen (18 Lektionen, 53 Beispiele) bestanden, alle Browser-Dateien bestanden. Ein Test schlug zuerst fehl (`heute.cjs`: der Beispielstand "alles gelernt" kannte die neue Lektion nicht);
+Testdaten ergänzt, danach 33 von 33. Nicht gelaufen: die langen Tests und der Handytest.
+
 ## Rückblick mit Fokus, Pull Request 17 (Teil D bis F, Branch `claude/chess-review-analysis-o5nevt` neu von `main`)
 
 ### Gesamtlauf nach Teil D bis F (`QUICK=1 tests/run-all.sh`)
