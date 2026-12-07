@@ -1,7 +1,7 @@
 // Prüft: kein seitliches Überlaufen (scrollWidth == Fensterbreite) auf allen Seiten.
 const { startServer, launch, newPage, reporter } = require("./lib.cjs");
 
-const ROUTES = (process.env.ROUTES || "#/brett,#/heute/erledigt,#/lernen,#/taktik/statistik,#/lernen/themen,#/spielen,#/spielen/liste,#/spielen/fortschritt,#/spielen/partie,#/lernen/endspiel/grundmatt,#/spielen/vorteil,#/mehr,#/mehr/darstellung,#/mehr/einstellungen,#/mehr/daten,#/mehr/info").split(",");
+const ROUTES = (process.env.ROUTES || "#/brett,#/heute/erledigt,#/lernen,#/taktik/statistik,#/lernen/themen,#/spielen,#/spielen/liste,#/fortschritt,#/fortschritt/arbeiten,#/spielen/fortschritt,#/spielen/partie,#/lernen/endspiel/grundmatt,#/spielen/vorteil,#/mehr,#/mehr/darstellung,#/mehr/einstellungen,#/mehr/daten,#/mehr/info").split(",");
 
 (async () => {
   const r = reporter("Seitenüberlauf");
