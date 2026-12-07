@@ -63,8 +63,6 @@ const { startServer, launch, newPage, reporter, oeffneAlle } = require("./lib.cj
   await page.waitForSelector("#page-fortschritt:not([hidden])");
   await oeffneAlle(page);
   r.check("Nur die 8 Partien ohne Warnung der aktuellen Version zählen", /Partien ohne Patzer-Warnung: 8 \(noch wenig Daten\)/.test(await text("#fs-anzahl")), await text("#fs-anzahl"));
-  const stufen = (await text("#fs-stufen")).replace(/\s+/g, " ");
-  r.check("Ergebnisse je Stufe (gewonnen, remis, verloren)", /Stufe 2 \(Anfänger\) \(5 Partien\)\s*2 gewonnen, 1 remis, 2 verloren/.test(stufen) && /Stufe 3 \(Anfänger\) \(3 Partien\)\s*3 gewonnen, 0 remis, 0 verloren/.test(stufen), stufen);
   r.check("Die Partien der früheren Stufenversion sind nicht eingerechnet, aber getrennt gezählt", !(await page.isHidden("#fs-aeltere")) && /Stufenversion 0\s*2 Partien, 0 Übungen: 1 gewonnen, 0 remis, 1 verloren/.test((await text("#fs-aeltere-zahlen")).replace(/\s+/g, " ")), (await text("#fs-aeltere-zahlen")).replace(/\s+/g, " "));
   r.check("Die aktuelle Stufenversion wird genannt", /Stufenversion \(2\)/.test(await text("#fs-version")));
   const emp = await text("#fs-empfehlung-text");
@@ -73,10 +71,6 @@ const { startServer, launch, newPage, reporter, oeffneAlle } = require("./lib.cj
   const zahlen = (await text("#fs-zahlen")).replace(/\s+/g, " ");
   // Patzer je Partie 3,2,1,0,2,1 -> Mittel der letzten 5 (2,1,0,2,1... Fenster ab Partie 5 und 6): (3+2+1+0+2)/5 = 1,6 und (2+1+0+2+1)/5 = 1,2
   r.check("Patzer pro Partie, Mittel der letzten 5: 1,2; Verlust pro Zug 0,8 Bauerneinheiten", /Patzer pro Partie \(Mittel der letzten 5\) 1,2/.test(zahlen) && /Durchschnittlicher Verlust pro Zug 0,8 Bauerneinheiten/.test(zahlen), zahlen);
-  const phasen = (await text("#fs-phasen")).replace(/\s+/g, " ");
-  r.check("Verteilung der Patzer: Eröffnung 2, Mittelspiel 4, Endspiel 3 (von 9)", /Eröffnung \(Zug 1 bis 10\) 2 \(22 %\)/.test(phasen) && /Mittelspiel 4 \(44 %\)/.test(phasen) && /Endspiel \(wenige Figuren\) 3 \(33 %\)/.test(phasen), phasen);
-  const arten = (await text("#fs-arten")).replace(/\s+/g, " ");
-  r.check("Verteilung der Fehlerarten: Figur eingestellt 6, Drohung übersehen 2, Chance verpasst 1", /Figur eingestellt 6/.test(arten) && /Drohung übersehen 2/.test(arten) && /Chance verpasst 1/.test(arten), arten);
   const eigene = (await text("#fs-eigene-zahlen")).replace(/\s+/g, " ");
   r.check("Eigene Rätsel: Anzahl 3 und Lösungsquote 67 % (4 von 6)", /Gespeicherte eigene Rätsel 3/.test(eigene) && /67 % \(4 von 6\)/.test(eigene), eigene);
   const gm = (await text("#fs-grundmatt-zahlen")).replace(/\s+/g, " ");
@@ -87,7 +81,7 @@ const { startServer, launch, newPage, reporter, oeffneAlle } = require("./lib.cj
   // --- Gruppe mit Warnung ---
   await page.selectOption("#fs-gruppe", "mit");
   await page.waitForTimeout(200);
-  r.check("Partien mit Patzer-Warnung werden getrennt gezählt (3 Partien: zu wenig Daten)", /Partien mit Patzer-Warnung: 3 \(zu wenig Daten\)/.test(await text("#fs-anzahl")) && /zu wenig Daten/.test(await text("#fs-stufen")) && (await page.isHidden("#fs-analyse-inhalt")));
+  r.check("Partien mit Patzer-Warnung werden getrennt gezählt (3 Partien: zu wenig Daten)", /Partien mit Patzer-Warnung: 3 \(zu wenig Daten\)/.test(await text("#fs-anzahl")) && (await page.isHidden("#fs-analyse-inhalt")));
   await page.selectOption("#fs-gruppe", "ohne");
 
   // --- Layout ---

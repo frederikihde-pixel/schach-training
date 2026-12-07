@@ -6,7 +6,7 @@ import { empfehlung } from "../empfehlung.js";
 import { dayKey } from "../leitner.js";
 import { eigeneZahlen } from "../eigene.js";
 import { VORTEIL_ARTEN, GRUNDMATT } from "../uebungen.js";
-import { auswertung, einschaetzungQuote, rochadeQuote, grundmattZahlen, vorteilZahlen, aeltereVersionen, aussagekraft, formatBauerneinheiten, MIN_PARTIEN, FENSTER } from "../fortschritt.js";
+import { auswertung, einschaetzungQuote, grundmattZahlen, vorteilZahlen, aeltereVersionen, aussagekraft, formatBauerneinheiten, MIN_PARTIEN, FENSTER } from "../fortschritt.js";
 
 const $ = (id) => document.getElementById(id);
 const SVG = "http://www.w3.org/2000/svg";
@@ -76,15 +76,8 @@ function render() {
   const a = auswertung(sp, { warnung });
   const gruppe = warnung ? "mit Patzer-Warnung" : "ohne Patzer-Warnung";
   $("fs-anzahl").textContent = `Partien ${gruppe}: ${a.anzahl} (${aussagekraft(a.anzahl)}).`;
-  leeren("fs-stufen");
-  if (!a.genug) {
-    zeile($("fs-stufen"), "Ergebnisse je Stufe", `zu wenig Daten (mindestens ${MIN_PARTIEN} Partien)`);
-  } else {
-    for (const s of a.proStufe) zeile($("fs-stufen"), `${stufenName(s.stufe)} (${s.n} ${s.n === 1 ? "Partie" : "Partien"})`, `${s.gewonnen} gewonnen, ${s.remis} remis, ${s.verloren} verloren`);
-  }
-
   // Rückblick-Zahlen
-  leeren("fs-zahlen", "fs-phasen", "fs-arten");
+  leeren("fs-zahlen");
   const inhalt = $("fs-analyse-inhalt");
   if (!a.genug) {
     $("fs-analyse-text").textContent = "zu wenig Daten";
@@ -98,16 +91,6 @@ function render() {
     diagramm(a.patzerProPartie.filter((p) => p.mittel !== null).map((p) => p.mittel));
     zeile($("fs-zahlen"), `Patzer pro Partie (Mittel der letzten ${FENSTER})`, a.patzerMittel5 === null ? "-" : komma(a.patzerMittel5));
     zeile($("fs-zahlen"), "Durchschnittlicher Verlust pro Zug", `${formatBauerneinheiten(a.verlustProZug)} Bauerneinheiten`);
-    const ph = a.patzerPhasen;
-    const anteil = (n, ges) => (ges ? ` (${prozent(n / ges)})` : "");
-    zeile($("fs-phasen"), "Eröffnung (Zug 1 bis 10)", `${ph.eroeffnung}${anteil(ph.eroeffnung, a.patzerGesamt)}`);
-    zeile($("fs-phasen"), "Mittelspiel", `${ph.mittelspiel}${anteil(ph.mittelspiel, a.patzerGesamt)}`);
-    zeile($("fs-phasen"), "Endspiel (wenige Figuren)", `${ph.endspiel}${anteil(ph.endspiel, a.patzerGesamt)}`);
-    const fa = a.fehlerArten;
-    zeile($("fs-arten"), "Figur eingestellt", `${fa.figur}${anteil(fa.figur, a.fehlerGesamt)}`);
-    zeile($("fs-arten"), "Drohung übersehen", `${fa.drohung}${anteil(fa.drohung, a.fehlerGesamt)}`);
-    zeile($("fs-arten"), "Chance verpasst", `${fa.chance}${anteil(fa.chance, a.fehlerGesamt)}`);
-    zeile($("fs-arten"), "Sonstige Fehler", `${fa.sonstig}${anteil(fa.sonstig, a.fehlerGesamt)}`);
   }
 
   if (a.aelterAnalysen) {
@@ -119,8 +102,6 @@ function render() {
   leeren("fs-einschaetzung");
   const q = einschaetzungQuote(sp, { warnung });
   zeile($("fs-einschaetzung"), "Deine Einschätzung", q.genug ? `stimmte in ${q.passend} von ${q.n} Partien` : "zu wenig Daten");
-  const ro = rochadeQuote(sp, { warnung });
-  zeile($("fs-einschaetzung"), "Rochade bis Zug 10", ro.genug ? `in ${ro.rochiert} von ${ro.n} Partien (${prozent(ro.rochiert / ro.n)})` : "zu wenig Daten");
 
   // Eigene Rätsel
   const e = eigeneZahlen(d, dayKey(store.now()));

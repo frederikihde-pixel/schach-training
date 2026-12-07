@@ -650,6 +650,80 @@
         </div>
       </div>
 
+      <!-- Seite: Woran du arbeiten solltest (Auswertung der Partien) -->
+      <div id="page-auswertung" class="page" hidden>
+        <div class="page-inner stack-gross">
+          <section class="fs-abschnitt" aria-labelledby="awa-felder">
+            <h2 id="awa-felder" class="set-titel">Deine 3 wichtigsten Arbeitsfelder</h2>
+            <div id="aw-felder" class="stack-gross"></div>
+          </section>
+          <div class="field">
+            <label for="aw-gruppe">Anzeigen</label>
+            <select id="aw-gruppe">
+              <option value="ohne">Partien ohne Patzer-Warnung</option>
+              <option value="mit">Partien mit Patzer-Warnung</option>
+            </select>
+            <p id="aw-basis" class="muted"></p>
+          </div>
+          <section class="fs-abschnitt" aria-labelledby="awa-orte">
+            <h2 id="awa-orte" class="set-titel">Wo die Fehler passieren</h2>
+            <details class="optionen">
+              <summary>Zahlen anzeigen</summary>
+              <div class="optionen-inhalt">
+                <dl id="aw-orte" class="facts"></dl>
+                <p id="aw-erster"></p>
+              </div>
+            </details>
+          </section>
+          <section class="fs-abschnitt" aria-labelledby="awa-ursachen">
+            <h2 id="awa-ursachen" class="set-titel">Warum Fehler passieren</h2>
+            <details class="optionen">
+              <summary>Zahlen anzeigen</summary>
+              <div class="optionen-inhalt">
+                <div id="aw-ursachen" class="aw-balken"></div>
+                <p class="muted">Matt verpasst ist ein Teil der verpassten Chancen und hier getrennt gezählt.</p>
+              </div>
+            </details>
+          </section>
+          <section class="fs-abschnitt" aria-labelledby="awa-ergebnisse">
+            <h2 id="awa-ergebnisse" class="set-titel">Ergebnisse</h2>
+            <details class="optionen">
+              <summary>Zahlen anzeigen</summary>
+              <div class="optionen-inhalt">
+                <dl id="aw-ergebnisse" class="facts"></dl>
+                <p id="aw-ergebnisse-hinweis" class="muted"></p>
+              </div>
+            </details>
+          </section>
+          <section class="fs-abschnitt" aria-labelledby="awa-entwicklung">
+            <h2 id="awa-entwicklung" class="set-titel">Entwicklung</h2>
+            <details class="optionen">
+              <summary>Zahlen anzeigen</summary>
+              <div class="optionen-inhalt">
+                <p id="aw-entwicklung"></p>
+              </div>
+            </details>
+          </section>
+          <section class="fs-abschnitt" aria-labelledby="awa-eroeffnung">
+            <h2 id="awa-eroeffnung" class="set-titel">Eröffnung</h2>
+            <details class="optionen">
+              <summary>Zahlen anzeigen</summary>
+              <div class="optionen-inhalt">
+                <dl id="aw-eroeffnung" class="facts"></dl>
+              </div>
+            </details>
+          </section>
+          <section class="fs-abschnitt" aria-labelledby="awa-ehrlich">
+            <h2 id="awa-ehrlich" class="set-titel">Ehrlicher Hinweis</h2>
+            <details class="optionen">
+              <summary>Was die Zahlen nicht sagen können</summary>
+              <div class="optionen-inhalt"><ul id="aw-hinweis-liste"></ul></div>
+            </details>
+          </section>
+          <a class="btn-link-quiet" href="#/fortschritt">Zu Fortschritt</a>
+        </div>
+      </div>
+
       <!-- Seite: Fortschritt (Taktik, Partien, Standortbestimmung) -->
       <div id="page-fortschritt" class="page" hidden>
         <div class="page-inner stack-gross">
@@ -708,7 +782,7 @@
               <p id="fs-empfehlung-text" class="heute-text"></p>
               <div id="fs-partien">
                 <p id="fs-anzahl"></p>
-                <dl id="fs-stufen" class="facts"></dl>
+                <a id="fs-arbeiten" class="btn-link" href="#/fortschritt/arbeiten">Woran du arbeiten solltest</a>
               </div>
               <div id="fs-analyse">
                 <p id="fs-analyse-text" class="muted"></p>
@@ -732,10 +806,6 @@
                   </div>
                   <p id="fs-version" class="muted"></p>
                   <dl id="fs-zahlen" class="facts"></dl>
-                  <p class="subhead">Patzer nach Spielphase</p>
-                  <dl id="fs-phasen" class="facts"></dl>
-                  <p class="subhead">Art der Fehler</p>
-                  <dl id="fs-arten" class="facts"></dl>
                   <p class="subhead">Eigene Rätsel</p>
                   <dl id="fs-eigene-zahlen" class="facts"></dl>
                   <p class="subhead">Grundmatts</p>

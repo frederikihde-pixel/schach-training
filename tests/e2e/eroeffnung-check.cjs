@@ -1,5 +1,5 @@
 // Eröffnungs-Check (Teil F): vier Prüfungen aus den Zügen, ja oder nein, Link nach Lernen > Eröffnung,
-// Anteil der Partien mit Rochade bis Zug 10 unter Fortschritt (ab 5 Partien). 390 px, Touch.
+// Anteil-Rechnung steht in auswertung.cjs. 390 px, Touch.
 const { startServer, launch, newPage, reporter } = require("./lib.cjs");
 
 const MIT = ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "f8c5", "e1g1", "g8f6", "d2d3", "d7d6", "b1c3", "e8g8"];
@@ -68,17 +68,9 @@ async function check(page, url, id) {
   c = await check(page, url, "p-schwarz");
   r.check("Als Schwarz zählen nur die Schwarz-Züge (Rochade in Zug 6, e5, drei Figuren)", c.every((x) => x[1] === "ja"), JSON.stringify(c));
 
-  // --- Fortschritt: Anteil mit Rochade ---
+  // Die Quoten stehen auf der Seite "Woran du arbeiten solltest" (tests/e2e/auswertung.cjs).
   await page.goto(url + "index.html#/fortschritt");
   await page.waitForTimeout(500);
-  const t1 = await page.textContent("#fs-einschaetzung");
-  r.check("Unter 5 Partien: 'zu wenig Daten' bei der Rochade", /Rochade bis Zug 10\s*zu wenig Daten/.test(t1), t1);
-  await seedPartie(page, "p-x1", OHNE);
-  await page.goto(url + "index.html#/fortschritt");
-  await page.reload();
-  await page.waitForTimeout(500);
-  const t2 = await page.textContent("#fs-einschaetzung");
-  r.check("Ab 5 Partien: Anteil mit Rochade bis Zug 10 (mit, ohne, später, Schwarz mit, ohne: 2 von 5)", /Rochade bis Zug 10in 2 von 5 Partien \(40 %\)/.test(t2), t2);
   r.check("Fortschritt läuft bei 390 px nicht über", await page.evaluate(() => document.documentElement.scrollWidth <= 390));
   r.check("Keine Skriptfehler", page.__errors.length === 0, page.__errors.join("; "));
 

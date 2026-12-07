@@ -16,6 +16,7 @@ import { initHeute, onShowHeute } from "./pages/heute.js";
 import { initTagessitzung, onShowTagesende } from "./pages/tagessitzung.js";
 import { initRueckblick } from "./pages/rueckblick.js";
 import { initFortschritt } from "./pages/fortschritt.js";
+import { initAuswertung, onShowAuswertung } from "./pages/auswertung.js";
 import { rueckblick } from "./rueckblick.js";
 import { initDesign } from "./design.js";
 import { unterdrueckeDoppeltippZoom } from "./ui/doppeltipp.js";
@@ -41,6 +42,7 @@ addRoute("spielen/lauf", { page: "page-spielen", tab: "spielen", title: "Partie"
 addRoute("spielen/ende", { page: "page-spielen", tab: "spielen", title: "Ergebnis", onShow: onShowSpielen, parent: "spielen" });
 addRoute("spielen/rueckblick", { page: "page-spielen", tab: "fortschritt", title: "Rückblick", onShow: onShowSpielen, prefix: true, parent: "fortschritt" });
 addRoute("lernen/endspiel/grundmatt", { page: "page-spielen", tab: "lernen", title: "Grundmatts üben", onShow: onShowSpielen, parent: "lernen/endspiel" });
+addRoute("fortschritt/arbeiten", { page: "page-auswertung", tab: "fortschritt", title: "Woran du arbeiten solltest", onShow: onShowAuswertung, parent: "fortschritt" });
 addRoute("fortschritt", { page: "page-fortschritt", tab: "fortschritt", title: "Fortschritt", onShow: onShowFortschrittSeite });
 // Einstellungen (Zahnrad) mit Unterseiten
 addRoute("einstellungen", { page: "page-einstellungen", title: "Einstellungen", onShow: onShowEinstellungen });
@@ -85,6 +87,7 @@ initHeute();
 initTagessitzung();
 initRueckblick();
 initFortschritt();
+initAuswertung();
 initFortschrittSeite();
 initStatistik();
 initEinstellungen();

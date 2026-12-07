@@ -41,6 +41,7 @@ Pull Request 1 bis 10 sind gemergt (Pull Request 10 = Lernpfad Teil A bis C). Au
 | Endspiel, mehr Erklärung (Pull Request 12, Teil A): 7 Dame- und Turm-Lektionen mit Engine-geprüften Aufgaben, Methode-Karte | fertig, gemergt (Pull Request 12), emuliert getestet |
 | Lernpfad, Teil E und F: Eröffnung (2 Lektionen, Gute Entwicklungszüge, Stand), Einführung (Seite 9) | fertig, emuliert getestet (Pull Request 2 des Lernpfads) |
 | En passant erklären und absichern (Pull Request 18, Teil 1): Regeltests, Regelhinweis im Spiel, Lektion Spezialzüge | fertig, emuliert getestet (Pull Request 18, in Arbeit); Handytest offen |
+| Auswertung "Woran du arbeiten solltest" (Pull Request 19, Teil 2): Seite unter Fortschritt, 6 Arbeitsfelder, Fehlerorte, Ursachen, Ergebnisse, Entwicklung, Eröffnung | fertig, emuliert getestet (in Arbeit); Handytest offen |
 | Phase 3 (Partien von Chess.com holen) | nicht begonnen; die Analyse dafür ist fertig und quellenunabhängig |
 | Phase 4 (Eröffnung und Endspiel) | wird durch den Lernpfad umgesetzt (Teil D bis F, in Arbeit); festes Eröffnungssystem später |
 | Phase 5 (Tagesplan) | nicht begonnen |
@@ -80,6 +81,16 @@ Anlass: Ein Nutzer hielt en passant für einen Fehler im Spiel. Die Regel war im
 - **Ausnahme von der Grenze "höchstens 5 Bildschirme":** sieben Stellungen brauchen 10 Bildschirme (`LANGE_LEKTIONEN`, nur diese Lektion). Siehe "Entscheidungen von mir" im Pull Request.
 - Tagessitzung: Die Lektion ist ein Schritt im Lernpfad und wird wie jede andere Lektion vorgeschlagen und als gesehen gezählt (`tests/e2e/spezialzuege.cjs`, 45 Prüfungen: alle Aufgaben, falscher und richtiger Zug, Zielfelder, Lernstand, kein Überlauf, Tippflächen 44 px).
   Neue Logik-Tests in `tests/unit/lektionen-pruefung.test.mjs` (Behauptungen richtig und falsch, Ausnahme der Bildschirmzahl).
+
+## Auswertung "Woran du arbeiten solltest", Pull Request 19 (Teil 2)
+
+Erklärung aller Zählungen und Schwellen: `docs/AUSWERTUNG.md`.
+
+- **Fertig:** `js/auswertung.js` (Rechnung ohne DOM, 17 Unit-Tests in `tests/unit/auswertung.test.mjs`: Schwellen darunter, darauf und darüber, Wahl und Sortierung, unter 5 / 5 bis 9 / ab 10 Partien, ältere Stufen- und Analyseversionen und Fortsetzungen zählen nicht),
+  Seite `js/pages/auswertung.js` mit Route `#/fortschritt/arbeiten`, Link auf Fortschritt, `tests/e2e/auswertung.cjs` (ein Fall je Arbeitsfeld, Knöpfe führen zur richtigen Übung, leerer Fall, 390 px, Tippflächen mindestens 44 px).
+- **Von Fortschritt verlegt** (damit nichts doppelt steht): Ergebnisse je Stufe, Patzer nach Phase, Art der Fehler, Rochade-Quote. Die Tests `fortschritt.cjs` und `eroeffnung-check.cjs` wurden angepasst; die Quoten prüft jetzt `auswertung.cjs`.
+- **Keine Änderung am Speicherformat** (kein neues Feld), Export und Import bleiben wie sie sind.
+- **Bekannt:** Die Knöpfe "Ungedeckte Figur üben" und "Matt in 1/2 üben" starten über die vorhandene Adresse `#/lernen/uebung/<Thema>` eine Sitzung; ohne Einstufung zeigt Lernen den vorhandenen Hinweis. Eine gerade laufende Sitzung wird dabei vom bestehenden Verhalten bestimmt, nicht von dieser Seite.
 
 ### Gesamtlauf Teil 1 (`QUICK=1 tests/run-all.sh`)
 
