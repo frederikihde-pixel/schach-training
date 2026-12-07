@@ -204,7 +204,7 @@ test("Umstellung 8 auf 9: Einstellung und Bereich mit Standardwerten, vorhandene
   delete alt.einstellungen.tagessitzung;
   alt.taktik.versuche.push({ id: "x", t: JETZT.toISOString(), ok: true, ms: 1, r: 500 });
   const neu = migrate(structuredClone(alt), { now: JETZT });
-  assert.equal(neu.version, 11);
+  assert.equal(neu.version, 12);
   assert.equal(neu.einstellungen.tagessitzung, "normal");
   assert.deepEqual(neu.tagessitzung, { rueckstau: false, schwaeche: [], lektionDatum: null, lauf: null, erledigt: [] });
   assert.equal(neu.taktik.versuche.length, 1, "alte Versuche (ohne Themen) bleiben");

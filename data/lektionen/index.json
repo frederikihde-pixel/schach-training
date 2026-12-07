@@ -58,6 +58,14 @@
    "uebung": true
   },
   {
+   "id": "spezialzuege",
+   "datei": "spezialzuege.json",
+   "bereich": "mittelspiel",
+   "titel": "Spezialzüge",
+   "thema": null,
+   "uebung": false
+  },
+  {
    "id": "dame-gegen-koenig",
    "datei": "dame-gegen-koenig.json",
    "bereich": "endspiel",

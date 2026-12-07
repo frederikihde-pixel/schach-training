@@ -50,9 +50,19 @@ Beispiel: `fen`, `zug` (UCI, z. B. `e6c7`), `behauptung`, `markiert` (Felder), `
 | `fernschach` | | Turmzug mit Schach, mindestens zwei Felder zwischen Turm und König; jeder legale Königszug entfernt den König von unserem König (eine Reihe oder Linie zurück). |
 | `kein_patt` | optional `fluchtfelder` | Nach dem Zug ist es kein Patt (Matt ist erlaubt); `fluchtfelder` ist die Zahl der legalen Züge des Gegners. |
 | `abzugsangriff` | `angreifer`, `ziel` | Die gezogene Figur stand zwischen Läufer, Turm oder Dame und dem Ziel; nach dem Zug greift diese Figur das Ziel an (vorher nicht). |
+| `en_passant` | optional `schach: true` | Der Zug schlägt en passant: Zielfeld = en-passant-Feld der Stellung, der geschlagene Bauer stand neben dem ziehenden Bauern und ist nach dem Zug weg. Mit `schach: true` gibt der Zug zugleich Schach. Markiert: Start-, Ziel- und Feld des geschlagenen Bauern. |
+| `kein_en_passant` | `bauer`, `gegner`, optional `verlauf` | Die beiden Bauern stehen nebeneinander auf der fünften Reihe des Ziehenden, das Feld hinter dem gegnerischen Bauern ist frei, die Stellung hat kein en-passant-Feld und chess.js erlaubt kein en passant. Mit `verlauf` (`{ fen, zuege }`, UCI) wird der Weg zur Stellung nachgespielt: Er endet genau in der Stellung des Beispiels, und der Doppelschritt liegt mindestens einen Zug vor dem Ende. |
+| `rochade_nicht` | `grund`, `seite` (`kurz` oder `lang`), je nach Grund `verlauf`, `feld`, `angreifer` | König und Turm stehen auf dem Startfeld, die Felder dazwischen sind frei, und die Rochade ist trotzdem nicht legal. `grund`: `koenig_gezogen` (das Rochaderecht fehlt in der Stellung; mit `verlauf` wird nachgespielt, dass der König zog), `im_schach` (König im Schach, Recht noch da), `feld_angegriffen` (`feld` ist ein Feld, das der König betritt, und `angreifer` greift es an; König nicht im Schach, Recht noch da). |
 
 `markiert` muss genau die betroffenen Felder enthalten (zum Beispiel bei der Gabel: Feld der gezogenen Figur und alle Ziele).
 Figurenwerte: Bauer 1, Springer und Läufer 3, Turm 5, Dame 9.
+
+## Lektion mit mehr Bildschirmen: "Spezialzüge"
+
+Die Lektion `spezialzuege` (Mittelspiel, ohne Übung) zeigt sieben Stellungen, vier zu en passant und drei zur Rochade, je mit einer Aufgabe "Finde den Zug" und einem Satz Erklärung (erscheint nach dem
+richtigen Zug). Dafür braucht sie 10 Bildschirme (Idee, sieben Aufgaben, Merksatz, Ende). Das ist eine feste, benannte Ausnahme (`LANGE_LEKTIONEN` in `tools/lektionen-lib.mjs`); alle anderen
+Lektionen im Mittelspiel haben weiter höchstens 5 Bildschirme. In den Stellungen ist der gesuchte Zug jeweils der einzige, der laut Engine höchstens 50 Centipawn vom besten abweicht; die Regel
+(z. B. "en passant ist hier nicht erlaubt") wird zusätzlich aus der Stellung berechnet.
 
 ## Prüfung: `tools/pruefe_lektionen.mjs`
 

@@ -1,7 +1,7 @@
 # Status
 
 Diese Datei wird zu Beginn jeder Sitzung zuerst gelesen und nach jedem
-Abschnitt aktualisiert. Stand: 30.11.2026.
+Abschnitt aktualisiert. Stand: 07.12.2026.
 
 ## Nächste Schritte
 
@@ -40,6 +40,7 @@ Pull Request 1 bis 10 sind gemergt (Pull Request 10 = Lernpfad Teil A bis C). Au
 | Tagessitzung (Pull Request 13, Teil B): Heute-Hauptknopf, feste Zusammenstellung, Lektion zuerst, kurzer Check, Für heute erledigt | fertig, emuliert getestet (in Arbeit); Handytest offen |
 | Endspiel, mehr Erklärung (Pull Request 12, Teil A): 7 Dame- und Turm-Lektionen mit Engine-geprüften Aufgaben, Methode-Karte | fertig, gemergt (Pull Request 12), emuliert getestet |
 | Lernpfad, Teil E und F: Eröffnung (2 Lektionen, Gute Entwicklungszüge, Stand), Einführung (Seite 9) | fertig, emuliert getestet (Pull Request 2 des Lernpfads) |
+| En passant erklären und absichern (Pull Request 18, Teil 1): Regeltests, Regelhinweis im Spiel, Lektion Spezialzüge | fertig, emuliert getestet (Pull Request 18, in Arbeit); Handytest offen |
 | Phase 3 (Partien von Chess.com holen) | nicht begonnen; die Analyse dafür ist fertig und quellenunabhängig |
 | Phase 4 (Eröffnung und Endspiel) | wird durch den Lernpfad umgesetzt (Teil D bis F, in Arbeit); festes Eröffnungssystem später |
 | Phase 5 (Tagesplan) | nicht begonnen |
@@ -48,6 +49,42 @@ Alle Tests: `tests/run-all.sh` (Logik, Python, Browser mit 390 px und Touch-Emul
 `QUICK=1` überspringt die langen Tests, sonst etwa 40 Minuten). Stand 19.11.2026: 151 Logik-Tests
 (davon 10 Kontrast-Tests), 31 Python-Tests und 575 Browser-Prüfungen in 30 Dateien, alle bestanden.
 Screenshots der Designs: `node tests/e2e/screenshots.cjs` (schreibt nach `tests/screenshots/`).
+
+## En passant erklären und absichern (Pull Request 18, Teil 1; Teil 2 "Woran arbeiten" folgt nach "weiter")
+
+Anlass: Ein Nutzer hielt en passant für einen Fehler im Spiel. Die Regel war im Brett schon richtig (chess.js); es fehlte eine Erklärung. Keine neue Technik außer einer Einstellung und einer Lektion.
+
+### Abschnitt 1: Regel prüfen (fertig, getestet)
+
+- **`tests/unit/enpassant.test.mjs`** (12 Tests, davon 4 mit echter Engine): Weiß und Schwarz, nur direkt nach dem Doppelschritt (auch nicht nach Einzelschritten), keine Erlaubnis bei Fesselung auf der Reihe (für beide Farben),
+  Zielfelder fürs Brett (`computeDests`), geschlagener Bauer verschwindet, PGN und Zugliste (`exd6`, `dxe3`), Wiederladen des PGN, Analyse-Eingabe, "Zug zurück" (auch des Computerzugs), Start aus FEN mit en-passant-Feld
+  (Vorteil/Fortsetzung/Im Brett ansehen), Rückblick mit echter Engine (verpasstes en passant wird als Fehler/Chance erkannt, gespieltes nicht beanstandet), Computer spielt en passant, wenn es der beste Zug ist, und
+  verteidigt dagegen (zieht den Bauern nicht zwei Felder, wenn es ihn kostet).
+- **`tests/e2e/enpassant.cjs`** (32 Prüfungen, 390 px, Touch, echte Engine): Zielfelder und Entfernen des Bauern beim Tippen und beim Ziehen, Weiß und Schwarz (Brett gedreht), kein Zielfeld ohne en-passant-Feld und bei Fesselung,
+  Computer (Stufe 6) schlägt en passant, "Zug zurück" danach, Brett-Seite (PGN mit `exd6`, FEN mit en-passant-Feld).
+- **Ergebnis: kein Fehler in der Regel gefunden.** chess.js lehnt ein falsches en-passant-Feld in der FEN ab. Eine Kleinigkeit ohne Folgen: `gefaehrdeteFiguren` (js/material.js) sieht einen Bauern, der nur en passant schlagbar ist,
+  nicht als gefährdet; alle Aufrufer lassen Bauern ohnehin aus (`ohneBauern`). Nicht geändert. Stufe 1 spielt en passant nicht gezielt (sie spielt bewusst schwach); ab Stufe 6 gefunden.
+
+### Abschnitt 2: Hinweis im Spiel (fertig, getestet)
+
+- **`js/regelhinweis.js`** (ohne DOM): Text und `kannEnPassant(chess, feld)`. In `js/pages/spielen.js` zeigt `events.select` unter dem Brett die ruhige Zeile, wenn der gewählte Bauer des Spielers jetzt en passant schlagen kann;
+  sie verschwindet bei anderer Wahl und nach dem Zug (`rendern`). Nicht blockierend, ohne Bestätigung.
+- **Einstellung "Regelhinweise anzeigen"** (Standard an; Einstellungen > Training). **Speicherformat 12** mit Umstellung von 11, Prüfung beim Import. Angepasst: Versionsnummern 12 in bestehenden Tests.
+
+### Abschnitt 3: Lektion "Spezialzüge" (fertig, getestet)
+
+- Mittelspiel, hinter "Abzugsangriff"; `data/lektionen/spezialzuege.json`, in `index.json` und `PRECACHE`. Vier Stellungen en passant (Weiß; Schwarz; nicht erlaubt, weil der Doppelschritt schon einen Zug zuvor war; bester Zug mit Schach durch die offene e-Linie),
+  drei zur Rochade (König schon gezogen; im Schach; Feld auf dem Weg angegriffen). Jede Stellung eine Aufgabe "Finde den Zug" mit einem Satz Erklärung nach dem richtigen Zug.
+- **Neue Prüfarten** in `tools/lektionen-lib.mjs`: `en_passant`, `kein_en_passant` und `rochade_nicht` (rechnen die Behauptung aus der Stellung; mit `verlauf` wird der Weg zur Stellung nachgespielt). Beschrieben in `docs/LEKTIONEN.md`.
+  Stockfish bestätigt in jeder Stellung den Zug (er ist der einzige innerhalb von 50 Centipawn). `tools/pruefe_lektionen.mjs`: 18 Lektionen, 53 Beispiele, alle bestanden.
+- **Ausnahme von der Grenze "höchstens 5 Bildschirme":** sieben Stellungen brauchen 10 Bildschirme (`LANGE_LEKTIONEN`, nur diese Lektion). Siehe "Entscheidungen von mir" im Pull Request.
+- Tagessitzung: Die Lektion ist ein Schritt im Lernpfad und wird wie jede andere Lektion vorgeschlagen und als gesehen gezählt (`tests/e2e/spezialzuege.cjs`, 45 Prüfungen: alle Aufgaben, falscher und richtiger Zug, Zielfelder, Lernstand, kein Überlauf, Tippflächen 44 px).
+  Neue Logik-Tests in `tests/unit/lektionen-pruefung.test.mjs` (Behauptungen richtig und falsch, Ausnahme der Bildschirmzahl).
+
+### Gesamtlauf Teil 1 (`QUICK=1 tests/run-all.sh`)
+
+361 Logik-Tests bestanden, Lektionen (18 Lektionen, 53 Beispiele) bestanden, alle Browser-Dateien bestanden. Ein Test schlug zuerst fehl (`heute.cjs`: der Beispielstand "alles gelernt" kannte die neue Lektion nicht);
+Testdaten ergänzt, danach 33 von 33. Nicht gelaufen: die langen Tests und der Handytest.
 
 ## Rückblick mit Fokus, Pull Request 17 (Teil D bis F, Branch `claude/chess-review-analysis-o5nevt` neu von `main`)
 

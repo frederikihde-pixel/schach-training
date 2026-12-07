@@ -1670,3 +1670,17 @@ textarea {
 #rb-vorsatz-liste button[aria-pressed="true"] {
   border-color: var(--accent);
 }
+
+/* Ruhiger Regelhinweis unter dem Brett (en passant): keine Pflichtbestätigung, nichts blockiert. */
+.regelhinweis {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-left: 2px solid var(--text-muted);
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.regelhinweis[hidden] {
+  display: none;
+}

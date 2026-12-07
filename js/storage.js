@@ -6,7 +6,7 @@ import { PRUEFSET_IDS, DEFAULT_PRUEFSET } from "./pruefsets.js";
 
 export const APP_ID = "schach-training";
 export const STORAGE_KEY = "schach-training";
-export const SCHEMA_VERSION = 11;
+export const SCHEMA_VERSION = 12;
 export const EXPORT_REMINDER_DAYS = 14;
 
 // Begrenzungen, damit die Daten klein bleiben (localStorage hat etwa 5 MB).
@@ -43,6 +43,7 @@ export function defaults(now = new Date()) {
       patzerWarnung: null, // Standard der Patzer-Warnung: null = automatisch (an für die ersten 3 Partien), sonst true/false
       pruefset: null, // Prüfset der Standortbestimmung: null = automatisch (nach Taktikstärke), sonst "einsteiger" oder "fortgeschritten"
       pruefzeit: "normal", // zweite Prüfung im Rückblick: "schnell" (0,8 s), "normal" (1,5 s) oder "genau" (3 s) je markierter Stellung
+      regelhinweise: true, // ruhige Regelhinweise im Spiel (heute: en passant), abschaltbar
       tagessitzung: "normal", // Länge der Tagessitzung: "kurz" (6 Rätsel), "normal" (10) oder "lang" (15)
     },
     spielen: {
@@ -213,6 +214,11 @@ export const MIGRATIONS = {
     const e = data.einstellungen || {};
     return { ...data, version: 11, einstellungen: { ...e, pruefzeit: PRUEFZEITEN.includes(e.pruefzeit) ? e.pruefzeit : "normal" } };
   },
+  // Version 12: Einstellung "Regelhinweise anzeigen" (Standard an).
+  11(data) {
+    const e = data.einstellungen || {};
+    return { ...data, version: 12, einstellungen: { ...e, regelhinweise: typeof e.regelhinweise === "boolean" ? e.regelhinweise : true } };
+  },
 };
 
 export class DataError extends Error {}
@@ -261,6 +267,7 @@ export function validate(data) {
   if (typeof ein.zuruecknahme !== "boolean") fail('Die Einstellung "Zug zurücknehmen" ist ungültig.');
   if (ein.patzerWarnung !== null && typeof ein.patzerWarnung !== "boolean") fail('Die Einstellung "Patzer-Warnung" ist ungültig.');
   if (ein.pruefset !== null && !PRUEFSET_IDS.includes(ein.pruefset)) fail('Die Einstellung "Prüfset" ist ungültig.');
+  if (typeof ein.regelhinweise !== "boolean") fail('Die Einstellung "Regelhinweise" ist ungültig.');
   if (!PRUEFZEITEN.includes(ein.pruefzeit)) fail('Die Einstellung "Prüfzeit" ist ungültig.');
   if (!TAGES_GROESSEN.includes(ein.tagessitzung)) fail('Die Einstellung "Tagessitzung" ist ungültig.');
   const ts = data.tagessitzung;

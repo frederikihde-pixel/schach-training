@@ -98,6 +98,7 @@ function render() {
   pruefzeitGruppe(d);
   schalter("set-denkhilfe", d.einstellungen.denkhilfe);
   schalter("set-zuruecknahme", d.einstellungen.zuruecknahme);
+  schalter("set-regelhinweise", d.einstellungen.regelhinweise);
   schalter("set-warnung", warnungStandard(d));
   $("set-warnung-info").textContent = warnungIstAutomatisch(d)
     ? `Automatisch: an für die ersten ${WARNUNG_AUTOMATISCH_PARTIEN} Partien, danach aus`
@@ -123,6 +124,12 @@ export function initEinstellungen() {
   $("set-zuruecknahme").addEventListener("click", () => {
     store.update((d) => {
       d.einstellungen.zuruecknahme = !d.einstellungen.zuruecknahme;
+    });
+    render();
+  });
+  $("set-regelhinweise").addEventListener("click", () => {
+    store.update((d) => {
+      d.einstellungen.regelhinweise = !d.einstellungen.regelhinweise;
     });
     render();
   });

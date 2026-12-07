@@ -18,7 +18,7 @@ const lernstand = (page) => page.evaluate(async () => { const { store } = await 
   const { page } = await newPage(browser);
   const errors = page.__errors;
 
-  r.check("Index: sieben Lektionen im Mittelspiel (Spieß ohne Übung), acht im Endspiel und zwei in der Eröffnung", LEKTIONEN.filter((l) => l.bereich === "mittelspiel").length === 7 && LEKTIONEN.filter((l) => l.bereich === "endspiel").length === 8 && LEKTIONEN.filter((l) => l.bereich === "eroeffnung").length === 2 && LEKTIONEN.filter((l) => !l.uebung && l.bereich === "mittelspiel").map((l) => l.id).join() === "spiess");
+  r.check("Index: acht Lektionen im Mittelspiel (Spieß und Spezialzüge ohne Übung), acht im Endspiel und zwei in der Eröffnung", LEKTIONEN.filter((l) => l.bereich === "mittelspiel").length === 8 && LEKTIONEN.filter((l) => l.bereich === "endspiel").length === 8 && LEKTIONEN.filter((l) => l.bereich === "eroeffnung").length === 2 && LEKTIONEN.filter((l) => !l.uebung && l.bereich === "mittelspiel").map((l) => l.id).join() === "spiess,spezialzuege");
 
   // ---- Gabel Schritt für Schritt ----
   await page.goto(url + "index.html#/lernen/lektion/gabel");
@@ -89,7 +89,7 @@ const lernstand = (page) => page.evaluate(async () => { const { store } = await 
   r.check("nach Neuladen: Gabel weiter 'gesehen', die anderen 'neu'", /Gabel, Lektion\s+gesehen/.test(await text(page, "bereich-schritte")) && /Matt in 1, Lektion\s+neu/.test(await text(page, "bereich-schritte")));
   r.check("Hauptknopf: Weiter: Sicherheits-Check (erster offener Schritt, keine Sperren)", (await text(page, "bereich-weiter")) === "Weiter: Sicherheits-Check");
   const reihenfolge = await page.evaluate(() => [...document.querySelectorAll("#bereich-schritte .schritt span:first-child")].map((s) => s.textContent));
-  r.check("Reihenfolge: Sicherheits-Check, Matt in 1, Ungedeckte Figur, Gabel, Fesselung, Spieß (nur Lektion), Matt in 2, Abzugsangriff", reihenfolge.join("|") === "Sicherheits-Check|Matt in 1, Lektion|Matt in 1, Übung|Ungedeckte Figur, Lektion|Ungedeckte Figur, Übung|Gabel, Lektion|Gabel, Übung|Fesselung, Lektion|Fesselung, Übung|Spieß, Lektion|Matt in 2, Lektion|Matt in 2, Übung|Abzugsangriff, Lektion|Abzugsangriff, Übung", reihenfolge.join("|"));
+  r.check("Reihenfolge: Sicherheits-Check, Matt in 1, Ungedeckte Figur, Gabel, Fesselung, Spieß (nur Lektion), Matt in 2, Abzugsangriff, Spezialzüge (nur Lektion)", reihenfolge.join("|") === "Sicherheits-Check|Matt in 1, Lektion|Matt in 1, Übung|Ungedeckte Figur, Lektion|Ungedeckte Figur, Übung|Gabel, Lektion|Gabel, Übung|Fesselung, Lektion|Fesselung, Übung|Spieß, Lektion|Matt in 2, Lektion|Matt in 2, Übung|Abzugsangriff, Lektion|Abzugsangriff, Übung|Spezialzüge, Lektion", reihenfolge.join("|"));
   await page.tap('.schritt[data-schritt="lektion:spiess"]');
   await page.waitForSelector("#lk-inhalt:not([hidden])");
   for (let i = 0; i < 4; i++) await page.tap("#lk-weiter");
@@ -99,8 +99,8 @@ const lernstand = (page) => page.evaluate(async () => { const { store } = await 
   for (const l of LEKTIONEN) {
     await page.goto(url + `index.html#/lernen/lektion/${l.id}`);
     await page.waitForSelector("#lk-inhalt:not([hidden])");
-    const n = Number((await text(page, "lk-fortschritt")).match(/von (\d)/)[1]);
-    const maxN = l.bereich === "endspiel" ? 7 : 5;
+    const n = Number((await text(page, "lk-fortschritt")).match(/von (\d+)/)[1]);
+    const maxN = l.id === "spezialzuege" ? 10 : l.bereich === "endspiel" ? 7 : 5; // Ausnahme: Spezialzüge (docs/LEKTIONEN.md)
     let ok = n <= maxN && n >= 4;
     for (let i = 1; i < n; i++) {
       ok = ok && !(await ueberlauf(page)) && (await klein(page)).length === 0;

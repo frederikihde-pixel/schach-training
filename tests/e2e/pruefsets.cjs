@@ -138,7 +138,7 @@ const { startServer, launch, newPage, currentPuzzle, waitForSide, playUci, repor
     await page.goto(url + "index.html#/fortschritt");
     await page.waitForTimeout(700);
     const s = await state(page);
-    r.check("Version 3 wird auf die aktuelle Version 11 umgestellt; altes Ergebnis gehört zu 'fortgeschritten'", s.version === 11 && s.taktik.standort[0].pruefset === "fortgeschritten" && s.einstellungen.denkhilfe === true && s.taktik.standort[0].geloest === 13);
+    r.check("Version 3 wird auf die aktuelle Version 12 umgestellt; altes Ergebnis gehört zu 'fortgeschritten'", s.version === 12 && s.taktik.standort[0].pruefset === "fortgeschritten" && s.einstellungen.denkhilfe === true && s.taktik.standort[0].geloest === 13);
     r.check("Das alte Ergebnis steht in der Liste Fortgeschritten, Einsteiger bleibt leer", (await page.$$eval("#stat-standort-liste-fortgeschritten li", (l) => l.length)) === 1 && (await page.$$eval("#stat-standort-liste-einsteiger li", (l) => l.length)) === 0);
     r.check("keine Skriptfehler (Umstellung)", page.__errors.length === 0, page.__errors.join("; "));
   }
