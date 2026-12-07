@@ -592,6 +592,7 @@
             </div>
           </div>
           <div class="page-inner">
+            <p id="sp-regelhinweis" class="info regelhinweis" role="status" aria-live="polite" hidden></p>
             <p id="sp-lauf-meldung" class="run-message" role="status" aria-live="polite"></p>
             <div id="sp-warnung" class="confirm" role="alertdialog" aria-labelledby="sp-warnung-text" hidden>
               <p id="sp-warnung-text"></p>
@@ -834,6 +835,10 @@
                 nicht, was besser wäre. Solange du nichts änderst, ist sie für die ersten 3 Partien an.
               </p>
             </details>
+            <div class="set-row">
+              <span class="set-label"><strong>Regelhinweise anzeigen</strong><span class="muted">Kurze Zeile im Spiel, z. B. zu en passant</span></span>
+              <button id="set-regelhinweise" type="button" role="switch" aria-checked="true" aria-label="Regelhinweise anzeigen">an</button>
+            </div>
             <div class="field">
               <span class="field-label" id="set-tagessitzung-label">Länge der Tagessitzung</span>
               <div id="set-tagessitzung" class="choice-group row" role="group" aria-labelledby="set-tagessitzung-label"></div>

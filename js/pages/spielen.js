@@ -15,6 +15,7 @@ import { empfehlung } from "../empfehlung.js";
 import { ladePgn } from "./brett.js";
 import { zeigeRueckblick } from "./rueckblick.js";
 import { baueAuswahl } from "../ui/auswahl.js";
+import { kannEnPassant, regelhinweiseAn, EN_PASSANT_TEXT } from "../regelhinweis.js";
 import { warnungStandard, warnungIstAutomatisch, zuruecknahmeStandard } from "../standards.js";
 
 const $ = (id) => document.getElementById(id);
@@ -277,6 +278,7 @@ function baueBrett() {
     draggable: { enabled: true, showGhost: true },
     selectable: { enabled: true },
     premovable: { enabled: false },
+    events: { select: beiAuswahl },
   });
   keepBoundsFresh($("sp-board"), () => cg);
   return cg;
@@ -327,6 +329,7 @@ function rendern(erstes = false) {
   const sperre = gesperrt() || zuEnde || !amZug;
   const history = chess.history({ verbose: true });
   const letzter = history.length ? history[history.length - 1] : null;
+  hinweisZeigen(false);
   cg.selectSquare(null);
   cg.set({
     fen: chess.fen(),
@@ -391,6 +394,24 @@ function beende(e) {
 }
 
 // ---------- Zug des Spielers ----------
+
+// Regelhinweis: Wählt der Spieler einen Bauern, der jetzt en passant schlagen kann, erscheint unter dem Brett eine ruhige Zeile.
+// Sie blockiert nichts und verschwindet, sobald etwas anderes gewählt oder gezogen wird.
+function hinweisZeigen(an) {
+  const el = $("sp-regelhinweis");
+  el.textContent = an ? EN_PASSANT_TEXT : "";
+  el.hidden = !an;
+}
+
+function beiAuswahl(feld) {
+  let an = false;
+  if (sitz && !gesperrt() && regelhinweiseAn(store.get())) {
+    const { aktiv, chess } = sitz;
+    const figur = chess.get(feld);
+    an = !!figur && figur.type === "p" && figur.color === aktiv.farbe && spielerAmZug(aktiv, chess) && !ende(chess, aktiv) && kannEnPassant(chess, feld);
+  }
+  hinweisZeigen(an);
+}
 
 function beiZug(orig, dest) {
   if (!sitz || gesperrt()) return rendern();

@@ -79,13 +79,13 @@ test("Migration 2 auf 3: schon gewählte Werte bleiben erhalten", () => {
   v2.version = 2;
   v2.einstellungen = { brettDesign: "gruen", einfuehrungGesehen: false };
   const m = migrate(structuredClone(v2), { now: t0 });
-  assert.deepEqual(m.einstellungen, { brettDesign: "gruen", einfuehrungGesehen: false, denkhilfe: true, chesscomWertung: null, zuruecknahme: false, patzerWarnung: null, pruefset: null, pruefzeit: "normal", tagessitzung: "normal" });
+  assert.deepEqual(m.einstellungen, { brettDesign: "gruen", einfuehrungGesehen: false, denkhilfe: true, chesscomWertung: null, zuruecknahme: false, patzerWarnung: null, pruefset: null, pruefzeit: "normal", regelhinweise: true, tagessitzung: "normal" });
 });
 
 test("Neue Nutzer: Design Klassisch, Einführung noch nicht gesehen", () => {
   const d = createStore({ backend: backend(), now: () => t0 }).get();
   assert.equal(d.version, SCHEMA_VERSION);
-  assert.deepEqual(d.einstellungen, { brettDesign: "klassisch", einfuehrungGesehen: false, denkhilfe: true, chesscomWertung: null, zuruecknahme: false, patzerWarnung: null, pruefset: null, pruefzeit: "normal", tagessitzung: "normal" });
+  assert.deepEqual(d.einstellungen, { brettDesign: "klassisch", einfuehrungGesehen: false, denkhilfe: true, chesscomWertung: null, zuruecknahme: false, patzerWarnung: null, pruefset: null, pruefzeit: "normal", regelhinweise: true, tagessitzung: "normal" });
 });
 
 test("Alte Sicherungsdatei (Version 2) lässt sich importieren und bekommt Dunkel", () => {
@@ -429,7 +429,7 @@ test("Umstellung 10 auf 11: Prüfzeit der zweiten Prüfung (Standard normal), un
   alt.version = 10;
   delete alt.einstellungen.pruefzeit;
   const m = migrate(structuredClone(alt), { now: t0 });
-  assert.equal(m.version, 11);
+  assert.equal(m.version, 12);
   assert.equal(m.einstellungen.pruefzeit, "normal");
   alt.einstellungen.pruefzeit = "genau";
   assert.equal(migrate(structuredClone(alt), { now: t0 }).einstellungen.pruefzeit, "genau");
@@ -438,5 +438,20 @@ test("Umstellung 10 auf 11: Prüfzeit der zweiten Prüfung (Standard normal), un
   validate(m);
   const kaputt = structuredClone(m);
   kaputt.einstellungen.pruefzeit = "sehr-genau";
+  assert.throws(() => validate(kaputt), DataError);
+});
+
+test("Umstellung 11 auf 12: Regelhinweise (Standard an), ein gewählter Wert bleibt; ungültig beim Import", () => {
+  const alt = defaults(t0);
+  alt.version = 11;
+  delete alt.einstellungen.regelhinweise;
+  const m = migrate(structuredClone(alt), { now: t0 });
+  assert.equal(m.version, 12);
+  assert.equal(m.einstellungen.regelhinweise, true);
+  alt.einstellungen.regelhinweise = false;
+  assert.equal(migrate(structuredClone(alt), { now: t0 }).einstellungen.regelhinweise, false);
+  validate(m);
+  const kaputt = structuredClone(m);
+  kaputt.einstellungen.regelhinweise = "ja";
   assert.throws(() => validate(kaputt), DataError);
 });
