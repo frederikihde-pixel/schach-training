@@ -19,6 +19,7 @@ const PRECACHE = [
   "./data/lektionen/eroeffnung.json",
   "./data/lektionen/methode.json",
   "./data/lektionen/abzugsangriff.json",
+  "./data/lektionen/spezialzuege.json",
   "./data/lektionen/dame-gegen-koenig.json",
   "./data/lektionen/koenig-bauer-opposition.json",
   "./data/lektionen/turm-gegen-koenig.json",

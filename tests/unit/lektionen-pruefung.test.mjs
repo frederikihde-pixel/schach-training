@@ -398,3 +398,59 @@ test("pattZug: ein anderer Zug der Stellung, der den Gegner patt setzt, wird gep
   assert.match(pruefeBeispieleOhneEngine({ beispiele: [ex("f2g7")] })[0].fehler.join(" "), /nicht legal/);
   assert.match(pruefeBeispieleOhneEngine({ beispiele: [ex("f2f8")] })[0].fehler.join(" "), /setzt nicht patt|derselbe Zug/);
 });
+
+// ---- Spezialzüge: en passant und Rochade ----
+const EP_W = "7k/8/8/3pP3/8/8/6K1/8 w - d6 0 2";
+const EP_S = "6k1/8/8/8/3Pp2K/8/8/8 b - d3 0 2";
+const EP_ENT = "2b1k3/5p2/8/3pP3/8/7P/8/4R2K w - d6 0 2";
+const KEIN_EP = "6k1/5ppp/8/3pP3/6b1/7P/5PPK/8 w - - 2 3";
+const KEIN_EP_VERLAUF = { fen: "2b3k1/3p1ppp/8/4P3/8/7P/5PP1/7K b - - 0 1", zuege: ["d7d5", "h1h2", "c8g4"] };
+
+test("En passant: Zug schlägt en passant, geschlagener Bauer und Schach werden berechnet", () => {
+  assert.deepEqual(OK(EP_W, "e5d6", { art: "en_passant" }), ["d5", "d6", "e5"]);
+  assert.deepEqual(OK(EP_S, "e4d3", { art: "en_passant" }), ["d3", "d4", "e4"]);
+  assert.deepEqual(OK(EP_ENT, "e5d6", { art: "en_passant", schach: true }), ["d5", "d6", "e5"]);
+  FALSCH(EP_W, "g2g3", { art: "en_passant" }, /nicht en passant/);
+  FALSCH(EP_W, "e5e6", { art: "en_passant" }, /nicht en passant/);
+  FALSCH(EP_W, "e5d6", { art: "en_passant", schach: true }, /kein Schach/);
+});
+
+test("Kein en passant: Bauern nebeneinander, Doppelschritt war nicht der letzte Zug; der Verlauf wird nachgespielt", () => {
+  assert.deepEqual(OK(KEIN_EP, "h3g4", { art: "kein_en_passant", bauer: "e5", gegner: "d5", verlauf: KEIN_EP_VERLAUF }), ["d5", "e5"]);
+  // Hier ist en passant erlaubt: die Behauptung stimmt nicht.
+  FALSCH(EP_W, "g2g3", { art: "kein_en_passant", bauer: "e5", gegner: "d5" }, /erlaubt|en-passant-Feld/);
+  // Falscher Verlauf: andere Endstellung
+  FALSCH(KEIN_EP, "h3g4", { art: "kein_en_passant", bauer: "e5", gegner: "d5", verlauf: { ...KEIN_EP_VERLAUF, zuege: ["d7d5", "h1g1", "c8g4"] } }, /anderen Stellung/);
+  // Doppelschritt war der letzte Zug im Verlauf (dann wäre en passant erlaubt)
+  FALSCH("6k1/5ppp/8/3pP3/6b1/7P/5PPK/8 w - d6 2 3", "h3g4", { art: "kein_en_passant", bauer: "e5", gegner: "d5" }, /en-passant-Feld|erlaubt/);
+  FALSCH(KEIN_EP, "h3g4", { art: "kein_en_passant", bauer: "e5", gegner: "c5" }, /kein gegnerischer Bauer/);
+});
+
+const R_GEZOGEN = "6k1/ppp2ppp/8/8/3q4/5N2/PPP2PPP/4K2R w - - 0 1";
+const R_SCHACH = "6k1/pp3ppp/8/8/1q6/P7/1PP2PPP/4K2R w K - 0 1";
+const R_FELD = "r5k1/pp3ppp/8/8/2b5/8/PPPN1PPP/4K2R w K - 0 1";
+const R_VERLAUF = { fen: "6k1/ppp2ppp/8/3q4/8/5N2/PPP2PPP/4K2R w K - 0 1", zuege: ["e1e2", "d5d6", "e2e1", "d6d4"] };
+
+test("Rochade nicht erlaubt: König gezogen (mit Verlauf), im Schach, Feld angegriffen", () => {
+  assert.deepEqual(OK(R_GEZOGEN, "f3d4", { art: "rochade_nicht", grund: "koenig_gezogen", seite: "kurz", verlauf: R_VERLAUF }), ["e1", "h1"]);
+  assert.deepEqual(OK(R_SCHACH, "a3b4", { art: "rochade_nicht", grund: "im_schach", seite: "kurz" }), ["b4", "e1"]);
+  assert.deepEqual(OK(R_FELD, "d2c4", { art: "rochade_nicht", grund: "feld_angegriffen", seite: "kurz", feld: "f1", angreifer: "c4" }), ["c4", "e1", "f1", "h1"]);
+  // Falsche Behauptungen
+  FALSCH(R_SCHACH, "a3b4", { art: "rochade_nicht", grund: "koenig_gezogen", seite: "kurz" }, /führt das Rochaderecht/);
+  FALSCH(R_FELD, "d2c4", { art: "rochade_nicht", grund: "im_schach", seite: "kurz" }, /nicht im Schach/);
+  FALSCH(R_FELD, "d2c4", { art: "rochade_nicht", grund: "feld_angegriffen", seite: "kurz", feld: "g1", angreifer: "c4" }, /greift g1 nicht an/);
+  FALSCH(R_FELD, "d2c4", { art: "rochade_nicht", grund: "feld_angegriffen", seite: "lang", feld: "f1", angreifer: "c4" }, /Turm|König|Weg/);
+  // Hier ist die Rochade erlaubt
+  FALSCH("6k1/pp3ppp/8/8/8/8/PPP2PPP/4K2R w K - 0 1", "e1g1", { art: "rochade_nicht", grund: "feld_angegriffen", seite: "kurz", feld: "f1", angreifer: "c4" }, /erlaubt|greift/);
+  // Der Verlauf zeigt keinen Königszug
+  FALSCH(R_GEZOGEN, "f3d4", { art: "rochade_nicht", grund: "koenig_gezogen", seite: "kurz", verlauf: { fen: "6k1/ppp2ppp/8/3q4/8/5N2/PPP2PPP/4K2R w - - 0 1", zuege: ["h2h3", "d5d4"] } }, /anderen Stellung|König/);
+});
+
+test("Spezialzüge: Lektion hat bis zu 10 Bildschirme, andere Mittelspiel-Lektionen höchstens 5", () => {
+  const lek = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../../data/lektionen/spezialzuege.json"), "utf8"));
+  assert.equal(lek.bildschirme.length, 10);
+  assert.deepEqual(pruefeAufbau(lek), []);
+  assert.equal(lek.beispiele.length, 7);
+  const kopie = { ...lek, id: "andere" };
+  assert.match(pruefeAufbau(kopie).join(" "), /1 bis 5 Bildschirme/);
+});

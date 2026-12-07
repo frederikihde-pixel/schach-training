@@ -1,0 +1,200 @@
+{
+ "id": "spezialzuege",
+ "bereich": "mittelspiel",
+ "titel": "Spezialzüge",
+ "thema": null,
+ "uebung": false,
+ "bildschirme": [
+  {
+   "art": "idee",
+   "text": [
+    "Zwei Sonderzüge werden oft falsch verstanden: en passant und die Rochade.",
+    "En passant geht nur direkt nach dem Doppelschritt eines Bauern.",
+    "Die Rochade ist verboten, wenn König oder Turm schon zogen. Sie geht auch nicht im Schach oder über ein angegriffenes Feld."
+   ]
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 0,
+   "aufgabe": "Weiß ist am Zug. Der Bauer auf d5 ist gerade zwei Felder gezogen. Finde den besten Zug."
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 1,
+   "aufgabe": "Schwarz ist am Zug. Der Bauer auf d4 ist gerade zwei Felder gezogen. Finde den besten Zug."
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 2,
+   "aufgabe": "Weiß ist am Zug. Der Bauer auf d5 zog schon vor zwei Zügen. Finde den besten Zug."
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 3,
+   "aufgabe": "Weiß ist am Zug. Der Bauer auf d5 ist gerade zwei Felder gezogen. Achte auf die e-Linie. Finde den besten Zug."
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 4,
+   "aufgabe": "Weiß ist am Zug. Du möchtest rochieren, aber der König hat sich schon bewegt. Finde den besten Zug."
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 5,
+   "aufgabe": "Weiß ist am Zug und steht im Schach. Finde den besten Zug."
+  },
+  {
+   "art": "aufgabe",
+   "beispiel": 6,
+   "aufgabe": "Weiß ist am Zug. Du möchtest rochieren, aber ein Feld wird angegriffen. Finde den besten Zug."
+  },
+  {
+   "art": "merksatz",
+   "text": "En passant gilt nur sofort; die Rochade braucht unbewegte Figuren, kein Schach und einen ungefährdeten Weg."
+  },
+  {
+   "art": "ende",
+   "uebung": false
+  }
+ ],
+ "beispiele": [
+  {
+   "fen": "7k/8/8/3pP3/8/8/6K1/8 w - d6 0 2",
+   "zug": "e5d6",
+   "behauptung": {
+    "art": "en_passant"
+   },
+   "markiert": [
+    "d5",
+    "d6",
+    "e5"
+   ],
+   "erklaerung": "Der Bauer auf d5 ist gerade zwei Felder gezogen. Du schlägst ihn mit exd6, und der schwarze König kann den Bauern nicht mehr aufhalten.",
+   "richtig": [
+    "e5d6"
+   ]
+  },
+  {
+   "fen": "6k1/8/8/8/3Pp2K/8/8/8 b - d3 0 2",
+   "zug": "e4d3",
+   "behauptung": {
+    "art": "en_passant"
+   },
+   "markiert": [
+    "d3",
+    "d4",
+    "e4"
+   ],
+   "erklaerung": "Der weiße Bauer ist gerade von d2 nach d4 gezogen. Du schlägst ihn mit exd3, und dein Bauer läuft zur Umwandlung.",
+   "richtig": [
+    "e4d3"
+   ]
+  },
+  {
+   "fen": "6k1/5ppp/8/3pP3/6b1/7P/5PPK/8 w - - 2 3",
+   "zug": "h3g4",
+   "behauptung": {
+    "art": "kein_en_passant",
+    "bauer": "e5",
+    "gegner": "d5",
+    "verlauf": {
+     "fen": "2b3k1/3p1ppp/8/4P3/8/7P/5PP1/7K b - - 0 1",
+     "zuege": [
+      "d7d5",
+      "h1h2",
+      "c8g4"
+     ]
+    }
+   },
+   "markiert": [
+    "d5",
+    "e5"
+   ],
+   "erklaerung": "Der Bauer auf d5 zog schon vor zwei Zügen, darum geht exd6 nicht mehr. Schlage lieber den Läufer: hxg4.",
+   "richtig": [
+    "h3g4"
+   ]
+  },
+  {
+   "fen": "2b1k3/5p2/8/3pP3/8/7P/8/4R2K w - d6 0 2",
+   "zug": "e5d6",
+   "behauptung": {
+    "art": "en_passant",
+    "schach": true
+   },
+   "markiert": [
+    "d5",
+    "d6",
+    "e5"
+   ],
+   "erklaerung": "Mit exd6 öffnest du die e-Linie. Der Turm auf e1 gibt Schach, und der Bauer auf d6 steht weit vorn.",
+   "richtig": [
+    "e5d6"
+   ]
+  },
+  {
+   "fen": "6k1/ppp2ppp/8/8/3q4/5N2/PPP2PPP/4K2R w - - 0 1",
+   "zug": "f3d4",
+   "behauptung": {
+    "art": "rochade_nicht",
+    "grund": "koenig_gezogen",
+    "seite": "kurz",
+    "verlauf": {
+     "fen": "6k1/ppp2ppp/8/3q4/8/5N2/PPP2PPP/4K2R w K - 0 1",
+     "zuege": [
+      "e1e2",
+      "d5d6",
+      "e2e1",
+      "d6d4"
+     ]
+    }
+   },
+   "markiert": [
+    "e1",
+    "h1"
+   ],
+   "erklaerung": "Dein König hat sich schon bewegt, darum ist die Rochade für immer vorbei. Schlage die Dame: Sxd4.",
+   "richtig": [
+    "f3d4"
+   ]
+  },
+  {
+   "fen": "6k1/pp3ppp/8/8/1q6/P7/1PP2PPP/4K2R w K - 0 1",
+   "zug": "a3b4",
+   "behauptung": {
+    "art": "rochade_nicht",
+    "grund": "im_schach",
+    "seite": "kurz"
+   },
+   "markiert": [
+    "b4",
+    "e1"
+   ],
+   "erklaerung": "Im Schach darf man nicht rochieren. Schlage die Dame, die Schach gibt: axb4.",
+   "richtig": [
+    "a3b4"
+   ]
+  },
+  {
+   "fen": "r5k1/pp3ppp/8/8/2b5/8/PPPN1PPP/4K2R w K - 0 1",
+   "zug": "d2c4",
+   "behauptung": {
+    "art": "rochade_nicht",
+    "grund": "feld_angegriffen",
+    "seite": "kurz",
+    "feld": "f1",
+    "angreifer": "c4"
+   },
+   "markiert": [
+    "c4",
+    "e1",
+    "f1",
+    "h1"
+   ],
+   "erklaerung": "Der Läufer auf c4 greift f1 an, und der König müsste über f1 ziehen. Schlage den Läufer: Sxc4.",
+   "richtig": [
+    "d2c4"
+   ]
+  }
+ ]
+}

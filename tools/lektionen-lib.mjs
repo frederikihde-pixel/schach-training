@@ -8,8 +8,10 @@ export const BILDSCHIRM_ARTEN = ["idee", "beispiel", "aufgabe", "merksatz", "end
 export const MAX_BILDSCHIRME = 5;
 // Endspiel-Lektionen dürfen länger sein (Methode in mehreren Schritten, mindestens zwei Aufgaben).
 export const MAX_BILDSCHIRME_ENDSPIEL = 7;
-export const maxBildschirme = (bereich) => (bereich === "endspiel" ? MAX_BILDSCHIRME_ENDSPIEL : MAX_BILDSCHIRME);
-export const BEHAUPTUNGEN = ["matt_in_1", "matt_in_2", "ungedeckt", "gabel", "fesselung", "spiess", "abzugsangriff", "opposition", "ziel", "kasten", "turm_sicher", "fernschach", "kein_patt", "koenig_naeher", "gedeckt"];
+// Ausnahme: "Spezialzüge" zeigt sieben Stellungen (vier en passant, drei Rochade), je eine Aufgabe mit Erklärung, und braucht darum bis zu zehn Bildschirme.
+export const LANGE_LEKTIONEN = Object.freeze({ spezialzuege: 10 });
+export const maxBildschirme = (bereich, id = null) => LANGE_LEKTIONEN[id] || (bereich === "endspiel" ? MAX_BILDSCHIRME_ENDSPIEL : MAX_BILDSCHIRME);
+export const BEHAUPTUNGEN = ["matt_in_1", "matt_in_2", "ungedeckt", "gabel", "fesselung", "spiess", "abzugsangriff", "opposition", "ziel", "kasten", "turm_sicher", "fernschach", "kein_patt", "koenig_naeher", "gedeckt", "en_passant", "kein_en_passant", "rochade_nicht"];
 // Anerkannte Figurenwerte; der König zählt hier wie "unendlich" (nur für Vergleiche bei Fesselung und Spieß).
 const WERT = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 
@@ -102,6 +104,26 @@ function hatMatt1(chess) {
     if (matt) return true;
   }
   return false;
+}
+
+// Spielt einen Verlauf ({ fen, zuege (UCI) }) nach und vergleicht die Endstellung (Figuren, Seite am Zug, Rochaderechte, en-passant-Feld)
+// mit der Stellung des Beispiels. Ergebnis: { fehler }.
+function pruefeVerlauf(fen, verlauf) {
+  const fehler = [];
+  try {
+    const c = new Chess(verlauf.fen);
+    for (const z of verlauf.zuege) {
+      const m = /^([a-h][1-8])([a-h][1-8])([qrbn])?$/.exec(z);
+      if (!m) throw new Error(`Zug "${z}" ist keine UCI-Schreibweise.`);
+      c.move({ from: m[1], to: m[2], promotion: m[3] });
+    }
+    const soll = fen.split(" ").slice(0, 4).join(" ");
+    const ist = c.fen().split(" ").slice(0, 4).join(" ");
+    if (soll !== ist) fehler.push(`Der Verlauf endet in einer anderen Stellung (${ist}), nicht in ${soll}.`);
+  } catch (e) {
+    fehler.push(`Verlauf ungültig: ${e.message}`);
+  }
+  return { fehler };
 }
 
 // ---------- Behauptungen ----------
@@ -339,6 +361,87 @@ function pruefeEinzeln(fen, uci, b) {
       }
       return ergebnis([b.angreifer, vorn, hinten]);
     }
+    case "en_passant": {
+      // Der Zug schlägt en passant: Das Zielfeld war das en-passant-Feld der Stellung, der geschlagene Bauer stand neben dem ziehenden Bauern
+      // (auf der Reihe des Startfelds, in der Spalte des Zielfelds) und ist nach dem Zug vom Brett.
+      const geschlagen = zug.to[0] + zug.from[1];
+      if (!zug.flags.includes("e")) fehler.push("Der Zug schlägt nicht en passant.");
+      const p = stuck(vorher, geschlagen);
+      if (!p || p.type !== "p" || p.color !== er) fehler.push(`Auf ${geschlagen} steht kein gegnerischer Bauer.`);
+      if (stuck(nachher, geschlagen)) fehler.push(`Der Bauer auf ${geschlagen} wird nicht vom Brett genommen.`);
+      const epFeld = fen.split(" ")[3];
+      if (epFeld !== zug.to) fehler.push(`Das en-passant-Feld der Stellung ist ${epFeld}, nicht ${zug.to}.`);
+      if (b.schach === true && !nachher.isCheck()) fehler.push("Der Zug gibt kein Schach.");
+      return ergebnis([zug.from, zug.to, geschlagen]);
+    }
+    case "kein_en_passant": {
+      // Ein gegnerischer Bauer steht neben unserem Bauern auf der fünften Reihe (aus Sicht des Ziehenden), aber en passant ist nicht erlaubt,
+      // weil sein Doppelschritt nicht der letzte Zug war. Mit "verlauf" ({ fen, zuege }) wird der Weg zur Stellung nachgespielt: Der Doppelschritt
+      // liegt davor, mindestens einen Zug früher.
+      const mein = stuck(vorher, b.bauer);
+      const sein = stuck(vorher, b.gegner);
+      if (!mein || mein.type !== "p" || mein.color !== ich) fehler.push(`Auf ${b.bauer} steht kein Bauer des ziehenden Spielers.`);
+      if (!sein || sein.type !== "p" || sein.color !== er) fehler.push(`Auf ${b.gegner} steht kein gegnerischer Bauer.`);
+      if (!fehler.length) {
+        if (reihe(b.bauer) !== reihe(b.gegner) || Math.abs(spalte(b.bauer) - spalte(b.gegner)) !== 1) fehler.push("Die beiden Bauern stehen nicht nebeneinander.");
+        if (reihe(b.bauer) !== (ich === "w" ? 4 : 3)) fehler.push("Die Bauern stehen nicht auf der fünften Reihe des ziehenden Spielers.");
+        const ziel = b.gegner[0] + (ich === "w" ? "6" : "3");
+        if (stuck(vorher, ziel)) fehler.push(`Das Feld ${ziel} ist besetzt.`);
+        if (vorher.moves({ square: b.bauer, verbose: true }).some((m) => m.flags.includes("e"))) fehler.push("Hier ist en passant erlaubt.");
+        if (fen.split(" ")[3] !== "-") fehler.push("Die Stellung hat ein en-passant-Feld.");
+        if (b.verlauf) {
+          const v = pruefeVerlauf(fen, b.verlauf);
+          fehler.push(...v.fehler);
+          if (!v.fehler.length) {
+            const i = b.verlauf.zuege.findIndex((z) => z.slice(2, 4) === b.gegner && Math.abs(Number(z[1]) - Number(z[3])) === 2);
+            if (i < 0) fehler.push(`Im Verlauf gibt es keinen Doppelschritt nach ${b.gegner}.`);
+            else if (i >= b.verlauf.zuege.length - 1) fehler.push("Der Doppelschritt war der letzte Zug; dann wäre en passant erlaubt.");
+          }
+        }
+      }
+      return ergebnis([b.bauer, b.gegner]);
+    }
+    case "rochade_nicht": {
+      // Die Rochade sieht möglich aus (König und Turm auf dem Startfeld, Felder dazwischen frei), ist aber nicht erlaubt. Grund:
+      // "koenig_gezogen" (das Recht fehlt in der Stellung; mit "verlauf" wird gezeigt, dass der König schon zog), "im_schach" (König im Schach,
+      // Recht noch da) oder "feld_angegriffen" (ein Feld, über das der König zieht oder auf dem er landet, wird angegriffen; "feld" und "angreifer").
+      const seite = b.seite === "lang" ? "lang" : "kurz";
+      const rh = ich === "w" ? "1" : "8";
+      const kf = "e" + rh;
+      const tf = (seite === "kurz" ? "h" : "a") + rh;
+      const zwischen = (seite === "kurz" ? ["f", "g"] : ["b", "c", "d"]).map((c) => c + rh);
+      const recht = seite === "kurz" ? "k" : "q";
+      const rechtZeichen = ich === "w" ? recht.toUpperCase() : recht;
+      const rechte = fen.split(" ")[2];
+      const k = stuck(vorher, kf);
+      const t = stuck(vorher, tf);
+      if (!k || k.type !== "k" || k.color !== ich) fehler.push(`Auf ${kf} steht nicht der König des ziehenden Spielers.`);
+      if (!t || t.type !== "r" || t.color !== ich) fehler.push(`Auf ${tf} steht nicht der eigene Turm.`);
+      if (zwischen.some((f) => stuck(vorher, f))) fehler.push("Zwischen König und Turm stehen Figuren; die Rochade scheitert dann schon daran.");
+      if (vorher.moves({ verbose: true }).some((m) => m.color === ich && m.flags.includes(recht))) fehler.push("Die Rochade ist hier erlaubt.");
+      const felder = [kf];
+      if (b.grund === "koenig_gezogen") {
+        if (rechte.includes(rechtZeichen)) fehler.push("Die Stellung führt das Rochaderecht noch.");
+        if (b.verlauf) {
+          const v = pruefeVerlauf(fen, b.verlauf);
+          fehler.push(...v.fehler);
+          if (!v.fehler.length && !b.verlauf.zuege.some((z) => z.slice(0, 2) === kf)) fehler.push("Im Verlauf zieht der König nicht von seinem Startfeld.");
+        }
+        felder.push(tf);
+      } else if (b.grund === "im_schach") {
+        if (!rechte.includes(rechtZeichen)) fehler.push("Das Rochaderecht fehlt in der Stellung; hier soll nur das Schach die Rochade verbieten.");
+        if (!vorher.isCheck()) fehler.push("Der König steht nicht im Schach.");
+        felder.push(...vorher.attackers(kf, er));
+      } else if (b.grund === "feld_angegriffen") {
+        if (!rechte.includes(rechtZeichen)) fehler.push("Das Rochaderecht fehlt in der Stellung; hier soll nur der Angriff die Rochade verbieten.");
+        if (vorher.isCheck()) fehler.push("Der König steht im Schach; hier soll ein angegriffenes Feld die Rochade verbieten.");
+        const weg = (seite === "kurz" ? ["f", "g"] : ["d", "c"]).map((c) => c + rh); // Felder, die der König betritt
+        if (!weg.includes(b.feld)) fehler.push(`Das Feld ${b.feld} liegt nicht auf dem Weg des Königs (${weg.join(", ")}).`);
+        if (!vorher.attackers(b.feld, er).includes(b.angreifer)) fehler.push(`${b.angreifer} greift ${b.feld} nicht an.`);
+        felder.push(tf, b.feld, b.angreifer);
+      } else fehler.push(`Unbekannter Grund "${b.grund}".`);
+      return ergebnis(felder);
+    }
     case "abzugsangriff": {
       const a = stuck(nachher, b.angreifer);
       const ziel = stuck(nachher, b.ziel);
@@ -390,7 +493,7 @@ export function pruefeAufbau(l) {
     return f;
   }
   const n = l.bildschirme.length;
-  const grenze = maxBildschirme(l.bereich);
+  const grenze = maxBildschirme(l.bereich, l.id);
   if (n < 1 || n > grenze) add(`Eine Lektion im Bereich ${l.bereich} hat 1 bis ${grenze} Bildschirme, diese hat ${n}.`);
   const arten = l.bildschirme.map((b) => b && b.art);
   arten.forEach((a) => {

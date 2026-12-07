@@ -18,7 +18,7 @@ const lernstand = (page) => page.evaluate(async () => { const { store } = await 
   const { page } = await newPage(browser);
   const errors = page.__errors;
 
-  r.check("Index: sieben Lektionen im Mittelspiel (Spieß ohne Übung), acht im Endspiel und zwei in der Eröffnung", LEKTIONEN.filter((l) => l.bereich === "mittelspiel").length === 7 && LEKTIONEN.filter((l) => l.bereich === "endspiel").length === 8 && LEKTIONEN.filter((l) => l.bereich === "eroeffnung").length === 2 && LEKTIONEN.filter((l) => !l.uebung && l.bereich === "mittelspiel").map((l) => l.id).join() === "spiess");
+  r.check("Index: acht Lektionen im Mittelspiel (Spieß und Spezialzüge ohne Übung), acht im Endspiel und zwei in der Eröffnung", LEKTIONEN.filter((l) => l.bereich === "mittelspiel").length === 8 && LEKTIONEN.filter((l) => l.bereich === "endspiel").length === 8 && LEKTIONEN.filter((l) => l.bereich === "eroeffnung").length === 2 && LEKTIONEN.filter((l) => !l.uebung && l.bereich === "mittelspiel").map((l) => l.id).join() === "spiess,spezialzuege");
 
   // ---- Gabel Schritt für Schritt ----
   await page.goto(url + "index.html#/lernen/lektion/gabel");
